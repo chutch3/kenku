@@ -8,7 +8,7 @@ namespace API.Controllers.DTOs;
 /// <summary>A <see cref="Job"/> in the runtime queue.</summary>
 public record QueuedJob(string Key, string Type, JobStatus Status, JobFailureKind FailureKind, int Attempts,
     int MaxAttempts, string? ResourceKey, string? Error, DateTime CreatedAt, DateTime ScheduledFor,
-    DateTime? StartedAt, DateTime? FinishedAt, string? Progress, string Payload)
+    DateTime? StartedAt, DateTime? FinishedAt, string? Progress, string Payload, int Priority)
     : Identifiable(Key)
 {
     [Required] [Description("The job's payload (JSON, type-specific) — lets the UI link a job to its subject.")]
@@ -28,8 +28,9 @@ public record QueuedJob(string Key, string Type, JobStatus Status, JobFailureKin
     public DateTime? StartedAt { get; init; } = StartedAt;
     public DateTime? FinishedAt { get; init; } = FinishedAt;
     [Description("Latest progress message from a running job.")] public string? Progress { get; init; } = Progress;
+    [Required] [Description("Higher runs first; ties run oldest-first.")] public int Priority { get; init; } = Priority;
 
     public static QueuedJob From(JobEntity job) => new(job.Key, job.Type, job.Status, job.FailureKind, job.Attempts,
         job.MaxAttempts, job.ResourceKey, job.Error, job.CreatedAt, job.ScheduledFor, job.StartedAt, job.FinishedAt,
-        job.Progress, job.Payload);
+        job.Progress, job.Payload, job.Priority);
 }

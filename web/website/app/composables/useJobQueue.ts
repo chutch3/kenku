@@ -22,7 +22,7 @@ export async function useJobQueue() {
     const now = ref(Date.now());
     const busy = ref<string | null>(null);
 
-    const displayed = computed(() => displayedJobs(jobs.value));
+    const groups = computed(() => groupJobs(jobs.value, Date.now()));
     const attentionCount = computed(() => needsAttentionCount(jobs.value));
     const activeCount = computed(() => activeJobCount(jobs.value));
     const hasRunning = computed(() => jobs.value.some((j) => j.status === 'Running'));
@@ -73,5 +73,5 @@ export async function useJobQueue() {
     // Suspend until both lists are loaded; context-sensitive calls are all above this line.
     await Promise.all([jobQuery, seriesQuery]);
 
-    return { jobs, displayed, attentionCount, seriesName, now, busy, refresh, retry, cancel, dismiss };
+    return { jobs, groups, attentionCount, seriesName, now, busy, refresh, retry, cancel, dismiss };
 }
