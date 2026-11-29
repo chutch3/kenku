@@ -7588,6 +7588,7 @@
           "key",
           "maxAttempts",
           "payload",
+          "priority",
           "scheduledFor",
           "status",
           "type"
@@ -7651,6 +7652,11 @@
             "type": "string",
             "description": "Latest progress message from a running job.",
             "nullable": true
+          },
+          "priority": {
+            "type": "integer",
+            "description": "Higher runs first.",
+            "format": "int32"
           },
           "key": {
             "maxLength": 64,

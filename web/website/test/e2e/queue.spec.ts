@@ -35,3 +35,24 @@ test('a NeedsAttention job shows its series, error and outcome, and can be retri
     await page.getByRole('button', { name: 'Retry' }).click();
     await expect.poll(() => retried).toBe(true);
 });
+
+test('groups the queue by status in run order, so a same-time batch is not interleaved', async ({ page }) => {
+    const batch = '2026-06-09T10:00:00Z';
+    const base = { type: 'DownloadChapter', failureKind: 'None', attempts: 1, maxAttempts: 5, resourceKey: null, error: null,
+        createdAt: batch, scheduledFor: batch, startedAt: null, finishedAt: null, progress: null, payload: '{}', priority: 0 };
+    await page.route('**/v2/JobQueue', (r) =>
+        r.fulfill({
+            json: [
+                { ...base, key: 'done', status: 'Succeeded', startedAt: '2026-06-09T10:01:00Z', finishedAt: '2026-06-09T10:02:00Z' },
+                { ...base, key: 'next', status: 'Queued' },
+                { ...base, key: 'run', status: 'Running', startedAt: '2026-06-09T10:03:00Z' },
+                { ...base, key: 'stuck', status: 'NeedsAttention', error: 'boom', createdAt: '2026-06-01T00:00:00Z' },
+            ],
+        }));
+    await page.route('**/v2/Series', (r) => r.fulfill({ json: [] }));
+    await page.route('**/v2/Series/Rollup', (r) => r.fulfill({ json: [] }));
+
+    await page.goto('/queue');
+
+    await expect(page.locator('h3')).toHaveText(['Needs attention · 1', 'Running · 1', 'Up next · 1', 'Recent · 1']);
+});
