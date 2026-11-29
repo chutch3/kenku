@@ -2,6 +2,48 @@
 
 <!-- version list -->
 
+## v0.38.2 (2026-11-29)
+
+### Bug Fixes
+
+- Group the activity queue by status in run order
+  ([#106](https://github.com/chutch3/kenku/pull/106),
+  [`61e4630`](https://github.com/chutch3/kenku/commit/61e46305543813bfef9e6632924db0685db01e3b))
+
+- Retry NeedsAttention jobs as a fresh run through one shared path
+  ([#104](https://github.com/chutch3/kenku/pull/104),
+  [`4cb6f6e`](https://github.com/chutch3/kenku/commit/4cb6f6ec7ed6b38a22ff8f72e5e535ceffcf5ba2))
+
+- Retry parked jobs as a fresh run through one shared path
+  ([#104](https://github.com/chutch3/kenku/pull/104),
+  [`4cb6f6e`](https://github.com/chutch3/kenku/commit/4cb6f6ec7ed6b38a22ff8f72e5e535ceffcf5ba2))
+
+- Space the job progress text from the series name
+  ([#105](https://github.com/chutch3/kenku/pull/105),
+  [`bff2347`](https://github.com/chutch3/kenku/commit/bff23470d663baadb0abef9395dc1c1f7e1e1412))
+
+- Stamp retired zombie download jobs as finished ([#104](https://github.com/chutch3/kenku/pull/104),
+  [`4cb6f6e`](https://github.com/chutch3/kenku/commit/4cb6f6ec7ed6b38a22ff8f72e5e535ceffcf5ba2))
+
+### Refactoring
+
+- Rename re-arm to retry in job tests ([#104](https://github.com/chutch3/kenku/pull/104),
+  [`4cb6f6e`](https://github.com/chutch3/kenku/commit/4cb6f6ec7ed6b38a22ff8f72e5e535ceffcf5ba2))
+
+- Replace OnParked with a retryIfNeedsAttention flag and trim comments
+  ([#104](https://github.com/chutch3/kenku/pull/104),
+  [`4cb6f6e`](https://github.com/chutch3/kenku/commit/4cb6f6ec7ed6b38a22ff8f72e5e535ceffcf5ba2))
+
+- Trim comments in the activity queue change ([#106](https://github.com/chutch3/kenku/pull/106),
+  [`61e4630`](https://github.com/chutch3/kenku/commit/61e46305543813bfef9e6632924db0685db01e3b))
+
+### Testing
+
+- Move pure-function tests from component to unit
+  ([#102](https://github.com/chutch3/kenku/pull/102),
+  [`21e3cb2`](https://github.com/chutch3/kenku/commit/21e3cb2032a59dd2458ebd16209aaa8a05f530d1))
+
+
 ## v0.38.1 (2026-11-13)
 
 ### Bug Fixes
