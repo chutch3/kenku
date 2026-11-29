@@ -23,7 +23,7 @@ public class DiscoveryFeedReconcilerTests
     }
 
     [Fact]
-    public async Task Tick_ReArmsAParkedRefreshJob_SoAHardFailureCannotWedgeTheFeedForever()
+    public async Task Tick_RetriesAParkedRefreshJob_SoAHardFailureCannotWedgeTheFeedForever()
     {
         var store = new InMemoryJobStore();
         // A prior run failed its way to NeedsAttention; dedup would otherwise coalesce onto it forever.

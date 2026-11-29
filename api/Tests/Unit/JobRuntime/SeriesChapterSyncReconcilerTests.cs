@@ -58,7 +58,7 @@ public class SeriesChapterSyncReconcilerTests : IDisposable
     }
 
     [Fact]
-    public async Task Scan_ReArmsAWedgedSyncJob_SoATransientUpstreamFailureDoesNotFreezeSyncing()
+    public async Task Scan_RetriesAWedgedSyncJob_SoATransientUpstreamFailureDoesNotFreezeSyncing()
     {
         using var ctx = await Seed();
         var trackedSource = await ctx.SeriesSourceIds.FirstAsync(id => id.UseForDownload);
