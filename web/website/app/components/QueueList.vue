@@ -27,7 +27,7 @@
                                 :to="`/series/${job.resourceKey}`"
                                 class="text-secondary hover:underline"
                                 @click.stop>{{ seriesName(job) }}</NuxtLink>
-                            <span v-if="job.progress" class="text-muted">— {{ job.progress }}</span>
+                            <span v-if="job.progress" class="text-muted">{{ ` — ${job.progress}` }}</span>
                         </span>
                         <span v-if="job.attempts > 1" class="text-dimmed">×{{ job.attempts }}</span>
                         <span v-if="jobDuration(job, now)" class="text-dimmed tabular-nums w-16 text-right">{{ jobDuration(job, now) }}</span>

@@ -80,8 +80,7 @@ describe('QueueList', () => {
 
         await vi.waitFor(() => {
             expect(wrapper.text()).toContain('Sync chapters');
-            expect(wrapper.text()).toContain('Berserk');
-            expect(wrapper.text()).toContain('22 chapters');
+            expect(wrapper.text()).toContain('Berserk — connector reported 22 chapters (3 new)');
         });
     });
 
