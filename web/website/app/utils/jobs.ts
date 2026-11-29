@@ -78,16 +78,13 @@ const byKey = (a: QueuedJob, b: QueuedJob) => a.key.localeCompare(b.key);
 
 type Order = (a: QueuedJob, b: QueuedJob) => number;
 
-/** The worker's claim order (JobReadySelection) for due jobs; jobs scheduled for later (retry backoff, staggered syncs) follow,
- * soonest first, since the worker skips them until then. */
+/** Mirrors JobReadySelection's claim order; jobs not yet due follow, soonest first. */
 const upNextOrder = (now: number): Order => (a, b) => {
     const waitA = Math.max(time(a.scheduledFor) - now, 0);
     const waitB = Math.max(time(b.scheduledFor) - now, 0);
     return waitA - waitB || b.priority - a.priority || time(a.createdAt) - time(b.createdAt) || byKey(a, b);
 };
 
-/** Each section's membership, order and cap — only up next and finished history are capped, so attention
- * and running rows are always actionable. */
 const GROUPS: { id: JobGroupId; statuses: JobStatus[]; order: (now: number) => Order; limit?: number }[] = [
     { id: 'attention', statuses: ['NeedsAttention'], order: () => (a, b) => time(b.finishedAt ?? b.createdAt) - time(a.finishedAt ?? a.createdAt) || byKey(a, b) },
     { id: 'running', statuses: ['Running'], order: () => (a, b) => time(a.startedAt) - time(b.startedAt) || byKey(a, b) },
