@@ -58,7 +58,7 @@ public class SeriesChapterSyncReconcilerTests : IDisposable
     }
 
     [Fact]
-    public async Task Scan_ReArmsAWedgedSyncJob_SoATransientUpstreamFailureDoesNotFreezeSyncing()
+    public async Task Scan_RetriesAWedgedSyncJob_SoATransientUpstreamFailureDoesNotFreezeSyncing()
     {
         using var ctx = await Seed();
         var trackedSource = await ctx.SeriesSourceIds.FirstAsync(id => id.UseForDownload);
@@ -69,6 +69,10 @@ public class SeriesChapterSyncReconcilerTests : IDisposable
         parked.Status = JobStatus.NeedsAttention;
         parked.Attempts = 5;
         parked.Error = "WeebCentral chapter list request failed: HTTP 500";
+        parked.FailureKind = JobFailureKind.NeedsChoice;
+        parked.StartedAt = DateTime.UtcNow.AddHours(-2);
+        parked.FinishedAt = DateTime.UtcNow.AddHours(-1);
+        parked.Progress = "page 18/20";
         await store.UpdateAsync(parked);
 
         await SeriesChapterSyncReconciler.ScanAndEnqueueAsync(ctx, store, "en", DateTime.UtcNow, default);
@@ -77,6 +81,10 @@ public class SeriesChapterSyncReconcilerTests : IDisposable
         Assert.Equal(JobStatus.Queued, job.Status);
         Assert.Equal(0, job.Attempts);
         Assert.Null(job.Error);
+        Assert.Equal(JobFailureKind.None, job.FailureKind);
+        Assert.Null(job.StartedAt);
+        Assert.Null(job.FinishedAt);
+        Assert.Null(job.Progress);
     }
 
     [Fact]

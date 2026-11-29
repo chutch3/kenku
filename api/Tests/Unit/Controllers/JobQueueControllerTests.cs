@@ -43,8 +43,8 @@ public class JobQueueControllerTests
     [Fact]
     public async Task Enqueue_EchoesTheRequestedPriority()
     {
-        _store.Setup(s => s.EnqueueAsync(It.IsAny<JobEntity>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((JobEntity j, CancellationToken _) => j);
+        _store.Setup(s => s.EnqueueAsync(It.IsAny<JobEntity>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+            .ReturnsAsync((JobEntity j, CancellationToken _, bool _) => j);
 
         var result = await CreateController().Enqueue(new EnqueueJobRequest { Type = "DownloadChapter", Priority = 7 });
 

@@ -60,6 +60,7 @@ public class DownloadReconciler(IServiceScopeFactory scopeFactory, IClock clock,
                                  && j.DedupKey is { } d && !wantedDedupKeys.Contains(d)))
         {
             stale.Status = JobStatus.Cancelled;
+            stale.FinishedAt = now;
             await store.UpdateAsync(stale, ct);
             retired++;
         }

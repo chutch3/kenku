@@ -23,7 +23,7 @@ public class DiscoveryFeedReconcilerTests
     }
 
     [Fact]
-    public async Task Tick_ReArmsAParkedRefreshJob_SoAHardFailureCannotWedgeTheFeedForever()
+    public async Task Tick_RetriesAParkedRefreshJob_SoAHardFailureCannotWedgeTheFeedForever()
     {
         var store = new InMemoryJobStore();
         // A prior run failed its way to NeedsAttention; dedup would otherwise coalesce onto it forever.
@@ -32,6 +32,10 @@ public class DiscoveryFeedReconcilerTests
         parked.Status = JobStatus.NeedsAttention;
         parked.Attempts = 5;
         parked.Error = "boom";
+        parked.FailureKind = JobFailureKind.NeedsChoice;
+        parked.StartedAt = DateTime.UtcNow.AddHours(-2);
+        parked.FinishedAt = DateTime.UtcNow.AddHours(-1);
+        parked.Progress = "page 18/20";
         await store.UpdateAsync(parked);
 
         await DiscoveryFeedReconciler.EnqueueAsync(store, DateTime.UtcNow, default);
@@ -40,5 +44,9 @@ public class DiscoveryFeedReconcilerTests
         Assert.Equal(JobStatus.Queued, job.Status);
         Assert.Equal(0, job.Attempts);
         Assert.Null(job.Error);
+        Assert.Equal(JobFailureKind.None, job.FailureKind);
+        Assert.Null(job.StartedAt);
+        Assert.Null(job.FinishedAt);
+        Assert.Null(job.Progress);
     }
 }

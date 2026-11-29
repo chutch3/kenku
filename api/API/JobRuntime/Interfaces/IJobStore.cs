@@ -9,10 +9,10 @@ namespace API.JobRuntime.Interfaces;
 public interface IJobStore
 {
     /// <summary>
-    /// Enqueues a job, coalescing on <see cref="Job.DedupKey"/>: if an active (Queued/Running) job already
-    /// has the same dedup key, that existing job is returned instead of adding a duplicate (DF5).
+    /// Enqueues a job, coalescing on <see cref="Job.DedupKey"/>: if an active (Queued/Running/NeedsAttention)
+    /// job already has the same dedup key, that existing job is returned instead of adding a duplicate (DF5).
     /// </summary>
-    Task<Job> EnqueueAsync(Job job, CancellationToken ct = default);
+    Task<Job> EnqueueAsync(Job job, CancellationToken ct = default, bool retryIfNeedsAttention = false);
 
     /// <summary>
     /// Atomically claims the single highest-priority ready job, marking it Running and leasing it until

@@ -33,7 +33,7 @@ public class SeriesChapterSyncReconciler(
     private static readonly TimeSpan StaggerWindow = TimeSpan.FromMinutes(10);
 
     /// <summary>Enqueues a sync job for each tracked series-connector, deduped, keyed on the series.
-    /// A job parked in NeedsAttention from a past (often transient) upstream failure is re-armed rather
+    /// A job parked in NeedsAttention from a past (often transient) upstream failure is retried rather
     /// than left wedged — otherwise the dedup would coalesce onto it and the series never re-syncs.</summary>
     public static async Task<int> ScanAndEnqueueAsync(SeriesContext series, IJobStore store, string language,
         DateTime now, CancellationToken ct)
@@ -53,30 +53,17 @@ public class SeriesChapterSyncReconciler(
             .Where(id => syncableSeries.Contains(id.ObjId))
             .ToList();
 
-        Dictionary<string, Job> parked = (await store.GetAllAsync(ct))
-            .Where(j => j.Type == SyncSeriesChaptersHandler.Type && j.Status == JobStatus.NeedsAttention && j.DedupKey != null)
-            .GroupBy(j => j.DedupKey!)
-            .ToDictionary(g => g.Key, g => g.First());
-
         TimeSpan stride = tracked.Count > 1 ? StaggerWindow / (tracked.Count - 1) : TimeSpan.Zero;
 
         for (int i = 0; i < tracked.Count; i++)
         {
             SourceId<Series> mangaConnectorId = tracked[i];
             DateTime due = now + stride * i;
-            if (parked.TryGetValue(DedupKey(mangaConnectorId.Key), out Job? wedged))
-            {
-                wedged.Status = JobStatus.Queued;
-                wedged.Attempts = 0;
-                wedged.ScheduledFor = due;
-                wedged.Error = null;
-                await store.UpdateAsync(wedged, ct);
-                continue;
-            }
 
             await store.EnqueueAsync(new Job(SyncSeriesChaptersHandler.Type,
                 SyncSeriesChaptersHandler.PayloadFor(mangaConnectorId.Key, language), due,
-                resourceKey: mangaConnectorId.ObjId, dedupKey: DedupKey(mangaConnectorId.Key)), ct);
+                resourceKey: mangaConnectorId.ObjId, dedupKey: DedupKey(mangaConnectorId.Key)), ct,
+                retryIfNeedsAttention: true);
         }
 
         return tracked.Count;

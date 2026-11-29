@@ -10,7 +10,7 @@ namespace API.JobRuntime;
 /// </summary>
 public class EfJobStore(JobsContext context) : IJobStore
 {
-    public async Task<Job> EnqueueAsync(Job job, CancellationToken ct = default)
+    public async Task<Job> EnqueueAsync(Job job, CancellationToken ct = default, bool retryIfNeedsAttention = false)
     {
         if (job.DedupKey is { } dedup)
         {
@@ -19,7 +19,14 @@ public class EfJobStore(JobsContext context) : IJobStore
                                                     || j.Status == JobStatus.NeedsAttention))
                 .FirstOrDefaultAsync(ct);
             if (existing is not null)
+            {
+                if (retryIfNeedsAttention && existing.Status == JobStatus.NeedsAttention)
+                {
+                    existing.Retry(job.ScheduledFor);
+                    await context.SaveChangesAsync(ct);
+                }
                 return existing;
+            }
         }
 
         await context.JobQueue.AddAsync(job, ct);

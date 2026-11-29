@@ -138,11 +138,13 @@ public class DownloadReconcilerTests : IDisposable
         parked.Status = JobStatus.NeedsAttention;
         await store.UpdateAsync(parked);
 
-        await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, null, [], 5, default);
+        var now = DateTime.UtcNow;
+        await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, now, null, [], 5, default);
 
         var job = Assert.Single(await store.GetAllAsync());
         // The zombie is retired: it no longer pins the series to "needs attention" nor blocks re-enqueue.
         Assert.Equal(JobStatus.Cancelled, job.Status);
+        Assert.Equal(now, job.FinishedAt);
     }
 
     [Fact]
@@ -162,7 +164,7 @@ public class DownloadReconcilerTests : IDisposable
 
         await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, null, [], 5, default);
 
-        // A real failure awaiting the user is left alone (and #31: not blindly re-armed). Asserted on the
+        // A real failure awaiting the user is left alone (and #31: not blindly retried). Asserted on the
         // job itself, not the queue size, so it doesn't depend on the store's coalescing behaviour.
         var kept = await store.GetAsync(parked.Key);
         Assert.Equal(JobStatus.NeedsAttention, kept!.Status);
