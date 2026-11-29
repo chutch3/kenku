@@ -63,4 +63,17 @@ public class Job : Identifiable
         ScheduledFor = createdAt;
         Status = JobStatus.Queued;
     }
+
+    /// <summary>Puts a parked job back in the queue as a fresh run, clearing everything the failed run recorded.</summary>
+    public void Retry(DateTime scheduledFor)
+    {
+        Status = JobStatus.Queued;
+        Attempts = 0;
+        ScheduledFor = scheduledFor;
+        Error = null;
+        FailureKind = JobFailureKind.None;
+        StartedAt = null;
+        FinishedAt = null;
+        Progress = null;
+    }
 }

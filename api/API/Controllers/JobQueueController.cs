@@ -76,11 +76,7 @@ public class JobQueueController(IJobStore store, HandlerRegistry registry, ICloc
         if (job.Status != JobStatus.NeedsAttention)
             return TypedResults.StatusCode(Status412PreconditionFailed);
 
-        job.Status = JobStatus.Queued;
-        job.Attempts = 0;
-        job.ScheduledFor = clock.UtcNow;
-        job.Error = null;
-        job.FailureKind = JobFailureKind.None;
+        job.Retry(clock.UtcNow);
         await store.UpdateAsync(job);
         return TypedResults.Ok(QueuedJob.From(job));
     }

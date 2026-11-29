@@ -118,17 +118,21 @@ public class JobLifecycleEndToEndTests : IAsyncLifetime
         Assert.Equal(failed.MaxAttempts, failed.Attempts);   // bounded — exactly MaxAttempts tries
         Assert.Equal(failed.MaxAttempts, runs);              // and no more
         Assert.NotNull(failed.Error);
+        Assert.NotNull(failed.StartedAt);
+        Assert.NotNull(failed.FinishedAt);
 
         // Stops re-queuing: a NeedsAttention job is not claimable, no matter how far time advances.
         _clock.Advance(TimeSpan.FromDays(1));
         Assert.False(await RunOnce());
 
-        // AF6c: retry re-arms it (Queued, attempts reset).
+        // AF6c: retry re-arms it as a fresh run (Queued, attempts and the failed run's timings reset).
         var retried = await client.PostAsync($"/v2/JobQueue/{job.Key}/Retry", null);
         Assert.Equal(HttpStatusCode.OK, retried.StatusCode);
         var reArmed = await Get(client, job.Key);
         Assert.Equal(JobStatus.Queued, reArmed.Status);
         Assert.Equal(0, reArmed.Attempts);
+        Assert.Null(reArmed.StartedAt);
+        Assert.Null(reArmed.FinishedAt);
         Assert.True(await RunOnce()); // claimable again
     }
 
