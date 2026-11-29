@@ -37,7 +37,7 @@ public class MissingCoverScannerTests : IDisposable
         return (ctx, manga);
     }
 
-    private Task<int> Scan(SeriesContext ctx, InMemoryJobStore store) =>
+    private Task Scan(SeriesContext ctx, InMemoryJobStore store) =>
         new MissingCoverScanner(ctx, store, Settings, new FakeClock()).ScanAsync(default);
 
     [Fact]
