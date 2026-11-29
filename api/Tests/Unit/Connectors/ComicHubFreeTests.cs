@@ -62,9 +62,12 @@ public class ComicHubFreeTests
         """;
 
     private static string SeriesPage(string seriesName, string issueRows, string? nextPageHref = null) => $"""
-        <html><head><meta property="og:image" content="https://comichubfree.com/images/thumbnail/the-boys.jpeg" /></head>
+        <html><head><meta property="og:image" content="https://comichubfree.com/images/site/comichubfree-share.jpg" /></head>
         <body>
         <h1><span class="title-1">Read {seriesName} Comics Online for Free</span></h1>
+        <div class="series-info"><div class="movie-image">
+          <img class="lazyload" src="data:image/png;base64,iVBORw0KGgo=" data-src="https://1.bp.blogspot.com/the-boys/s0/The%2BBoys-min.jpg" width="200" height="260">
+        </div></div>
         <div class="episode-list">
           <h2 class="episode-list-info">Explore Chapters of {seriesName}</h2>
           <div><table class="table"><tbody id="list">
@@ -132,7 +135,7 @@ public class ComicHubFreeTests
 
         Assert.NotNull(result);
         Assert.Equal("The Boys", result.Value.Item1.Name);
-        Assert.Equal("https://comichubfree.com/images/thumbnail/the-boys.jpeg", result.Value.Item1.CoverUrl);
+        Assert.Equal("https://1.bp.blogspot.com/the-boys/s0/The%2BBoys-min.jpg", result.Value.Item1.CoverUrl);
         Assert.Equal("the-boys", result.Value.Item2.IdOnConnectorSite);
     }
 
