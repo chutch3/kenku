@@ -112,8 +112,8 @@ public class ComicHubFree : SeriesSource, API.Discovery.IDiscoveryRailProvider
         Match title = PageTitleRx.Match(heading);
         string name = title.Success ? title.Groups["name"].Value : heading;
 
-        string coverUrl = doc.DocumentNode
-            .SelectSingleNode("//meta[@property='og:image']")?.GetAttributeValue("content", "") ?? "";
+        // og:image is a site-wide share image, not the series cover.
+        string coverUrl = LazyImageUrl(doc.DocumentNode.SelectSingleNode("//div[contains(@class, 'movie-image')]//img"));
         return BuildSeries(name, mangaIdOnSite, coverUrl, null);
     }
 
