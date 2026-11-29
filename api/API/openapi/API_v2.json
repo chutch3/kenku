@@ -7655,7 +7655,7 @@
           },
           "priority": {
             "type": "integer",
-            "description": "Higher runs first; ties run oldest-first.",
+            "description": "Higher runs first.",
             "format": "int32"
           },
           "key": {

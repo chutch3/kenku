@@ -10,7 +10,6 @@ using JobEntity = API.Schema.JobsContext.Job;
 
 namespace API.Tests.Unit.Controllers;
 
-/// <summary>The runtime job queue surface: what the Activity page sees and triggers.</summary>
 public class JobQueueControllerTests
 {
     private static readonly DateTime Now = new(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
