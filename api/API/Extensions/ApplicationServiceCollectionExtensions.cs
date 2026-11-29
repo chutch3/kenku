@@ -194,7 +194,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddHostedService<MetadataRefreshReconciler>();
         services.AddHostedService<NotificationReconciler>();
         services.AddHostedService<ChapterFilePlacementReconciler>();
-        services.AddHostedService<CoverRefreshReconciler>();
+        services.AddHostedService<MissingCoverReconciler>();
         services.AddHostedService<DownloadStateReconciler>();
         services.AddHostedService<DiscoveryFeedReconciler>();
         return services;

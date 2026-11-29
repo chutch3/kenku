@@ -37,20 +37,6 @@ public class SeriesChapterSyncService(IEnumerable<SeriesSource> connectors)
 
         Series manga = mangaConnectorId.Obj;
 
-        // Source cover URLs rot (rotating CDN hosts), which breaks both the UI hotlink and the cover
-        // cache refresh forever. Re-resolving here keeps the stored URL fetchable. Never fails the
-        // sync — chapters matter more than covers.
-        try
-        {
-            if (await seriesSource.GetSeriesFromId(mangaConnectorId.IdOnConnectorSite) is ({ } fresh, _)
-                && manga.SetCover(fresh.CoverUrl, CoverSource.Connector))
-                Log.InfoFormat("Cover URL for {0} changed; updating from the connector.", manga.Name);
-        }
-        catch (Exception e)
-        {
-            Log.WarnFormat("Could not refresh the cover URL for {0}: {1}", manga.Name, e.Message);
-        }
-
         // Retrieve available Chapters from Connector.
         (Chapter chapter, SourceId<Chapter> chapterId)[] fetched = await seriesSource.GetChapters(mangaConnectorId, language);
 
