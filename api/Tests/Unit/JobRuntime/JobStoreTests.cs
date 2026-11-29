@@ -49,7 +49,7 @@ public class JobStoreTests
 
     [Theory]
     [MemberData(nameof(Stores))]
-    public async Task Enqueue_RetriesTheParkedJob_WhenTheCallerAsksTo(Func<IJobStore> newStore)
+    public async Task Enqueue_RetriesTheNeedsAttentionJob_WhenAsked(Func<IJobStore> newStore)
     {
         var store = newStore();
         var first = await store.EnqueueAsync(NewJob(Now, dedupKey: "d"));
@@ -59,9 +59,8 @@ public class JobStoreTests
         await store.UpdateAsync(first);
 
         var later = Now.AddMinutes(5);
-        var second = await store.EnqueueAsync(NewJob(later, dedupKey: "d"), onParked: OnParked.Retry);
+        var second = await store.EnqueueAsync(NewJob(later, dedupKey: "d"), retryIfNeedsAttention: true);
 
-        // Still one job — the parked one, back in the queue as a fresh run due when the new one would be.
         var job = Assert.Single(await store.GetAllAsync());
         Assert.Equal(first.Key, second.Key);
         Assert.Equal(JobStatus.Queued, job.Status);

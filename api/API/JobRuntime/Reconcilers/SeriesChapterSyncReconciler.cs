@@ -62,7 +62,8 @@ public class SeriesChapterSyncReconciler(
 
             await store.EnqueueAsync(new Job(SyncSeriesChaptersHandler.Type,
                 SyncSeriesChaptersHandler.PayloadFor(mangaConnectorId.Key, language), due,
-                resourceKey: mangaConnectorId.ObjId, dedupKey: DedupKey(mangaConnectorId.Key)), ct, OnParked.Retry);
+                resourceKey: mangaConnectorId.ObjId, dedupKey: DedupKey(mangaConnectorId.Key)), ct,
+                retryIfNeedsAttention: true);
         }
 
         return tracked.Count;

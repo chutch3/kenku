@@ -12,14 +12,14 @@ public class InMemoryJobStore : IJobStore
     private readonly object _lock = new();
     private readonly List<Job> _jobs = new();
 
-    public Task<Job> EnqueueAsync(Job job, CancellationToken ct = default, OnParked onParked = OnParked.Keep)
+    public Task<Job> EnqueueAsync(Job job, CancellationToken ct = default, bool retryIfNeedsAttention = false)
     {
         lock (_lock)
         {
             if (job.DedupKey is { } dedup &&
                 _jobs.FirstOrDefault(j => j.DedupKey == dedup && JobReadySelection.IsActive(j.Status)) is { } existing)
             {
-                if (onParked == OnParked.Retry && existing.Status == JobStatus.NeedsAttention)
+                if (retryIfNeedsAttention && existing.Status == JobStatus.NeedsAttention)
                     existing.Retry(job.ScheduledFor);
                 return Task.FromResult(existing);
             }

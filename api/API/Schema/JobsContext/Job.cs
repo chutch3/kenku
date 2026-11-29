@@ -64,7 +64,8 @@ public class Job : Identifiable
         Status = JobStatus.Queued;
     }
 
-    /// <summary>Puts a parked job back in the queue as a fresh run, clearing everything the failed run recorded.</summary>
+    /// <summary>Requeues a NeedsAttention job as a fresh run. Unlike the dispatcher's backoff requeue, nothing from the failed
+    /// run carries over.</summary>
     public void Retry(DateTime scheduledFor)
     {
         Status = JobStatus.Queued;

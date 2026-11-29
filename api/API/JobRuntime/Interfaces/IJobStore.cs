@@ -2,15 +2,6 @@ using API.Schema.JobsContext;
 
 namespace API.JobRuntime.Interfaces;
 
-/// <summary>What an enqueue does when its dedup key matches a parked (NeedsAttention) job.</summary>
-public enum OnParked
-{
-    /// <summary>Leave it parked for the user to retry or dismiss.</summary>
-    Keep,
-    /// <summary>Retry it as a fresh run, due when the new job would have been.</summary>
-    Retry
-}
-
 /// <summary>
 /// Persistence seam for the job queue. An in-memory implementation backs the dispatcher's unit tests
 /// (DF1–DF7) under a fake clock; an EF-backed implementation backs production.
@@ -20,9 +11,8 @@ public interface IJobStore
     /// <summary>
     /// Enqueues a job, coalescing on <see cref="Job.DedupKey"/>: if an active (Queued/Running/NeedsAttention)
     /// job already has the same dedup key, that existing job is returned instead of adding a duplicate (DF5).
-    /// <paramref name="onParked"/> decides whether a parked (NeedsAttention) match is left for the user or retried.
     /// </summary>
-    Task<Job> EnqueueAsync(Job job, CancellationToken ct = default, OnParked onParked = OnParked.Keep);
+    Task<Job> EnqueueAsync(Job job, CancellationToken ct = default, bool retryIfNeedsAttention = false);
 
     /// <summary>
     /// Atomically claims the single highest-priority ready job, marking it Running and leasing it until

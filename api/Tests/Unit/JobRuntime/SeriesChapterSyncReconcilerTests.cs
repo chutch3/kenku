@@ -81,7 +81,6 @@ public class SeriesChapterSyncReconcilerTests : IDisposable
         Assert.Equal(JobStatus.Queued, job.Status);
         Assert.Equal(0, job.Attempts);
         Assert.Null(job.Error);
-        // A fresh run: no stale failure kind, timings or progress from the parked one.
         Assert.Equal(JobFailureKind.None, job.FailureKind);
         Assert.Null(job.StartedAt);
         Assert.Null(job.FinishedAt);

@@ -144,7 +144,6 @@ public class DownloadReconcilerTests : IDisposable
         var job = Assert.Single(await store.GetAllAsync());
         // The zombie is retired: it no longer pins the series to "needs attention" nor blocks re-enqueue.
         Assert.Equal(JobStatus.Cancelled, job.Status);
-        // Stamped finished, so retention can prune it and Activity shows when it was retired.
         Assert.Equal(now, job.FinishedAt);
     }
 

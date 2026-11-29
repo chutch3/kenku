@@ -17,7 +17,7 @@ namespace API.Tests.Integration;
 /// <summary>
 /// Outside-in coverage for the runtime's safety/control guarantees through the booted app (real
 /// dispatcher + EF job store + JobQueue API): AF2c (bounded retry → NeedsAttention, stops re-queuing),
-/// AF6c (retry runs a parked job afresh), AF6d (cancel a Queued or a Running job → Cancelled, no post-cancel side effect).
+/// AF6c (retry runs it afresh), AF6d (cancel a Queued or a Running job → Cancelled, no post-cancel side effect).
 /// </summary>
 public class JobLifecycleEndToEndTests : IAsyncLifetime
 {
@@ -125,7 +125,7 @@ public class JobLifecycleEndToEndTests : IAsyncLifetime
         _clock.Advance(TimeSpan.FromDays(1));
         Assert.False(await RunOnce());
 
-        // AF6c: retry puts it back as a fresh run (Queued, attempts and the failed run's timings reset).
+        // AF6c: retry.
         var retried = await client.PostAsync($"/v2/JobQueue/{job.Key}/Retry", null);
         Assert.Equal(HttpStatusCode.OK, retried.StatusCode);
         var fresh = await Get(client, job.Key);
