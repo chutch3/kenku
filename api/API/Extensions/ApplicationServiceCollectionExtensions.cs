@@ -123,6 +123,7 @@ public static class ApplicationServiceCollectionExtensions
     public static IServiceCollection AddKenkuServices(this IServiceCollection services)
     {
         services.AddSingleton<INotificationDispatcher, DbNotificationDispatcher>();
+        services.AddHttpClient<NotificationSender>(c => c.SetUserAgent(KenkuSettings.DefaultUserAgent));
         services.AddSingleton<IChapterThumbnailService, ChapterThumbnailService>();
         services.AddSingleton<ILibraryLayoutResolver, LibraryLayoutResolver>();
         services.AddScoped<ChapterDownloadService>();
