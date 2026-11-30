@@ -196,13 +196,13 @@ public static class ApplicationServiceCollectionExtensions
     public static IServiceCollection AddReconcilers(this IServiceCollection services)
     {
         services.AddReconciler<VolumeBundleReconciler>(TimeSpan.FromMinutes(5));
-        services.AddHostedService<VolumeResolutionReconciler>();
+        services.AddReconciler<VolumeResolutionReconciler>(TimeSpan.FromDays(1));
         services.AddHostedService<DownloadReconciler>();
-        services.AddHostedService<SeriesChapterSyncReconciler>();
+        services.AddReconciler<SeriesChapterSyncReconciler>(Constants.CheckForNewChaptersInterval);
         services.AddReconciler<CleanupReconciler>(TimeSpan.FromHours(1));
         services.AddReconciler<MetadataRefreshReconciler>(TimeSpan.FromHours(12));
         services.AddReconciler<NotificationReconciler>(Constants.NotificationSendInterval);
-        services.AddHostedService<ChapterFilePlacementReconciler>();
+        services.AddReconciler<ChapterFilePlacementReconciler>(TimeSpan.FromMinutes(5));
         services.AddReconciler<MissingCoverReconciler>(TimeSpan.FromHours(6));
         if (Constants.UpdateChaptersDownloadedBeforeStarting)
             services.AddReconciler<DownloadStateReconciler>(TimeSpan.FromDays(1));
