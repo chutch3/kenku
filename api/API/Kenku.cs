@@ -109,9 +109,7 @@ public class Kenku
 
         using (IServiceScope scope = _serviceProvider.CreateScope())
         {
-            var jobStore = scope.ServiceProvider.GetRequiredService<JobRuntime.Interfaces.IJobStore>();
-            var clock = scope.ServiceProvider.GetRequiredService<JobRuntime.Interfaces.IClock>();
-            await JobRuntime.SeriesJobs.EnqueueCover(jobStore, clock, result.Value.Item2, token);
+            await scope.ServiceProvider.GetRequiredService<JobRuntime.SeriesJobs>().EnqueueCoverAsync(result.Value.Item2, token);
         }
 
         return result;

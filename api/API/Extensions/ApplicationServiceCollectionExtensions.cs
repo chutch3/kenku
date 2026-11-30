@@ -172,6 +172,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<IJobHandler, MoveDataHandler>();
         services.AddSingleton<IJobHandler, RefreshDiscoveryFeedHandler>();
         services.AddScoped<IJobStore, EfJobStore>();
+        services.AddScoped<SeriesJobs>();
         // Overall download concurrency is bounded by MaxConcurrentDownloads (per-host rate limiting is
         // separate, in RateLimitHandler); per-series fairness comes from the dispatcher's per-resource cap.
         services.AddScoped(sp => new Dispatcher(

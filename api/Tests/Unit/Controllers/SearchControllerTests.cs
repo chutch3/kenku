@@ -73,7 +73,7 @@ public class SearchControllerTests
         };
         var store = new InMemoryJobStore();
 
-        await controller.GetSeriesFromUrl("http://mangadex.org/title/ff5ef336", store, new SystemClock(), settings);
+        await controller.GetSeriesFromUrl("http://mangadex.org/title/ff5ef336", new SeriesJobs(store, new SystemClock(), settings));
 
         var jobs = await store.GetAllAsync();
         Assert.Contains(jobs, j => j.Type == SyncSeriesChaptersHandler.Type);
