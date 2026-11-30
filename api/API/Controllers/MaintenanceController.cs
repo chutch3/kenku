@@ -92,15 +92,15 @@ public class MaintenanceController(SeriesContext mangaContext, ActionsContext ac
     }
 
     /// <summary>
-    /// Enqueues the discovery feed refresh immediately (normally hourly via
-    /// <see cref="DiscoveryFeedReconciler"/>) — lets an empty or stale feed rail be diagnosed live.
+    /// Enqueues the discovery feed refresh immediately (normally hourly, on its schedule) — lets an empty or
+    /// stale feed rail be diagnosed live. Coalesces with a scheduled run that is already queued.
     /// </summary>
     /// <response code="200">Refresh job enqueued</response>
     [HttpPost("RefreshDiscoveryFeeds")]
     [ProducesResponseType(Status200OK)]
-    public async Task<Ok> RefreshDiscoveryFeeds([FromServices] DiscoveryFeedReconciler reconciler)
+    public async Task<Ok> RefreshDiscoveryFeeds([FromServices] ScheduledJobs jobs)
     {
-        await reconciler.ReconcileAsync(HttpContext.RequestAborted);
+        await jobs.RefreshDiscoveryFeedAsync(HttpContext.RequestAborted);
         return TypedResults.Ok();
     }
 

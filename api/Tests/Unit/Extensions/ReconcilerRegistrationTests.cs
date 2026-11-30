@@ -1,3 +1,4 @@
+using API.JobRuntime;
 using System.Collections.Concurrent;
 using API.Extensions;
 using API.Tests.Unit.JobRuntime;
@@ -11,26 +12,35 @@ namespace API.Tests.Unit.Extensions;
 public class ReconcilerRegistrationTests
 {
     [Fact]
-    public async Task AddReconciler_RunsTheScanOnItsInterval()
+    public async Task AddReconciler_RegistersATaskNamedAfterTheReconciler_ThatRunsItEachTick()
     {
-        ConcurrentBag<ReconcilerLoopTests.RecordingReconciler> runs = [];
+        ConcurrentBag<PeriodicTaskRunnerTests.RecordingReconciler> runs = [];
         ServiceCollection services = new();
         services.AddSingleton(runs);
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
-        services.AddReconciler<ReconcilerLoopTests.RecordingReconciler>(TimeSpan.FromMilliseconds(10));
+        services.AddReconciler<PeriodicTaskRunnerTests.RecordingReconciler>(TimeSpan.FromMinutes(5));
         await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
-        IHostedService loop = Assert.Single(provider.GetServices<IHostedService>());
-        await loop.StartAsync(default);
-        try
+        PeriodicTask task = Assert.Single(provider.GetServices<PeriodicTask>());
+        for (int i = 0; i < 2; i++)
         {
-            using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(10));
-            while (runs.Count < 2)
-                await Task.Delay(10, timeout.Token);
+            using IServiceScope scope = provider.CreateScope();
+            await task.Tick(scope.ServiceProvider, default);
         }
-        finally
-        {
-            await loop.StopAsync(default);
-        }
+
+        Assert.Equal(nameof(PeriodicTaskRunnerTests.RecordingReconciler), task.Name);
+        Assert.Equal(TimeSpan.FromMinutes(5), task.Interval);
+        Assert.Equal(2, runs.Distinct().Count());
+    }
+
+    [Fact]
+    public void ManyRegistrations_ShareOneRunner()
+    {
+        ServiceCollection services = new();
+        services.AddReconciler<PeriodicTaskRunnerTests.RecordingReconciler>(TimeSpan.FromMinutes(5));
+        services.AddSchedule("feed", TimeSpan.FromHours(1), (jobs, ct) => jobs.RefreshDiscoveryFeedAsync(ct));
+        services.AddSchedule("state", TimeSpan.FromDays(1), (jobs, ct) => jobs.VerifyDownloadStateAsync(ct));
+
+        Assert.Single(services, d => d.ServiceType == typeof(IHostedService));
+        Assert.Equal(3, services.Count(d => d.ServiceType == typeof(PeriodicTask)));
     }
 }

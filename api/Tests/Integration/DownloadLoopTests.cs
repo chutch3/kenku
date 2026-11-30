@@ -7,12 +7,12 @@ using Xunit;
 namespace API.Tests.Integration;
 
 /// <summary>
-/// Proves that the hosted ReconcilerLoop → DownloadReconciler.ReconcileAsync wiring works end-to-end:
+/// Proves that the hosted loop → DownloadReconciler.ReconcileAsync wiring works end-to-end:
 /// when the app starts with RunStartup=true and Postgres has a chapter pending download, the reconciler
 /// enqueues a DownloadChapter job on its first tick (before Task.Delay). DispatcherCaps=(0,0) prevents
 /// the job pool from executing anything, isolating reconciler behaviour from handler execution.
 /// </summary>
-public class ReconcilerLoopTests : IAsyncLifetime
+public class DownloadLoopTests : IAsyncLifetime
 {
     private readonly PostgresFixture _postgres = new();
     private readonly string _libDir = Path.Combine(Path.GetTempPath(), "kenku-rec-" + Guid.NewGuid().ToString("N"));

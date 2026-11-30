@@ -20,6 +20,7 @@ using API.Schema.SeriesContext.MetadataFetchers;
 using API.Schema.SeriesContext.MetadataFetchers.Interfaces;
 using API.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 
 namespace API.Extensions;
@@ -187,8 +188,37 @@ public static class ApplicationServiceCollectionExtensions
         where TReconciler : class, IReconciler
     {
         services.AddScoped<TReconciler>();
-        services.AddHostedService(sp => new ReconcilerLoop<TReconciler>(
-            sp.GetRequiredService<IServiceScopeFactory>(), sp.GetRequiredService<IConfiguration>(), interval));
+        return services.AddPeriodicTask(typeof(TReconciler).Name, interval,
+            (scope, ct) => scope.GetRequiredService<TReconciler>().ReconcileAsync(ct));
+    }
+
+    public static IServiceCollection AddSchedule(this IServiceCollection services, string name, TimeSpan interval,
+        Func<ScheduledJobs, CancellationToken, Task> enqueue)
+    {
+        services.TryAddScoped<ScheduledJobs>();
+        return services.AddPeriodicTask($"schedule:{name}", interval,
+            (scope, ct) => enqueue(scope.GetRequiredService<ScheduledJobs>(), ct));
+    }
+
+    /// <summary>The jobs that run on a timer, with no state to compare first.</summary>
+    public static IServiceCollection AddSchedules(this IServiceCollection services)
+    {
+        services.AddSchedule("discovery-feed", TimeSpan.FromHours(1), (jobs, ct) => jobs.RefreshDiscoveryFeedAsync(ct));
+
+        foreach (CleanupKind kind in Enum.GetValues<CleanupKind>())
+            services.AddSchedule($"cleanup:{kind}", TimeSpan.FromHours(1), (jobs, ct) => jobs.CleanupAsync(kind, ct));
+
+        if (Constants.UpdateChaptersDownloadedBeforeStarting)
+            services.AddSchedule("verify-download-state", TimeSpan.FromDays(1), (jobs, ct) => jobs.VerifyDownloadStateAsync(ct));
+
+        return services;
+    }
+
+    private static IServiceCollection AddPeriodicTask(this IServiceCollection services, string name, TimeSpan interval,
+        Func<IServiceProvider, CancellationToken, Task> tick)
+    {
+        services.AddSingleton(new PeriodicTask(name, interval, tick));
+        services.AddHostedService<PeriodicTaskRunner>();
         return services;
     }
 
@@ -199,14 +229,10 @@ public static class ApplicationServiceCollectionExtensions
         services.AddReconciler<VolumeResolutionReconciler>(TimeSpan.FromDays(1));
         services.AddReconciler<DownloadReconciler>(TimeSpan.FromSeconds(10));
         services.AddReconciler<SeriesChapterSyncReconciler>(Constants.CheckForNewChaptersInterval);
-        services.AddReconciler<CleanupReconciler>(TimeSpan.FromHours(1));
         services.AddReconciler<MetadataRefreshReconciler>(TimeSpan.FromHours(12));
         services.AddReconciler<NotificationReconciler>(Constants.NotificationSendInterval);
         services.AddReconciler<ChapterFilePlacementReconciler>(TimeSpan.FromMinutes(5));
         services.AddReconciler<MissingCoverReconciler>(TimeSpan.FromHours(6));
-        if (Constants.UpdateChaptersDownloadedBeforeStarting)
-            services.AddReconciler<DownloadStateReconciler>(TimeSpan.FromDays(1));
-        services.AddReconciler<DiscoveryFeedReconciler>(TimeSpan.FromHours(1));
         return services;
     }
 }
