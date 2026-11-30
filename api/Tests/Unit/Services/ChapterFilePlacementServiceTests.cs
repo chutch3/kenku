@@ -46,7 +46,7 @@ public class ChapterFilePlacementServiceTests : IDisposable
     }
 
     private ChapterFilePlacementService CreateService() =>
-        new(new KenkuSettings { AppData = _testRoot, ChapterNamingScheme = NamingScheme });
+        new(new KenkuSettings { AppData = _testRoot, ChapterNamingScheme = NamingScheme }, new LibraryLayoutResolver());
 
     [Fact]
     public async Task Place_WhenFileExistsAtOldPath_MovesFileAndUpdatesDatabaseFileName()

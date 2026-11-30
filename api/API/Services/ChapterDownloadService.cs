@@ -86,8 +86,8 @@ public class ChapterDownloadService(
         if (directoryPath != null && !Directory.Exists(directoryPath))
             Directory.CreateDirectory(directoryPath);
 
-        // Pick the acquirer matching the source's delivery Kind; fall back to the historical image-list path.
-        IChapterAcquirer acquirer = _acquirers.FirstOrDefault(a => a.Kind == seriesSource.Kind) ?? new ImageListAcquirer(settings);
+        IChapterAcquirer acquirer = _acquirers.FirstOrDefault(a => a.Kind == seriesSource.Kind)
+            ?? throw new InvalidOperationException($"No acquirer is registered for {seriesSource.Kind} sources ({seriesSource.Name}).");
 
         string acquiredPath;
         int missingPages = 0;
