@@ -1,4 +1,4 @@
-namespace API.JobRuntime.Reconcilers;
+namespace API.JobRuntime;
 
 /// <summary>
 /// Something <see cref="PeriodicTaskRunner"/> runs immediately and then every <paramref name="Interval"/>; each

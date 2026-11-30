@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace API.JobRuntime.Reconcilers;
+namespace API.JobRuntime;
 
 /// <summary>
 /// The one hosted service behind every reconciler and scheduled job: runs each registered
