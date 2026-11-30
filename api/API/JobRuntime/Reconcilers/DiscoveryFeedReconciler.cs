@@ -1,8 +1,6 @@
 using API.JobRuntime.Handlers;
 using API.JobRuntime.Interfaces;
 using API.Schema.JobsContext;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Reconcilers;
 
@@ -10,19 +8,14 @@ namespace API.JobRuntime.Reconcilers;
 /// Hourly tick that enqueues the (deduped) <see cref="RefreshDiscoveryFeedHandler"/> job keeping the
 /// Discover page's feed rails cached in the database.
 /// </summary>
-public class DiscoveryFeedReconciler(IServiceScopeFactory scopeFactory, IClock clock, IConfiguration configuration)
-    : Reconciler(scopeFactory, configuration)
+public class DiscoveryFeedReconciler(IJobStore store, IClock clock) : IReconciler
 {
-    protected override TimeSpan Interval => TimeSpan.FromHours(1);
-
     public const string DedupKey = "discovery-feed";
 
-    protected override Task TickAsync(IServiceProvider scope, CancellationToken ct) =>
-        EnqueueAsync(scope.GetRequiredService<IJobStore>(), clock.UtcNow, ct);
-
-    public static async Task EnqueueAsync(IJobStore store, DateTime now, CancellationToken ct)
+    public async Task<int> ReconcileAsync(CancellationToken ct)
     {
-        await store.EnqueueAsync(new Job(RefreshDiscoveryFeedHandler.Type, "{}", now, dedupKey: DedupKey), ct,
+        await store.EnqueueAsync(new Job(RefreshDiscoveryFeedHandler.Type, "{}", clock.UtcNow, dedupKey: DedupKey), ct,
             retryIfNeedsAttention: true);
+        return 1;
     }
 }

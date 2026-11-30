@@ -204,8 +204,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddHostedService<NotificationReconciler>();
         services.AddHostedService<ChapterFilePlacementReconciler>();
         services.AddReconciler<MissingCoverReconciler>(TimeSpan.FromHours(6));
-        services.AddHostedService<DownloadStateReconciler>();
-        services.AddHostedService<DiscoveryFeedReconciler>();
+        if (Constants.UpdateChaptersDownloadedBeforeStarting)
+            services.AddReconciler<DownloadStateReconciler>(TimeSpan.FromDays(1));
+        services.AddReconciler<DiscoveryFeedReconciler>(TimeSpan.FromHours(1));
         return services;
     }
 }

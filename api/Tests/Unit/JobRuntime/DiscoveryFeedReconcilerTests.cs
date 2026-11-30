@@ -14,8 +14,8 @@ public class DiscoveryFeedReconcilerTests
     {
         var store = new InMemoryJobStore();
 
-        await DiscoveryFeedReconciler.EnqueueAsync(store, DateTime.UtcNow, default);
-        await DiscoveryFeedReconciler.EnqueueAsync(store, DateTime.UtcNow, default);
+        await new DiscoveryFeedReconciler(store, new FakeClock()).ReconcileAsync(default);
+        await new DiscoveryFeedReconciler(store, new FakeClock()).ReconcileAsync(default);
 
         var job = Assert.Single(await store.GetAllAsync());
         Assert.Equal(RefreshDiscoveryFeedHandler.Type, job.Type);
@@ -38,7 +38,7 @@ public class DiscoveryFeedReconcilerTests
         parked.Progress = "page 18/20";
         await store.UpdateAsync(parked);
 
-        await DiscoveryFeedReconciler.EnqueueAsync(store, DateTime.UtcNow, default);
+        await new DiscoveryFeedReconciler(store, new FakeClock()).ReconcileAsync(default);
 
         var job = Assert.Single(await store.GetAllAsync());
         Assert.Equal(JobStatus.Queued, job.Status);

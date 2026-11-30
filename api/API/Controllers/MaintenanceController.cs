@@ -98,9 +98,9 @@ public class MaintenanceController(SeriesContext mangaContext, ActionsContext ac
     /// <response code="200">Refresh job enqueued</response>
     [HttpPost("RefreshDiscoveryFeeds")]
     [ProducesResponseType(Status200OK)]
-    public async Task<Ok> RefreshDiscoveryFeeds([FromServices] IJobStore jobStore, [FromServices] IClock clock)
+    public async Task<Ok> RefreshDiscoveryFeeds([FromServices] DiscoveryFeedReconciler reconciler)
     {
-        await DiscoveryFeedReconciler.EnqueueAsync(jobStore, clock.UtcNow, HttpContext.RequestAborted);
+        await reconciler.ReconcileAsync(HttpContext.RequestAborted);
         return TypedResults.Ok();
     }
 

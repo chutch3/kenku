@@ -16,7 +16,7 @@ public class DownloadStateReconcilerTests
     {
         var store = new InMemoryJobStore();
 
-        await DownloadStateReconciler.EnqueueAsync(store, DateTime.UtcNow, default);
+        await new DownloadStateReconciler(store, new FakeClock()).ReconcileAsync(default);
 
         var job = Assert.Single(await store.GetAllAsync());
         Assert.Equal(VerifyDownloadStateHandler.Type, job.Type);
@@ -27,8 +27,8 @@ public class DownloadStateReconcilerTests
     {
         var store = new InMemoryJobStore();
 
-        await DownloadStateReconciler.EnqueueAsync(store, DateTime.UtcNow, default);
-        await DownloadStateReconciler.EnqueueAsync(store, DateTime.UtcNow, default);
+        await new DownloadStateReconciler(store, new FakeClock()).ReconcileAsync(default);
+        await new DownloadStateReconciler(store, new FakeClock()).ReconcileAsync(default);
 
         Assert.Single(await store.GetAllAsync());
     }
