@@ -1,5 +1,5 @@
 <template>
-    <SeriesDetailPage :series="series" :rollup="rollup" :kind="kind">
+    <SeriesDetailPage :series="series" :rollup="rollup" :kind="kind" :cover-version="cover.version.value">
         <div class="grid gap-3 max-xl:grid-flow-row-dense min-2xl:grid-cols-[70%_auto] min-xl:grid-cols-[60%_auto] relative min-xl:h-full">
             <ChaptersList :series-id="seriesId" :kind="kind" class="min-xl:h-full min-xl:overflow-y-scroll" />
             <div class="flex flex-col gap-3">
@@ -102,6 +102,15 @@
                 <UTooltip text="Sync chapters & cover now">
                     <UButton variant="soft" color="secondary" icon="i-lucide-cloud-download" loading-auto aria-label="Sync now" @click="syncNow" />
                 </UTooltip>
+                <UTooltip text="Refresh cover from the source">
+                    <UButton
+                        variant="soft"
+                        color="secondary"
+                        icon="i-lucide-image-down"
+                        :loading="cover.refreshing.value"
+                        aria-label="Refresh cover"
+                        @click="cover.refresh" />
+                </UTooltip>
                 <UButton variant="soft" color="warning" icon="i-lucide-trash" aria-label="Delete series" @click="deleteOpen = true" />
                 <UTooltip text="Reload" :kbds="['meta', 'R']">
                     <UButton variant="soft" color="secondary" icon="i-lucide-refresh-ccw" :loading="refreshingData" aria-label="Reload" @click="refreshData()" />
@@ -120,6 +129,7 @@ const seriesId = route.params.seriesId as string;
 const toast = useToast();
 
 const { series, rollup, kind, refreshingData, refreshData, refreshRollups, setRequestedFrom, syncNow } = useSeriesDetail(seriesId);
+const cover = useCoverRefresh(seriesId);
 
 const sortedSources = computed(() =>
     [...(series.value?.sourceIds ?? [])].sort((a, b) => a.seriesSourceName.localeCompare(b.seriesSourceName)));

@@ -2,20 +2,7 @@
     <KenkuPage v-bind="$props">
         <template #left>
             <div class="flex flex-col gap-2">
-                <div v-if="series" class="group/cover-actions relative self-center">
-                    <SeriesCover :series="series" :version="cover.version.value" />
-                    <UTooltip v-if="series.fileLibraryId" text="Refresh cover from the source">
-                        <UButton
-                            icon="i-lucide-image-down"
-                            size="xs"
-                            color="neutral"
-                            variant="ghost"
-                            aria-label="Refresh cover"
-                            class="absolute top-2 right-2 bg-black/45 text-white backdrop-blur-sm hover:bg-black/70 opacity-60 transition-opacity group-hover/cover-actions:opacity-100 focus-visible:opacity-100"
-                            :loading="cover.refreshing.value"
-                            @click="cover.refresh" />
-                    </UTooltip>
-                </div>
+                <SeriesCover v-if="series" :series="series" :version="coverVersion" class="self-center" />
                 <USkeleton v-else class="w-[240px] h-[350px]" />
                 <p v-if="series" class="font-display font-semibold text-2xl/snug text-highlighted">
                     {{ series.name }}
@@ -69,8 +56,8 @@ export interface SeriesDetailPageProps extends PageProps {
     series?: Series | null;
     rollup?: SeriesRollup | null;
     kind?: SeriesKind;
+    coverVersion?: number;
 }
 
-const props = defineProps<SeriesDetailPageProps>();
-const cover = useCoverRefresh(() => props.series?.key ?? '');
+defineProps<SeriesDetailPageProps>();
 </script>
