@@ -64,8 +64,8 @@ public class JobRuntimeSmokeTests : IAsyncLifetime
     {
         using IServiceScope scope = _app.Services.CreateScope();
 
-        Assert.NotNull(scope.ServiceProvider.GetRequiredService<MissingCoverScanner>());
-        Assert.Single(_app.Services.GetServices<IHostedService>().OfType<ScopedReconciler<MissingCoverScanner>>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<MissingCoverReconciler>());
+        Assert.Single(_app.Services.GetServices<IHostedService>().OfType<ReconcilerLoop<MissingCoverReconciler>>());
     }
 
     [Fact]

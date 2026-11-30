@@ -183,11 +183,11 @@ public static class ApplicationServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddReconciler<TScan>(this IServiceCollection services, TimeSpan interval)
-        where TScan : class, IReconcilerScan
+    public static IServiceCollection AddReconciler<TReconciler>(this IServiceCollection services, TimeSpan interval)
+        where TReconciler : class, IReconciler
     {
-        services.AddScoped<TScan>();
-        services.AddHostedService(sp => new ScopedReconciler<TScan>(
+        services.AddScoped<TReconciler>();
+        services.AddHostedService(sp => new ReconcilerLoop<TReconciler>(
             sp.GetRequiredService<IServiceScopeFactory>(), sp.GetRequiredService<IConfiguration>(), interval));
         return services;
     }
@@ -203,7 +203,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddHostedService<MetadataRefreshReconciler>();
         services.AddHostedService<NotificationReconciler>();
         services.AddHostedService<ChapterFilePlacementReconciler>();
-        services.AddReconciler<MissingCoverScanner>(TimeSpan.FromHours(6));
+        services.AddReconciler<MissingCoverReconciler>(TimeSpan.FromHours(6));
         services.AddHostedService<DownloadStateReconciler>();
         services.AddHostedService<DiscoveryFeedReconciler>();
         return services;

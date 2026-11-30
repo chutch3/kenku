@@ -8,27 +8,27 @@ using Xunit;
 namespace API.Tests.Unit.JobRuntime;
 
 /// <summary>Each tick resolves the scan from a fresh DI scope, so scoped dependencies never outlive a tick.</summary>
-public class ScopedReconcilerTests
+public class ReconcilerLoopTests
 {
-    internal sealed class RecordingScan(ConcurrentBag<RecordingScan> runs) : IReconcilerScan
+    internal sealed class RecordingReconciler(ConcurrentBag<RecordingReconciler> runs) : IReconciler
     {
-        public Task ScanAsync(CancellationToken ct)
+        public Task<int> ReconcileAsync(CancellationToken ct)
         {
             runs.Add(this);
-            return Task.CompletedTask;
+            return Task.FromResult(0);
         }
     }
 
     [Fact]
     public async Task EachTick_RunsAScanFromAFreshScope()
     {
-        ConcurrentBag<RecordingScan> runs = [];
+        ConcurrentBag<RecordingReconciler> runs = [];
         ServiceCollection services = new();
         services.AddSingleton(runs);
-        services.AddScoped<RecordingScan>();
+        services.AddScoped<RecordingReconciler>();
         await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
-        var reconciler = new ScopedReconciler<RecordingScan>(provider.GetRequiredService<IServiceScopeFactory>(),
+        var reconciler = new ReconcilerLoop<RecordingReconciler>(provider.GetRequiredService<IServiceScopeFactory>(),
             new ConfigurationBuilder().Build(), TimeSpan.FromMilliseconds(10));
         await reconciler.StartAsync(default);
         try
