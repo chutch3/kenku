@@ -7,7 +7,7 @@ namespace API.Controllers.DTOs;
 /// <summary>
 /// Shortened Version of <see cref="Series"/>
 /// </summary>
-public record MinimalSeries(string Key, string Name, string Description, SeriesReleaseStatus ReleaseStatus, IEnumerable<SourceId<Series>> SourceIds, string? FileLibraryId = null, string? Language = null, string CoverUrl = "") : Identifiable(Key)
+public record MinimalSeries(string Key, string Name, string Description, SeriesReleaseStatus ReleaseStatus, IEnumerable<SourceId<Series>> SourceIds, string? FileLibraryId = null, string? Language = null, string CoverUrl = "", string? CoverFileName = null) : Identifiable(Key)
 {
     /// <summary>
     /// Name of the Series
@@ -44,6 +44,12 @@ public record MinimalSeries(string Key, string Name, string Description, SeriesR
     public string CoverUrl { get; init; } = CoverUrl;
 
     /// <summary>
+    /// Name of the cached cover file; it changes whenever the cached image does, so it versions the cover URL
+    /// </summary>
+    [Description("Name of the cached cover file; it changes whenever the cached image does, so it versions the cover URL")]
+    public string? CoverFileName { get; init; } = CoverFileName;
+
+    /// <summary>
     /// Id of the Library the Series gets downloaded to
     /// </summary>
     [Description("Id of the Library the Series gets downloaded to")]
@@ -57,5 +63,5 @@ public record MinimalSeries(string Key, string Name, string Description, SeriesR
 
     public static MinimalSeries From(Schema.SeriesContext.Series m) =>
         new(m.Key, m.Name, m.Description, m.ReleaseStatus,
-            m.SourceIds.Select(SourceId<Series>.From), m.LibraryId, m.OriginalLanguage, m.CoverUrl);
+            m.SourceIds.Select(SourceId<Series>.From), m.LibraryId, m.OriginalLanguage, m.CoverUrl, m.CoverFileNameInCache);
 }

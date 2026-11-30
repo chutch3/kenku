@@ -38,7 +38,7 @@ public class DownloadCoverHandlerTests : IDisposable
         ServiceCollection services = new();
         services.AddDbContext<SeriesContext>(o => o.UseInMemoryDatabase(seriesDb));
         services.AddDbContext<ActionsContext>(o => o.UseInMemoryDatabase(actionsDb));
-        services.AddSingleton(new CoverDownloadService([connector]));
+        services.AddSingleton(new CoverDownloadService([connector], settings));
         await using ServiceProvider provider = services.BuildServiceProvider();
 
         string sourceKey;

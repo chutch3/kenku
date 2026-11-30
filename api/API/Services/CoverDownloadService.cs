@@ -19,10 +19,10 @@ public enum CoverOutcome
 
 /// <summary>
 /// Downloads and caches the cover image for a series source and records a CoverDownloadedActionRecord —
-/// the logic formerly in DownloadCoverFromSourceWorker. Idempotent: SaveCoverImageToCache no-ops when the
-/// file is already cached.
+/// the logic formerly in DownloadCoverFromSourceWorker. Idempotent: a cover already in the cache is not
+/// fetched again unless the download is a refresh.
 /// </summary>
-public class CoverDownloadService(IEnumerable<SeriesSource> connectors)
+public class CoverDownloadService(IEnumerable<SeriesSource> connectors, KenkuSettings settings)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(CoverDownloadService));
 
@@ -68,7 +68,11 @@ public class CoverDownloadService(IEnumerable<SeriesSource> connectors)
             return CoverOutcome.NoCoverUrl;
         }
 
-        string? coverFileName = await seriesSource.SaveCoverImageToCache(mangaConnectorId, overwrite: refresh);
+        if (!refresh && mangaConnectorId.Obj.CoverFileNameInCache is { } cached
+            && File.Exists(Path.Join(settings.CoverImageCacheOriginal, cached)))
+            return CoverOutcome.Cached;
+
+        string? coverFileName = await seriesSource.SaveCoverImageToCache(mangaConnectorId);
         if (coverFileName is null)
         {
             Log.Error($"Could not get Cover for SourceId {sourceIdKey}.");

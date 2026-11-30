@@ -2,11 +2,10 @@ import type { MaybeRefOrGetter } from 'vue';
 
 const UNFINISHED = new Set(['Queued', 'Running']);
 
-/** Queues a series' cover refresh, polls its job, and bumps `version` once the new cover is cached. */
-export function useCoverRefresh(seriesId: MaybeRefOrGetter<string>, opts: { intervalMs?: number } = {}) {
+/** Queues a series' cover refresh, polls its job, and calls `onRefreshed` once the new cover is cached. */
+export function useCoverRefresh(seriesId: MaybeRefOrGetter<string>, opts: { intervalMs?: number; onRefreshed?: () => unknown } = {}) {
     const { $api } = useNuxtApp();
     const toast = useToast();
-    const version = ref(0);
     const refreshing = ref(false);
 
     const refresh = async () => {
@@ -18,7 +17,7 @@ export function useCoverRefresh(seriesId: MaybeRefOrGetter<string>, opts: { inte
                 job = await $api('/v2/JobQueue/{JobId}', { path: { JobId: job.key } });
             }
             if (job.status === 'Succeeded') {
-                version.value++;
+                await opts.onRefreshed?.();
                 toast.add({ title: 'Cover refreshed', icon: 'i-lucide-check', color: 'success', duration: 1500 });
             } else {
                 toast.add({ title: 'Cover refresh failed', description: job.error ?? job.progress ?? undefined, icon: 'i-lucide-triangle-alert', color: 'error' });
@@ -28,5 +27,5 @@ export function useCoverRefresh(seriesId: MaybeRefOrGetter<string>, opts: { inte
         }
     };
 
-    return { version, refreshing, refresh };
+    return { refreshing, refresh };
 }

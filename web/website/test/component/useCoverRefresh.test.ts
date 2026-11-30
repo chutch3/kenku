@@ -12,37 +12,39 @@ let polls: string[] = [];
 registerEndpoint('/v2/Series/m1/Cover/Refresh', { method: 'POST', handler: () => job('Queued') });
 registerEndpoint('/v2/JobQueue/j1', () => job(polls.shift() ?? 'Succeeded'));
 
+let refreshedCalls = 0;
 const Harness = defineComponent({
     setup() {
-        const c = useCoverRefresh('m1', { intervalMs: 5 });
+        const c = useCoverRefresh('m1', { intervalMs: 5, onRefreshed: () => { refreshedCalls++; } });
         return () => h('div', [
             h('button', { onClick: c.refresh }, 'go'),
-            h('span', { class: 'version' }, String(c.version.value)),
             h('span', { class: 'busy' }, String(c.refreshing.value)),
         ]);
     },
 });
 
 describe('useCoverRefresh', () => {
-    it('queues the refresh, waits for the job, then bumps the cover version', async () => {
+    it('queues the refresh, waits for the job, then reloads the series', async () => {
         polls = ['Running', 'Running'];
+        refreshedCalls = 0;
         const wrapper = await mountSuspended(Harness);
 
         await wrapper.find('button').trigger('click');
 
-        await vi.waitFor(() => expect(wrapper.find('.version').text()).toBe('1'));
+        await vi.waitFor(() => expect(refreshedCalls).toBe(1));
         expect(wrapper.find('.busy').text()).toBe('false');
         expect(polls).toEqual([]);
     });
 
     it('leaves the cover alone when the job fails', async () => {
         polls = ['Failed'];
+        refreshedCalls = 0;
         const wrapper = await mountSuspended(Harness);
 
         await wrapper.find('button').trigger('click');
 
         await vi.waitFor(() => expect(polls).toEqual([]));
         await vi.waitFor(() => expect(wrapper.find('.busy').text()).toBe('false'));
-        expect(wrapper.find('.version').text()).toBe('0');
+        expect(refreshedCalls).toBe(0);
     });
 });

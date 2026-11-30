@@ -7,8 +7,8 @@ namespace API.Controllers.DTOs;
 /// <summary>
 /// <see cref="Schema.SeriesContext.Series"/> DTO
 /// </summary>
-public sealed record Series(string Key, string Name, string Description, SeriesReleaseStatus ReleaseStatus, IEnumerable<SourceId<Series>> SourceIds, float IgnoreChaptersBefore, uint? Year, string? OriginalLanguage, IEnumerable<Author> Authors, IEnumerable<string> Tags, IEnumerable<Link> Links, IEnumerable<AltTitle> AltTitles, string? FileLibraryId, string CoverUrl = "")
-    : MinimalSeries(Key, Name, Description, ReleaseStatus, SourceIds, FileLibraryId, OriginalLanguage, CoverUrl)
+public sealed record Series(string Key, string Name, string Description, SeriesReleaseStatus ReleaseStatus, IEnumerable<SourceId<Series>> SourceIds, float IgnoreChaptersBefore, uint? Year, string? OriginalLanguage, IEnumerable<Author> Authors, IEnumerable<string> Tags, IEnumerable<Link> Links, IEnumerable<AltTitle> AltTitles, string? FileLibraryId, string CoverUrl = "", string? CoverFileName = null)
+    : MinimalSeries(Key, Name, Description, ReleaseStatus, SourceIds, FileLibraryId, OriginalLanguage, CoverUrl, CoverFileName)
 {
     /// <summary>
     /// Chapter cutoff for Downloads (Chapters before this will not be downloaded)

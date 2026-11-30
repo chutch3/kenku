@@ -25,13 +25,14 @@ import type { components } from '#open-fetch-schemas/api';
 type Series = components['schemas']['Series'];
 type MinimalSeries = components['schemas']['MinimalSeries'];
 
-const props = defineProps<{ series: Series | MinimalSeries; blur?: boolean; version?: number }>();
+const props = defineProps<{ series: Series | MinimalSeries; blur?: boolean }>();
 const config = useRuntimeConfig();
 // Tracked series prefer Kenku's cached copy — source cover URLs rot (rotating CDN hosts) while the
 // cache survives. Search results aren't cached yet, so they hotlink the source first.
 const coverSources = computed(() => {
     const m = props.series as Series;
-    const cacheUrl = `${config.public.openFetch.api.baseURL}v2/Series/${props.series.key}/Cover/Medium${props.version ? `?v=${props.version}` : ''}`;
+    const version = props.series.coverFileName ? `?v=${encodeURIComponent(props.series.coverFileName)}` : '';
+    const cacheUrl = `${config.public.openFetch.api.baseURL}v2/Series/${props.series.key}/Cover/Medium${version}`;
     const sourceUrl = m.coverUrl && m.coverUrl.length > 0 ? m.coverUrl : null;
     return (props.series.fileLibraryId ? [cacheUrl, sourceUrl] : [sourceUrl, cacheUrl]).filter((s): s is string => !!s);
 });

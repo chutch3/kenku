@@ -51,4 +51,33 @@ public class SeriesSourceCoverCacheTests
             try { Directory.Delete(tempRoot, recursive: true); } catch { /* best effort */ }
         }
     }
+
+    [Fact]
+    public async Task SaveCoverImageToCache_NamesTheFileByItsContent()
+    {
+        string tempRoot = Path.Combine(Path.GetTempPath(), "kenku-cover-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempRoot);
+        try
+        {
+            var settings = new KenkuSettings { AppData = tempRoot };
+            byte[] served = TestImages.Jpeg();
+            var inner = new FakeHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(served) });
+            using var rateLimit = new RateLimitHandler(settings, inner);
+            var connector = new FakeSeriesSource("Fake", settings, httpRequester: new HttpRequester(rateLimit, settings, new ChallengeSolverClient(settings)));
+            var manga = new Series("Cover Series", "", "https://example.com/img/cover.jpg", SeriesReleaseStatus.Continuing, [], [], [], []);
+            var mcId = new SourceId<Series>(manga, "Fake", "site-id", "https://fake.com/x", true);
+
+            string? first = await connector.SaveCoverImageToCache(mcId);
+            string? same = await connector.SaveCoverImageToCache(mcId);
+            served = TestImages.Placeholder();
+            string? changed = await connector.SaveCoverImageToCache(mcId);
+
+            Assert.Equal(first, same);
+            Assert.NotEqual(first, changed);
+        }
+        finally
+        {
+            try { Directory.Delete(tempRoot, recursive: true); } catch { /* best effort */ }
+        }
+    }
 }
