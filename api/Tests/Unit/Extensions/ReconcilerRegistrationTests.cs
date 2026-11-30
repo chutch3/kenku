@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using API.Extensions;
+using API.JobRuntime.Reconcilers;
 using API.Tests.Unit.JobRuntime;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,26 +12,21 @@ namespace API.Tests.Unit.Extensions;
 public class ReconcilerRegistrationTests
 {
     [Fact]
-    public async Task AddReconciler_RunsTheScanOnItsInterval()
+    public async Task AddReconciler_RegistersALoopNamedAfterTheReconciler_ThatRunsItEachTick()
     {
-        ConcurrentBag<ReconcilerLoopTests.RecordingReconciler> runs = [];
+        ConcurrentBag<PeriodicLoopTests.RecordingReconciler> runs = [];
         ServiceCollection services = new();
         services.AddSingleton(runs);
         services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
-        services.AddReconciler<ReconcilerLoopTests.RecordingReconciler>(TimeSpan.FromMilliseconds(10));
+        services.AddReconciler<PeriodicLoopTests.RecordingReconciler>(TimeSpan.FromMinutes(5));
         await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
-        IHostedService loop = Assert.Single(provider.GetServices<IHostedService>());
-        await loop.StartAsync(default);
-        try
-        {
-            using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(10));
-            while (runs.Count < 2)
-                await Task.Delay(10, timeout.Token);
-        }
-        finally
-        {
-            await loop.StopAsync(default);
-        }
+        PeriodicLoop loop = Assert.IsType<PeriodicLoop>(Assert.Single(provider.GetServices<IHostedService>()));
+        await loop.TickAsync(default);
+        await loop.TickAsync(default);
+
+        Assert.Equal(nameof(PeriodicLoopTests.RecordingReconciler), loop.Name);
+        Assert.Equal(TimeSpan.FromMinutes(5), loop.Interval);
+        Assert.Equal(2, runs.Distinct().Count());
     }
 }

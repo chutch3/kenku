@@ -46,12 +46,12 @@ public class MaintenanceControllerTests
         var (mangaCtx, actionsCtx) = CreateContexts();
         var store = new InMemoryJobStore();
 
-        await CreateController(mangaCtx, actionsCtx).RefreshDiscoveryFeeds(new DiscoveryFeedReconciler(store, new FakeClock()));
-        await CreateController(mangaCtx, actionsCtx).RefreshDiscoveryFeeds(new DiscoveryFeedReconciler(store, new FakeClock()));
+        await CreateController(mangaCtx, actionsCtx).RefreshDiscoveryFeeds(store, new FakeClock());
+        await CreateController(mangaCtx, actionsCtx).RefreshDiscoveryFeeds(store, new FakeClock());
 
         var job = Assert.Single(await store.GetAllAsync());
         Assert.Equal(RefreshDiscoveryFeedHandler.Type, job.Type);
-        Assert.Equal(DiscoveryFeedReconciler.DedupKey, job.DedupKey);
+        Assert.Equal(RefreshDiscoveryFeedHandler.DedupKey, job.DedupKey);
     }
 
     [Fact]

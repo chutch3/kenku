@@ -21,6 +21,7 @@ using API.Schema.SeriesContext.MetadataFetchers.Interfaces;
 using API.Services;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Microsoft.Extensions.Hosting;
 
 namespace API.Extensions;
 
@@ -187,8 +188,43 @@ public static class ApplicationServiceCollectionExtensions
         where TReconciler : class, IReconciler
     {
         services.AddScoped<TReconciler>();
-        services.AddHostedService(sp => new ReconcilerLoop<TReconciler>(
-            sp.GetRequiredService<IServiceScopeFactory>(), sp.GetRequiredService<IConfiguration>(), interval));
+        return services.AddPeriodicLoop(typeof(TReconciler).Name, interval,
+            (scope, ct) => scope.GetRequiredService<TReconciler>().ReconcileAsync(ct));
+    }
+
+    public static IServiceCollection AddSchedule(this IServiceCollection services, string jobType, TimeSpan interval,
+        string dedupKey, string payload = "{}", bool retryIfNeedsAttention = false)
+    {
+        return services.AddPeriodicLoop($"schedule:{dedupKey}", interval, (scope, ct) =>
+            scope.GetRequiredService<IJobStore>().EnqueueAsync(
+                new API.Schema.JobsContext.Job(jobType, payload, scope.GetRequiredService<IClock>().UtcNow, dedupKey: dedupKey),
+                ct, retryIfNeedsAttention));
+    }
+
+    /// <summary>Registered as a plain <see cref="IHostedService"/>: <c>AddHostedService</c> keeps only one
+    /// registration per implementation type, and every loop is a <see cref="PeriodicLoop"/>.</summary>
+    private static IServiceCollection AddPeriodicLoop(this IServiceCollection services, string name, TimeSpan interval,
+        Func<IServiceProvider, CancellationToken, Task> tick)
+    {
+        services.AddSingleton<IHostedService>(sp => new PeriodicLoop(sp.GetRequiredService<IServiceScopeFactory>(),
+            sp.GetRequiredService<IConfiguration>(), name, interval, tick));
+        return services;
+    }
+
+    /// <summary>The jobs that run on a timer, with no state to compare first.</summary>
+    public static IServiceCollection AddSchedules(this IServiceCollection services)
+    {
+        services.AddSchedule(RefreshDiscoveryFeedHandler.Type, TimeSpan.FromHours(1),
+            dedupKey: RefreshDiscoveryFeedHandler.DedupKey, retryIfNeedsAttention: true);
+
+        foreach (CleanupKind kind in Enum.GetValues<CleanupKind>())
+            services.AddSchedule(CleanupHandler.Type, TimeSpan.FromHours(1), dedupKey: $"cleanup:{kind}",
+                payload: CleanupHandler.PayloadFor(kind, dryRun: kind == CleanupKind.OrphanedFiles));
+
+        if (Constants.UpdateChaptersDownloadedBeforeStarting)
+            services.AddSchedule(VerifyDownloadStateHandler.Type, TimeSpan.FromDays(1),
+                dedupKey: "verify-download-state", payload: VerifyDownloadStateHandler.Payload());
+
         return services;
     }
 
@@ -199,14 +235,10 @@ public static class ApplicationServiceCollectionExtensions
         services.AddReconciler<VolumeResolutionReconciler>(TimeSpan.FromDays(1));
         services.AddReconciler<DownloadReconciler>(TimeSpan.FromSeconds(10));
         services.AddReconciler<SeriesChapterSyncReconciler>(Constants.CheckForNewChaptersInterval);
-        services.AddReconciler<CleanupReconciler>(TimeSpan.FromHours(1));
         services.AddReconciler<MetadataRefreshReconciler>(TimeSpan.FromHours(12));
         services.AddReconciler<NotificationReconciler>(Constants.NotificationSendInterval);
         services.AddReconciler<ChapterFilePlacementReconciler>(TimeSpan.FromMinutes(5));
         services.AddReconciler<MissingCoverReconciler>(TimeSpan.FromHours(6));
-        if (Constants.UpdateChaptersDownloadedBeforeStarting)
-            services.AddReconciler<DownloadStateReconciler>(TimeSpan.FromDays(1));
-        services.AddReconciler<DiscoveryFeedReconciler>(TimeSpan.FromHours(1));
         return services;
     }
 }

@@ -18,6 +18,7 @@ public class RefreshDiscoveryFeedHandler(IServiceScopeFactory scopeFactory) : IJ
     private static readonly ILog Log = LogManager.GetLogger(typeof(RefreshDiscoveryFeedHandler));
 
     public const string Type = "RefreshDiscoveryFeed";
+    public const string DedupKey = "discovery-feed";
     public string JobType => Type;
 
     public async Task ExecuteAsync(Job job, CancellationToken ct)

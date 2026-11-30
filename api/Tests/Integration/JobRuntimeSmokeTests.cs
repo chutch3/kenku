@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using API.Controllers.DTOs;
 using API.JobRuntime;
+using API.JobRuntime.Handlers;
 using API.JobRuntime.Reconcilers;
 using API.Schema.JobsContext;
 using Microsoft.Extensions.DependencyInjection;
@@ -60,19 +61,18 @@ public class JobRuntimeSmokeTests : IAsyncLifetime
     }
 
     [Fact]
-    public void TheBootedApp_RunsEachReconcilerInItsOwnLoop_AndCanResolveIt()
+    public async Task TheBootedApp_RunsEveryReconcilerAndSchedule_AndEachTickWorks()
     {
-        Type[] reconcilers = _app.Services.GetServices<IHostedService>()
-            .Select(s => s.GetType())
-            .Where(t => t.IsGenericType && t.GetGenericTypeDefinition() == typeof(ReconcilerLoop<>))
-            .Select(t => t.GetGenericArguments()[0])
-            .ToArray();
-        using IServiceScope scope = _app.Services.CreateScope();
+        List<PeriodicLoop> loops = _app.Services.GetServices<IHostedService>().OfType<PeriodicLoop>().ToList();
+        string[] names = loops.Select(l => l.Name).ToArray();
 
-        Assert.Contains(typeof(DownloadReconciler), reconcilers);
-        Assert.Contains(typeof(MissingCoverReconciler), reconcilers);
-        Assert.Equal(reconcilers.Length, reconcilers.Distinct().Count());
-        Assert.All(reconcilers, t => Assert.NotNull(scope.ServiceProvider.GetRequiredService(t)));
+        Assert.Contains(nameof(DownloadReconciler), names);
+        Assert.Contains(nameof(MissingCoverReconciler), names);
+        Assert.Contains($"schedule:{RefreshDiscoveryFeedHandler.DedupKey}", names);
+        Assert.Contains(names, n => n.StartsWith("schedule:cleanup:"));
+        Assert.Equal(names.Length, names.Distinct().Count());
+        foreach (PeriodicLoop loop in loops)
+            await loop.TickAsync(default);
     }
 
     [Fact]

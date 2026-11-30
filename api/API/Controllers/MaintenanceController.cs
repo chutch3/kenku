@@ -4,6 +4,7 @@ using API.JobRuntime;
 using API.JobRuntime.Handlers;
 using API.Services;
 using API.Schema.ActionsContext;
+using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -92,15 +93,16 @@ public class MaintenanceController(SeriesContext mangaContext, ActionsContext ac
     }
 
     /// <summary>
-    /// Enqueues the discovery feed refresh immediately (normally hourly via
-    /// <see cref="DiscoveryFeedReconciler"/>) — lets an empty or stale feed rail be diagnosed live.
+    /// Enqueues the discovery feed refresh immediately (normally hourly, on its schedule) — lets an empty or
+    /// stale feed rail be diagnosed live. Shares the schedule's dedup key, so it coalesces with a queued run.
     /// </summary>
     /// <response code="200">Refresh job enqueued</response>
     [HttpPost("RefreshDiscoveryFeeds")]
     [ProducesResponseType(Status200OK)]
-    public async Task<Ok> RefreshDiscoveryFeeds([FromServices] DiscoveryFeedReconciler reconciler)
+    public async Task<Ok> RefreshDiscoveryFeeds([FromServices] IJobStore jobStore, [FromServices] IClock clock)
     {
-        await reconciler.ReconcileAsync(HttpContext.RequestAborted);
+        await jobStore.EnqueueAsync(new Job(RefreshDiscoveryFeedHandler.Type, "{}", clock.UtcNow,
+            dedupKey: RefreshDiscoveryFeedHandler.DedupKey), HttpContext.RequestAborted, retryIfNeedsAttention: true);
         return TypedResults.Ok();
     }
 
