@@ -2,6 +2,36 @@
 
 <!-- version list -->
 
+## v0.39.0 (2026-11-30)
+
+### Bug Fixes
+
+- Fetch a series cover once instead of refreshing it on every sync
+  ([`853a9c5`](https://github.com/chutch3/kenku/commit/853a9c54af9edd947fbb71ec28618c078765e6e8))
+
+- Read the ComicHubFree series cover from the cover image, not og:image
+  ([`e016e4f`](https://github.com/chutch3/kenku/commit/e016e4f4a2d20a264b3bace0ed78381b9097a028))
+
+### Chores
+
+- Bump @iconify-json/lucide from 1.2.152 to 1.2.154 in /web/website
+  ([`5519f0a`](https://github.com/chutch3/kenku/commit/5519f0a15edfeef545492eccc54add20c6ab7ae5))
+
+- Bump @playwright/test from 1.60.0 to 1.65.1 in /web/website
+  ([`75f1790`](https://github.com/chutch3/kenku/commit/75f1790122568b7a742acab16f7d0c6d6e2064e6))
+
+- Bump ASP.NET Core and EF Core packages to 10.0.15
+  ([`1853314`](https://github.com/chutch3/kenku/commit/18533148851ffc1b2c02bb11a37a48eba54a61e3))
+
+- Bump log4net from 3.5.0 to 3.6.0
+  ([`977dc34`](https://github.com/chutch3/kenku/commit/977dc3424b6d489e004fcdcac87e4b0ba7228ffa))
+
+### Features
+
+- Add a refresh-cover action for a single series
+  ([`99e695b`](https://github.com/chutch3/kenku/commit/99e695b8419127c33c1387b48d6e9be505116a7c))
+
+
 ## v0.38.2 (2026-11-29)
 
 ### Bug Fixes
