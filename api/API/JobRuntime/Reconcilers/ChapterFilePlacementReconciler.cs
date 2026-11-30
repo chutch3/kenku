@@ -13,7 +13,7 @@ namespace API.JobRuntime.Reconcilers;
 /// SyncChapterFileNames worker — runs often so a chapter whose volume resolves after download is
 /// reconciled promptly instead of CheckDownloaded thrashing its Downloaded flag (#23); deduped per chapter.
 /// </summary>
-public class ChapterFilePlacementReconciler(SeriesContext context, IJobStore store, KenkuSettings settings, IClock clock)
+public class ChapterFilePlacementReconciler(SeriesContext context, IJobStore store, ChapterFilePlacementService placement, IClock clock)
     : IReconciler
 {
     public static string DedupKey(string chapterKey) => $"place-chapter:{chapterKey}";
@@ -27,7 +27,6 @@ public class ChapterFilePlacementReconciler(SeriesContext context, IJobStore sto
             .Where(c => c.Downloaded && c.FileName != null && !c.IsBundled)
             .ToListAsync(ct);
 
-        var placement = new ChapterFilePlacementService(settings);
         int enqueued = 0;
         foreach (var chapter in chapters)
         {
