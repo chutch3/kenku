@@ -153,6 +153,8 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     /// <summary>
     /// Returns Cover of <see cref="Series"/> with <paramref name="SeriesId"/>
     /// </summary>
+    /// <remarks>Sent with <c>Cache-Control: no-cache</c>: a refreshed cover keeps its URL, so browsers must
+    /// revalidate, and an unchanged one costs a 304.</remarks>
     /// <param name="SeriesId"><see cref="Series"/>.Key</param>
     /// <param name="CoverSize">Size of the cover returned
     /// <br /> - <see cref="CoverSize.Small"/> <see cref="Constants.ImageSmSize"/>
@@ -189,7 +191,6 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         
         DateTime lastModified = data.fileInfo.LastWriteTime;
         EntityTagHeaderValue entityTagHeaderValue = EntityTagHeaderValue.Parse($"\"{lastModified.Ticks}\"");
-        // A refresh rewrites the file in place, so browsers must revalidate; an unchanged cover gets a 304.
         HttpContext.Response.Headers.CacheControl = "no-cache";
         return TypedResults.Bytes(data.stream.ToArray(), "image/jpeg", lastModified: new DateTimeOffset(lastModified), entityTag: entityTagHeaderValue);
     }

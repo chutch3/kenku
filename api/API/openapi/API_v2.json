@@ -3686,6 +3686,7 @@
           "Series"
         ],
         "summary": "Returns Cover of API.Controllers.DTOs.Series with SeriesId",
+        "description": "Sent with `Cache-Control: no-cache`: a refreshed cover keeps its URL, so browsers must\n            revalidate, and an unchanged one costs a 304.",
         "parameters": [
           {
             "name": "SeriesId",

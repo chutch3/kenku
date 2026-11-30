@@ -140,7 +140,7 @@ public class SeriesEndpointTests() : OutboundHttpIntegrationTest(ConnectorReturn
         Assert.Contains(jobs, j => j.Type == SyncSeriesChaptersHandler.Type);
     }
 
-    // Cover: browsers must revalidate, so a refreshed cover shows everywhere without a hard reload.
+    // Cover
 
     private async Task<(string seriesId, string coverPath)> SeedCachedCover(byte[] bytes)
     {
@@ -168,7 +168,7 @@ public class SeriesEndpointTests() : OutboundHttpIntegrationTest(ConnectorReturn
         var response = await App.CreateClient().GetAsync($"/v2/Series/{seriesId}/Cover/Medium");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(response.Headers.CacheControl?.NoCache, "covers change on refresh, so a cached copy must be revalidated");
+        Assert.True(response.Headers.CacheControl?.NoCache);
         Assert.NotNull(response.Headers.ETag);
     }
 
