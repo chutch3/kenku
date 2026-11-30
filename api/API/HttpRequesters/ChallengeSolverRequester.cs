@@ -14,9 +14,6 @@ public class ChallengeSolverRequester : IHttpRequester
     private readonly ChallengeSolverClient _solver;
     private readonly CookieContainer? _cookies;
 
-    public ChallengeSolverRequester(HttpClient client, KenkuSettings settings)
-        : this(client, new ChallengeSolverClient(client, settings), null) { }
-
     internal ChallengeSolverRequester(HttpClient client, ChallengeSolverClient solver, CookieContainer? cookies)
     {
         _client = client;

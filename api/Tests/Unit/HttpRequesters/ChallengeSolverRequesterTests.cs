@@ -19,7 +19,8 @@ public class ChallengeSolverRequesterTests
     private static ChallengeSolverRequester CreateClient(Func<HttpRequestMessage, HttpResponseMessage> handler)
     {
         var settings = new KenkuSettings { AppData = Path.GetTempPath(), ChallengeSolverUrl = "http://solver.test" };
-        return new ChallengeSolverRequester(new HttpClient(new FakeHttpMessageHandler(handler)), settings);
+        var http = new HttpClient(new FakeHttpMessageHandler(handler));
+        return new ChallengeSolverRequester(http, new ChallengeSolverClient(http, settings), null);
     }
 
     [Fact]
