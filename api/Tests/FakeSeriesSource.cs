@@ -9,21 +9,23 @@ namespace API.Tests;
 
 /// <summary>
 /// A configurable stand-in connector: pick its name and acquisition kind, optionally give it a real
-/// HTTP edge (for cover-cache tests). Every connector method throws — tests that need behaviour use
+/// HTTP edge (for cover-cache tests) and a series-by-id answer. Every other connector method throws — tests that need behaviour use
 /// Mock&lt;SeriesSource&gt; instead.
 /// </summary>
 public sealed class FakeSeriesSource : SeriesSource
 {
     private readonly AcquisitionKind _kind;
     private readonly ContentType _contentType;
+    private readonly Func<string, (Series, SourceId<Series>)?>? _seriesFromId;
 
     public FakeSeriesSource(string name, KenkuSettings settings,
         AcquisitionKind kind = AcquisitionKind.ImageList, IHttpRequester? httpRequester = null,
-        ContentType contentType = ContentType.Manga)
+        ContentType contentType = ContentType.Manga, Func<string, (Series, SourceId<Series>)?>? seriesFromId = null)
         : base(name, ["en"], ["fake.test"], "icon", settings)
     {
         _kind = kind;
         _contentType = contentType;
+        _seriesFromId = seriesFromId;
         if (httpRequester is not null)
             downloadClient = httpRequester;
     }
@@ -32,7 +34,8 @@ public sealed class FakeSeriesSource : SeriesSource
     public override ContentType ContentType => _contentType;
     public override Task<(Series, SourceId<Series>)[]> SearchSeries(string mangaSearchName) => throw new NotSupportedException();
     public override Task<(Series, SourceId<Series>)?> GetSeriesFromUrl(string url) => throw new NotSupportedException();
-    public override Task<(Series, SourceId<Series>)?> GetSeriesFromId(string mangaIdOnSite) => throw new NotSupportedException();
+    public override Task<(Series, SourceId<Series>)?> GetSeriesFromId(string mangaIdOnSite) =>
+        _seriesFromId is null ? throw new NotSupportedException() : Task.FromResult(_seriesFromId(mangaIdOnSite));
     public override Task<(Chapter, SourceId<Chapter>)[]> GetChapters(SourceId<Series> seriesId, string? language = null) => throw new NotSupportedException();
     internal override Task<string[]> GetChapterImageUrls(SourceId<Chapter> chapterId) => throw new NotSupportedException();
 }

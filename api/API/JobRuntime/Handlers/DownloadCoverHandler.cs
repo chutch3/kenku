@@ -8,8 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
-/// <summary>Payload for <see cref="DownloadCoverHandler"/>: the series source whose cover to cache.</summary>
-public record DownloadCoverPayload(string SourceIdKey);
+/// <summary>Payload for <see cref="DownloadCoverHandler"/>: the series source whose cover to cache;
+/// <paramref name="Refresh"/> re-resolves the cover from the source and replaces the cached copy.</summary>
+public record DownloadCoverPayload(string SourceIdKey, bool Refresh = false);
 
 /// <summary>
 /// Caches one series source's cover via <see cref="CoverDownloadService"/> — replacing the
@@ -20,8 +21,8 @@ public class DownloadCoverHandler(IServiceScopeFactory scopeFactory) : IJobHandl
     public const string Type = "DownloadCover";
     public string JobType => Type;
 
-    public static string PayloadFor(string sourceIdKey) =>
-        JsonSerializer.Serialize(new DownloadCoverPayload(sourceIdKey));
+    public static string PayloadFor(string sourceIdKey, bool refresh = false) =>
+        JsonSerializer.Serialize(new DownloadCoverPayload(sourceIdKey, refresh));
 
     public async Task ExecuteAsync(Job job, CancellationToken ct)
     {
@@ -32,7 +33,7 @@ public class DownloadCoverHandler(IServiceScopeFactory scopeFactory) : IJobHandl
         var provider = scope.ServiceProvider;
         var service = provider.GetRequiredService<CoverDownloadService>();
         CoverOutcome outcome = await service.DownloadAsync(provider.GetRequiredService<SeriesContext>(),
-            provider.GetRequiredService<ActionsContext>(), payload.SourceIdKey, ct);
+            provider.GetRequiredService<ActionsContext>(), payload.SourceIdKey, ct, payload.Refresh);
         job.Progress = outcome switch
         {
             CoverOutcome.Cached => "cover cached",

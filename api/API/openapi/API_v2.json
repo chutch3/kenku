@@ -3757,6 +3757,66 @@
         }
       }
     },
+    "/v2/Series/{SeriesId}/Cover/Refresh": {
+      "post": {
+        "tags": [
+          "Series"
+        ],
+        "summary": "Queues a refresh of API.Controllers.DTOs.SeriesSeriesId's cover: re-resolves it from the\nseries' source and replaces the cached copy. A cover you chose yourself is re-downloaded, not replaced.",
+        "parameters": [
+          {
+            "name": "SeriesId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "The queued job; watch it at the Location header",
+            "content": {
+              "application/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueuedJob"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "API.Controllers.DTOs.Series with SeriesId not found",
+            "content": {
+              "text/plain; x-version=2.0": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The series has no source to refresh the cover from",
+            "content": {
+              "text/plain; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v2/Series/{SeriesId}/ChangeLibrary/{LibraryId}": {
       "post": {
         "tags": [
