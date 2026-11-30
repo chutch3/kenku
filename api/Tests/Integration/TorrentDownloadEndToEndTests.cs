@@ -1,3 +1,4 @@
+using API.Extensions;
 using API.Tests;
 using API.Acquirers.Interfaces;
 using API.DownloadClients.Interfaces;
@@ -87,6 +88,7 @@ public class TorrentDownloadEndToEndTests : IAsyncLifetime
             {
                 services.AddSingleton<IDownloadClient>(_client);
                 services.AddSingleton<IChapterAcquirer>(acquirer);
+                services.AddJobHandler<FinalizeTorrentHandler>(FinalizeTorrentHandler.Type);
             },
         };
     }

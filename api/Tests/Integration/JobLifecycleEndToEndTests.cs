@@ -50,7 +50,7 @@ public class JobLifecycleEndToEndTests : IAsyncLifetime
     }
 
     /// <summary>Always fails — drives the bounded-retry path to NeedsAttention.</summary>
-    private sealed class BoomHandler : IJobHandler
+    private sealed class BoomHandler : ITestJobHandler
     {
         public string JobType => "boom";
         public Task ExecuteAsync(JobEntity job, CancellationToken ct) =>
@@ -59,7 +59,7 @@ public class JobLifecycleEndToEndTests : IAsyncLifetime
 
     /// <summary>Signals when it starts, then blocks on the token. <see cref="CompletedNormally"/> is only
     /// set if the wait is NOT cancelled — so a cancelled run leaves it false (no post-cancel side effect).</summary>
-    private sealed class BlockingHandler : IJobHandler
+    private sealed class BlockingHandler : ITestJobHandler
     {
         public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public volatile bool CompletedNormally;

@@ -54,7 +54,7 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
 
     /// <summary>Extra job handlers to register, so a test can enqueue and run a job through the real runtime
     /// without depending on a production handler existing yet.</summary>
-    public IReadOnlyList<API.JobRuntime.Interfaces.IJobHandler> ExtraJobHandlers { get; init; } = [];
+    public IReadOnlyList<ITestJobHandler> ExtraJobHandlers { get; init; } = [];
 
     /// <summary>Extra connectors to register, so a download/sync job can be driven against a stubbed
     /// <see cref="API.Connectors.SeriesSource"/> without real network.</summary>
@@ -145,13 +145,14 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
                 services.AddScoped(sp => new API.JobRuntime.Dispatcher(
                     sp.GetRequiredService<API.JobRuntime.Interfaces.IJobStore>(),
                     sp.GetRequiredService<API.JobRuntime.HandlerRegistry>(),
+                    sp.GetRequiredService<IServiceScopeFactory>(),
                     sp.GetRequiredService<API.JobRuntime.Interfaces.IClock>(),
                     globalCap: caps.GlobalCap, perResourceCap: caps.PerResourceCap,
                     running: sp.GetRequiredService<API.JobRuntime.RunningJobRegistry>()));
             }
 
-            foreach (API.JobRuntime.Interfaces.IJobHandler handler in ExtraJobHandlers)
-                services.AddSingleton(handler);
+            foreach (ITestJobHandler handler in ExtraJobHandlers)
+                services.AddSingleton(new API.JobRuntime.JobHandlerRegistration(handler.JobType, _ => handler));
 
             foreach (API.Connectors.SeriesSource connector in ExtraConnectors)
                 services.AddSingleton(connector);

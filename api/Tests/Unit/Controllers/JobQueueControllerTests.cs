@@ -19,10 +19,9 @@ public class JobQueueControllerTests
     private JobQueueController CreateController()
     {
         var handler = new Mock<IJobHandler>();
-        handler.SetupGet(h => h.JobType).Returns("DownloadChapter");
         var clock = new Mock<IClock>();
         clock.SetupGet(c => c.UtcNow).Returns(Now);
-        return new JobQueueController(_store.Object, new HandlerRegistry([handler.Object]), clock.Object,
+        return new JobQueueController(_store.Object, new HandlerRegistry([new JobHandlerRegistration("DownloadChapter", _ => handler.Object)]), clock.Object,
             new RunningJobRegistry());
     }
 

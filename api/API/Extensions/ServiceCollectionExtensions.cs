@@ -105,6 +105,8 @@ public static class ServiceCollectionExtensions
                 new TorrentAcquirerSettings(settings.TorrentStagingDirectory, settings.IndexerComicCategories)));
 
         services.AddReconciler<API.JobRuntime.Reconcilers.TorrentCompletionReconciler>(TimeSpan.FromSeconds(30));
+        services.AddJobHandler<API.JobRuntime.Handlers.FinalizeTorrentHandler>(API.JobRuntime.Handlers.FinalizeTorrentHandler.Type);
+        services.AddJobHandler<API.JobRuntime.Handlers.FinalizePackHandler>(API.JobRuntime.Handlers.FinalizePackHandler.Type);
 
         return services;
     }

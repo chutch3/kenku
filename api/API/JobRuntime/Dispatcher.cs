@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using API.JobRuntime.Interfaces;
 using API.Schema.JobsContext;
 using log4net;
@@ -8,13 +9,15 @@ namespace API.JobRuntime;
 /// The runtime's core: claim one ready job, run its handler, and record the outcome — success, bounded
 /// retry with backoff, or <see cref="JobStatus.NeedsAttention"/> at the attempt cap. This is where every
 /// P1 fix lives (no silent loops, no infinite retry), so its behaviour is pinned by DF1–DF7 under a fake
-/// clock.
+/// clock. Each job's handler is built in its own DI scope, so it takes its dependencies by constructor while its
+/// database contexts stay separate from the dispatcher's.
 /// </summary>
 public class Dispatcher
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(Dispatcher));
     private readonly IJobStore _store;
     private readonly HandlerRegistry _registry;
+    private readonly IServiceScopeFactory _scopes;
     private readonly IClock _clock;
     private readonly BackoffPolicy _backoff;
     private readonly TimeSpan _leaseDuration;
@@ -22,11 +25,13 @@ public class Dispatcher
     private readonly int _perResourceCap;
     private readonly RunningJobRegistry _running;
 
-    public Dispatcher(IJobStore store, HandlerRegistry registry, IClock clock, RunningJobRegistry running,
-        BackoffPolicy? backoff = null, TimeSpan? leaseDuration = null, int globalCap = 8, int perResourceCap = 2)
+    public Dispatcher(IJobStore store, HandlerRegistry registry, IServiceScopeFactory scopes, IClock clock,
+        RunningJobRegistry running, BackoffPolicy? backoff = null, TimeSpan? leaseDuration = null, int globalCap = 8,
+        int perResourceCap = 2)
     {
         _store = store;
         _registry = registry;
+        _scopes = scopes;
         _clock = clock;
         _backoff = backoff ?? BackoffPolicy.Default;
         _leaseDuration = leaseDuration ?? TimeSpan.FromMinutes(10);
@@ -45,7 +50,8 @@ public class Dispatcher
         // Each attempt starts with a clean failure reason; only this run's outcome may set one (NeedsChoice).
         job.FailureKind = JobFailureKind.None;
 
-        IJobHandler? handler = _registry.Resolve(job.Type);
+        using IServiceScope scope = _scopes.CreateScope();
+        IJobHandler? handler = _registry.Create(job.Type, scope.ServiceProvider);
         if (handler is null)
         {
             Fail(job, $"No handler registered for job type '{job.Type}'.", retryable: false);

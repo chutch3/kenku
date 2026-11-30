@@ -4,7 +4,6 @@ using API.Schema.LibraryContext;
 using API.Schema.LibraryContext.LibraryConnectors;
 using log4net;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -13,12 +12,11 @@ namespace API.JobRuntime.Handlers;
 /// RefreshLibrariesWorker; enqueued by <see cref="API.Services.ChapterDownloadService"/> after a download
 /// per the user's <see cref="API.Workers.LibraryRefreshSetting"/>.
 /// </summary>
-public class RefreshLibrariesHandler(IServiceScopeFactory scopeFactory) : IJobHandler
+public class RefreshLibrariesHandler(LibraryContext libraryContext) : IJobHandler
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(RefreshLibrariesHandler));
 
     public const string Type = "RefreshLibraries";
-    public string JobType => Type;
 
     /// <summary>When libraries were last refreshed — drives the WhileDownloading debounce.</summary>
     public static DateTime LastRefresh { get; set; } = DateTime.UnixEpoch;
@@ -27,9 +25,7 @@ public class RefreshLibrariesHandler(IServiceScopeFactory scopeFactory) : IJobHa
     {
         Log.Debug("Refreshing libraries...");
         LastRefresh = DateTime.UtcNow;
-        using IServiceScope scope = scopeFactory.CreateScope();
-        LibraryContext context = scope.ServiceProvider.GetRequiredService<LibraryContext>();
-        foreach (LibraryConnector connector in await context.LibraryConnectors.ToListAsync(ct))
+        foreach (LibraryConnector connector in await libraryContext.LibraryConnectors.ToListAsync(ct))
             await connector.UpdateLibrary(ct);
         Log.Debug("Libraries Refreshed...");
     }
