@@ -1,25 +1,21 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using log4net;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Schema.LibraryContext.LibraryConnectors;
 
+/// <summary>A configured external library server; talking to it is done by its <see cref="LibraryServers.ILibraryServerClient"/>.</summary>
 [PrimaryKey("Key")]
-public abstract class LibraryConnector : Identifiable
+public class LibraryConnector : Identifiable
 {
     public LibraryType LibraryType { get; init; }
     [StringLength(256)] [Url] public string BaseUrl { get; init; }
     [StringLength(256)] public string Auth { get; init; }
-    [NotMapped] protected ILog Log { get; init; }
 
-    protected LibraryConnector(LibraryType libraryType, string baseUrl, string auth)
-        : base()
+    public LibraryConnector(LibraryType libraryType, string baseUrl, string auth)
     {
-        this.LibraryType = libraryType;
-        this.BaseUrl = baseUrl.TrimEnd('/', ' ');
-        this.Auth = auth;
-        this.Log = LogManager.GetLogger(GetType());
+        LibraryType = libraryType;
+        BaseUrl = baseUrl.TrimEnd('/', ' ');
+        Auth = auth;
     }
 
     /// <summary>
@@ -28,16 +24,10 @@ public abstract class LibraryConnector : Identifiable
     internal LibraryConnector(string key, LibraryType libraryType, string baseUrl, string auth)
         : base(key)
     {
-        this.LibraryType = libraryType;
-        this.BaseUrl = baseUrl;
-        this.Auth = auth;
-        this.Log = LogManager.GetLogger(GetType());
+        LibraryType = libraryType;
+        BaseUrl = baseUrl;
+        Auth = auth;
     }
 
-    protected Uri BuildUri(string relativePath) => Utils.BuildUri(BaseUrl, relativePath);
-
-    public override string ToString() => $"{base.ToString()} {this.LibraryType} {this.BaseUrl}";
-    
-    public abstract Task UpdateLibrary(CancellationToken ct);
-    internal abstract Task<bool> Test(CancellationToken ct);
+    public override string ToString() => $"{base.ToString()} {LibraryType} {BaseUrl}";
 }

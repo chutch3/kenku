@@ -1,3 +1,4 @@
+using API.LibraryServers;
 using API.Notifications.Interfaces;
 using API.Services.Interfaces;
 using API.Acquirers.Interfaces;
@@ -124,6 +125,8 @@ public static class ApplicationServiceCollectionExtensions
     {
         services.AddSingleton<INotificationDispatcher, DbNotificationDispatcher>();
         services.AddHttpClient<NotificationSender>(c => c.SetUserAgent(KenkuSettings.DefaultUserAgent));
+        services.AddHttpClient<ILibraryServerClient, KavitaClient>();
+        services.AddHttpClient<ILibraryServerClient, KomgaClient>();
         services.AddSingleton<IChapterThumbnailService, ChapterThumbnailService>();
         services.AddSingleton<ILibraryLayoutResolver, LibraryLayoutResolver>();
         services.AddScoped<ChapterDownloadService>();

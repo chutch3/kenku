@@ -1830,7 +1830,7 @@
         "tags": [
           "LibraryConnector"
         ],
-        "summary": "Creates a new API.Schema.LibraryContext.LibraryConnectors.KavitaAPI.Controllers.DTOs.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
+        "summary": "Creates a new Kavita API.Controllers.DTOs.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
         "requestBody": {
           "description": "",
           "content": {
@@ -1905,7 +1905,7 @@
         "tags": [
           "LibraryConnector"
         ],
-        "summary": "Creates a new API.Schema.LibraryContext.LibraryConnectors.KomgaAPI.Controllers.DTOs.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
+        "summary": "Creates a new Komga API.Controllers.DTOs.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
         "requestBody": {
           "description": "",
           "content": {

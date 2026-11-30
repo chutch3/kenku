@@ -1,3 +1,4 @@
+using API.LibraryServers;
 using API.JobRuntime.Interfaces;
 using API.Schema.JobsContext;
 using API.Schema.LibraryContext;
@@ -12,7 +13,7 @@ namespace API.JobRuntime.Handlers;
 /// RefreshLibrariesWorker; enqueued by <see cref="API.Services.ChapterDownloadService"/> after a download
 /// per the user's <see cref="API.Workers.LibraryRefreshSetting"/>.
 /// </summary>
-public class RefreshLibrariesHandler(LibraryContext libraryContext) : IJobHandler
+public class RefreshLibrariesHandler(LibraryContext libraryContext, IEnumerable<ILibraryServerClient> clients) : IJobHandler
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(RefreshLibrariesHandler));
 
@@ -26,7 +27,7 @@ public class RefreshLibrariesHandler(LibraryContext libraryContext) : IJobHandle
         Log.Debug("Refreshing libraries...");
         LastRefresh = DateTime.UtcNow;
         foreach (LibraryConnector connector in await libraryContext.LibraryConnectors.ToListAsync(ct))
-            await connector.UpdateLibrary(ct);
+            await clients.Single(c => c.Type == connector.LibraryType).ScanLibrariesAsync(connector, ct);
         Log.Debug("Libraries Refreshed...");
     }
 }
