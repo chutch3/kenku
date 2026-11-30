@@ -12,15 +12,14 @@ namespace API.Services;
 /// RenameChapterFile / SyncChapterFileNames workers. Idempotent: a chapter already at its expected
 /// path is a no-op.
 /// </summary>
-public class ChapterFilePlacementService(KenkuSettings settings, ILibraryLayoutResolver? layoutResolver = null)
+public class ChapterFilePlacementService(KenkuSettings settings, ILibraryLayoutResolver layoutResolver)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(ChapterFilePlacementService));
-    private readonly ILibraryLayoutResolver _layoutResolver = layoutResolver ?? new LibraryLayoutResolver();
 
     /// <summary>The layout-correct filename (relative to the series directory) for a chapter.</summary>
     public string ExpectedFileName(Series manga, Chapter chapter) =>
         Path.GetRelativePath(manga.FullDirectoryPath,
-            _layoutResolver.Resolve(manga, chapter, settings.ChapterNamingScheme).FullPath);
+            layoutResolver.Resolve(manga, chapter, settings.ChapterNamingScheme).FullPath);
 
     /// <summary>
     /// Moves the chapter's archive to <paramref name="targetFileName"/> (or its layout-correct name when

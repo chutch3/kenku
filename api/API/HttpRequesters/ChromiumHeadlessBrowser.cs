@@ -22,10 +22,10 @@ internal sealed class ChromiumHeadlessBrowser : IHeadlessBrowser, IAsyncDisposab
     private readonly SemaphoreSlim _sessionsLock = new(1, 1);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ChromiumBrowserSession> _sessions = new();
 
-    public ChromiumHeadlessBrowser(KenkuSettings settings, ChallengeSolverClient? solver = null)
+    public ChromiumHeadlessBrowser(KenkuSettings settings, ChallengeSolverClient solver)
     {
         _settings = settings;
-        _solver = solver ?? new ChallengeSolverClient(settings);
+        _solver = solver;
     }
 
     public async Task<string> RenderHtmlAsync(string url, string? referrer = null, string? waitForSelector = null,

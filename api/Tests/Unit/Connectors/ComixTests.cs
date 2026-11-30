@@ -457,7 +457,7 @@ public class ComixRealBrowserTests : IDisposable
             </main>
             """);
         KenkuSettings settings = new();
-        await using ChromiumHeadlessBrowser browser = new(settings);
+        await using ChromiumHeadlessBrowser browser = new(settings, new ChallengeSolverClient(settings));
         Comix comix = new(settings, new Mock<IHttpRequester>().Object, browser);
         Series series = new("S", "", "", SeriesReleaseStatus.Continuing, [], [], [], []);
         Chapter chapter = new(series, "1", null);
@@ -478,7 +478,7 @@ public class ComixRealBrowserTests : IDisposable
             }, 1200);
             """, "<div class=\"rpage-empty\">Loading chapter</div>");
         KenkuSettings settings = new();
-        await using ChromiumHeadlessBrowser browser = new(settings);
+        await using ChromiumHeadlessBrowser browser = new(settings, new ChallengeSolverClient(settings));
         Comix comix = new(settings, new Mock<IHttpRequester>().Object, browser);
         Series series = new("S", "", "", SeriesReleaseStatus.Continuing, [], [], [], []);
         Chapter chapter = new(series, "1", null);
@@ -493,7 +493,7 @@ public class ComixRealBrowserTests : IDisposable
     {
         string url = _pages.VirtualizedStrip(pageCount: 8);
         var settings = new KenkuSettings();
-        await using var browser = new ChromiumHeadlessBrowser(settings);
+        await using var browser = new ChromiumHeadlessBrowser(settings, new ChallengeSolverClient(settings));
         var comix = new Comix(settings, new Mock<IHttpRequester>().Object, browser);
         var series = new Series("S", "", "", SeriesReleaseStatus.Continuing, [], [], [], []);
         var chapter = new Chapter(series, "1", null);

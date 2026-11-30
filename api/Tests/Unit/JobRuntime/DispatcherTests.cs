@@ -35,7 +35,7 @@ public class DispatcherTests
     {
         var store = new InMemoryJobStore();
         var clock = new FakeClock();
-        var dispatcher = new Dispatcher(store, new HandlerRegistry(handlers), clock, backoff);
+        var dispatcher = new Dispatcher(store, new HandlerRegistry(handlers), clock, new RunningJobRegistry(), backoff);
         return (dispatcher, store, clock);
     }
 
@@ -154,7 +154,7 @@ public class DispatcherTests
         var store = new InMemoryJobStore();
         var clock = new FakeClock();
         var handler = new CancelObservingHandler("cancelme");
-        var dispatcher = new Dispatcher(store, new HandlerRegistry([handler]), clock);
+        var dispatcher = new Dispatcher(store, new HandlerRegistry([handler]), clock, new RunningJobRegistry());
         var job = await store.EnqueueAsync(new Job("cancelme", "{}", clock.UtcNow));
 
         using var cts = new CancellationTokenSource();
@@ -183,7 +183,7 @@ public class DispatcherTests
         var running = new RunningJobRegistry();
         var started = new TaskCompletionSource();
         var handler = new BlockingHandler("block", started);
-        var dispatcher = new Dispatcher(store, new HandlerRegistry([handler]), clock, running: running);
+        var dispatcher = new Dispatcher(store, new HandlerRegistry([handler]), clock, running);
         var job = await store.EnqueueAsync(new Job("block", "{}", clock.UtcNow));
 
         Task<bool> run = dispatcher.RunOnceAsync();

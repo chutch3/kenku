@@ -53,7 +53,7 @@ public class ChapterDownloadServiceTests
         using var scope = sp.CreateScope();
         var p = scope.ServiceProvider;
         var service = new ChapterDownloadService(settings, [connector], p.GetRequiredService<IJobStore>(),
-            p.GetRequiredService<IClock>(), [], new LibraryLayoutResolver(), dispatcher);
+            p.GetRequiredService<IClock>(), [new ImageListAcquirer(settings)], new LibraryLayoutResolver(), dispatcher);
         await service.DownloadAsync(p.GetRequiredService<SeriesContext>(),
             p.GetRequiredService<API.Schema.ActionsContext.ActionsContext>(), chapterKey, CancellationToken.None);
     }
@@ -413,6 +413,22 @@ public class ChapterDownloadServiceTests
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IJobStore, InMemoryJobStore>();
         return (services.BuildServiceProvider(), context, connectorId, connector, settings);
+    }
+
+    [Fact]
+    public async Task DownloadAsync_FailsClearly_WhenNoAcquirerHandlesTheSourcesKind()
+    {
+        var (provider, context, connectorId, connector, settings) =
+            BuildAcquirerFixture(new AcquireResult.Deferred(), "DownloadNoAcquirer");
+        using var scope = provider.CreateScope();
+        var p = scope.ServiceProvider;
+        var service = new ChapterDownloadService(settings, [connector.Object], p.GetRequiredService<IJobStore>(),
+            p.GetRequiredService<IClock>(), [], new LibraryLayoutResolver());
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.DownloadAsync(context,
+            p.GetRequiredService<API.Schema.ActionsContext.ActionsContext>(), connectorId.Key, CancellationToken.None));
+
+        Assert.Contains(nameof(AcquisitionKind.ImageList), error.Message);
     }
 
     [Fact]

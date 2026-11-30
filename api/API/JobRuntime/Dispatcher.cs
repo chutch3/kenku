@@ -22,9 +22,8 @@ public class Dispatcher
     private readonly int _perResourceCap;
     private readonly RunningJobRegistry _running;
 
-    public Dispatcher(IJobStore store, HandlerRegistry registry, IClock clock,
-        BackoffPolicy? backoff = null, TimeSpan? leaseDuration = null, int globalCap = 8, int perResourceCap = 2,
-        RunningJobRegistry? running = null)
+    public Dispatcher(IJobStore store, HandlerRegistry registry, IClock clock, RunningJobRegistry running,
+        BackoffPolicy? backoff = null, TimeSpan? leaseDuration = null, int globalCap = 8, int perResourceCap = 2)
     {
         _store = store;
         _registry = registry;
@@ -33,7 +32,7 @@ public class Dispatcher
         _leaseDuration = leaseDuration ?? TimeSpan.FromMinutes(10);
         _globalCap = globalCap;
         _perResourceCap = perResourceCap;
-        _running = running ?? new RunningJobRegistry();
+        _running = running;
     }
 
     /// <summary>Claims and runs at most one ready job. Returns false when nothing was ready.</summary>
