@@ -4,7 +4,6 @@ using API.Schema.DiscoveryContext;
 using API.Schema.JobsContext;
 using log4net;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -13,7 +12,7 @@ namespace API.JobRuntime.Handlers;
 /// fetch fails (reddit 429s datacenter IPs freely) keeps its last good posts; the next hourly run
 /// is the retry, so the rail degrades to stale instead of empty.
 /// </summary>
-public class RefreshDiscoveryFeedHandler(IServiceScopeFactory scopeFactory) : IJobHandler
+public class RefreshDiscoveryFeedHandler(DiscoveryContext discoveryContext, IRedditFeedClient redditFeedClient, KenkuSettings settings, IClock clock) : IJobHandler
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(RefreshDiscoveryFeedHandler));
 
@@ -21,13 +20,11 @@ public class RefreshDiscoveryFeedHandler(IServiceScopeFactory scopeFactory) : IJ
 
     public async Task ExecuteAsync(Job job, CancellationToken ct)
     {
-        using IServiceScope scope = scopeFactory.CreateScope();
-        var provider = scope.ServiceProvider;
         await RefreshAsync(
-            provider.GetRequiredService<DiscoveryContext>(),
-            provider.GetRequiredService<IRedditFeedClient>(),
-            provider.GetRequiredService<KenkuSettings>(),
-            provider.GetRequiredService<IClock>(), ct);
+            discoveryContext,
+            redditFeedClient,
+            settings,
+            clock, ct);
     }
 
     public static async Task RefreshAsync(DiscoveryContext db, IRedditFeedClient reddit, KenkuSettings settings,

@@ -4,7 +4,6 @@ using API.Schema.ActionsContext;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -14,9 +13,9 @@ public record DownloadCoverPayload(string SourceIdKey, bool Refresh = false);
 
 /// <summary>
 /// Caches one series source's cover via <see cref="CoverDownloadService"/> — replacing the
-/// DownloadCoverFromSource worker. Resolves its own scoped contexts (§4.1).
+/// DownloadCoverFromSource worker.
 /// </summary>
-public class DownloadCoverHandler(IServiceScopeFactory scopeFactory) : IJobHandler
+public class DownloadCoverHandler(CoverDownloadService coverDownloadService, SeriesContext seriesContext, ActionsContext actionsContext) : IJobHandler
 {
     public const string Type = "DownloadCover";
 
@@ -27,12 +26,8 @@ public class DownloadCoverHandler(IServiceScopeFactory scopeFactory) : IJobHandl
     {
         DownloadCoverPayload payload = JsonSerializer.Deserialize<DownloadCoverPayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
-
-        using IServiceScope scope = scopeFactory.CreateScope();
-        var provider = scope.ServiceProvider;
-        var service = provider.GetRequiredService<CoverDownloadService>();
-        CoverOutcome outcome = await service.DownloadAsync(provider.GetRequiredService<SeriesContext>(),
-            provider.GetRequiredService<ActionsContext>(), payload.SourceIdKey, ct, payload.Refresh);
+        CoverOutcome outcome = await coverDownloadService.DownloadAsync(seriesContext,
+            actionsContext, payload.SourceIdKey, ct, payload.Refresh);
         job.Progress = outcome switch
         {
             CoverOutcome.Cached => "cover cached",

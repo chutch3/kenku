@@ -54,8 +54,9 @@ public class DownloadCoverHandlerTests : IDisposable
             sourceKey = source.Key;
         }
 
-        await new DownloadCoverHandler(provider.GetRequiredService<IServiceScopeFactory>())
-            .ExecuteAsync(new Job(DownloadCoverHandler.Type, DownloadCoverHandler.PayloadFor(sourceKey, refresh: true), DateTime.UtcNow), default);
+        using (IServiceScope run = provider.CreateScope())
+            await ActivatorUtilities.CreateInstance<DownloadCoverHandler>(run.ServiceProvider)
+                .ExecuteAsync(new Job(DownloadCoverHandler.Type, DownloadCoverHandler.PayloadFor(sourceKey, refresh: true), DateTime.UtcNow), default);
 
         using IServiceScope check = provider.CreateScope();
         Assert.Equal("https://new.example/cover.jpg",

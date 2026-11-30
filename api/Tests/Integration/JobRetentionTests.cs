@@ -95,9 +95,13 @@ public class JobRetentionTests : IAsyncLifetime
         services.AddScoped<CleanupService>();
         services.AddSingleton<API.JobRuntime.Interfaces.IClock>(new FakeClock(now));
         services.AddSingleton(new KenkuSettings { CompletedJobRetentionDays = 1 });
+        services.AddDbContext<API.Schema.SeriesContext.SeriesContext>(o => o.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+        services.AddDbContext<API.Schema.NotificationsContext.NotificationsContext>(o => o.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+        services.AddScoped<CleanupHandler>();
         await using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
 
-        var handler = new CleanupHandler(provider.GetRequiredService<IServiceScopeFactory>());
+        var handler = scope.ServiceProvider.GetRequiredService<CleanupHandler>();
         await handler.ExecuteAsync(
             new JobEntity(CleanupHandler.Type, CleanupHandler.PayloadFor(CleanupKind.CompletedJobs), now),
             CancellationToken.None);

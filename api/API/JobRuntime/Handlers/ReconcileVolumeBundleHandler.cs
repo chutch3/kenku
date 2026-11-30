@@ -3,7 +3,6 @@ using System.Text.Json;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -24,11 +23,9 @@ public record ReconcileVolumeBundlePayload(string SeriesKey, int Volume, BundleA
 /// <summary>
 /// The single home for VolumeCBZ bundling: reconcile (bundle / rebuild / no-op), force-bundle, or unbundle
 /// one volume via <see cref="VolumeBundler"/> — replacing the BundleVolume / UnbundleVolume /
-/// EnsureReadyVolumesBundled / EnsureBundledVolumesFresh workers. Resolves its own scoped
-/// <see cref="SeriesContext"/> so each job runs against a fresh DbContext (§4.1), and is therefore safe to
-/// register as a singleton handler.
+/// EnsureReadyVolumesBundled / EnsureBundledVolumesFresh workers.
 /// </summary>
-public class ReconcileVolumeBundleHandler(IServiceScopeFactory scopeFactory, KenkuSettings settings) : IJobHandler
+public class ReconcileVolumeBundleHandler(SeriesContext seriesContext, VolumeBundler volumeBundler) : IJobHandler
 {
     public const string Type = "ReconcileVolumeBundle";
 
@@ -40,15 +37,11 @@ public class ReconcileVolumeBundleHandler(IServiceScopeFactory scopeFactory, Ken
         ReconcileVolumeBundlePayload payload = JsonSerializer.Deserialize<ReconcileVolumeBundlePayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
 
-        using IServiceScope scope = scopeFactory.CreateScope();
-        SeriesContext context = scope.ServiceProvider.GetRequiredService<SeriesContext>();
-        var bundler = scope.ServiceProvider.GetRequiredService<VolumeBundler>();
-
         Task work = payload.Action switch
         {
-            BundleAction.Bundle => bundler.BundleAsync(context, payload.SeriesKey, payload.Volume, ct),
-            BundleAction.Unbundle => bundler.UnbundleAsync(context, payload.SeriesKey, payload.Volume, ct),
-            _ => bundler.ReconcileAsync(context, payload.SeriesKey, payload.Volume, ct)
+            BundleAction.Bundle => volumeBundler.BundleAsync(seriesContext, payload.SeriesKey, payload.Volume, ct),
+            BundleAction.Unbundle => volumeBundler.UnbundleAsync(seriesContext, payload.SeriesKey, payload.Volume, ct),
+            _ => volumeBundler.ReconcileAsync(seriesContext, payload.SeriesKey, payload.Volume, ct)
         };
         await work;
     }

@@ -3,7 +3,6 @@ using System.Text.Json;
 using API.Schema.ActionsContext;
 using API.Schema.JobsContext;
 using API.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -12,9 +11,9 @@ public record MoveDataPayload(string From, string To);
 
 /// <summary>
 /// Moves one file or folder on disk via <see cref="DataMoveService"/> — replacing the MoveFileOrFolder
-/// worker (chapter renames, series-library moves, merges). Resolves its own scoped <see cref="ActionsContext"/>.
+/// worker (chapter renames, series-library moves, merges).
 /// </summary>
-public class MoveDataHandler(IServiceScopeFactory scopeFactory) : IJobHandler
+public class MoveDataHandler(DataMoveService dataMoveService, ActionsContext actionsContext) : IJobHandler
 {
     public const string Type = "MoveData";
 
@@ -27,9 +26,7 @@ public class MoveDataHandler(IServiceScopeFactory scopeFactory) : IJobHandler
     {
         MoveDataPayload payload = JsonSerializer.Deserialize<MoveDataPayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
-
-        using IServiceScope scope = scopeFactory.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<DataMoveService>().MoveAsync(
-            scope.ServiceProvider.GetRequiredService<ActionsContext>(), payload.From, payload.To, ct);
+        await dataMoveService.MoveAsync(
+            actionsContext, payload.From, payload.To, ct);
     }
 }

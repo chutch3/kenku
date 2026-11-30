@@ -5,7 +5,6 @@ using API.Schema.JobsContext;
 using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext;
 using API.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -14,10 +13,9 @@ public record CleanupPayload(CleanupKind Kind, bool DryRun = false, bool Force =
 
 /// <summary>
 /// Parameterized cleanup job: runs one <see cref="CleanupKind"/> via <see cref="CleanupService"/> — replacing
-/// the RemoveOldNotifications / CleanupSeriesCovers / CleanupSourceIdsWithoutSource workers. Resolves its own
-/// scoped contexts (§4.1).
+/// the RemoveOldNotifications / CleanupSeriesCovers / CleanupSourceIdsWithoutSource workers.
 /// </summary>
-public class CleanupHandler(IServiceScopeFactory scopeFactory) : IJobHandler
+public class CleanupHandler(CleanupService cleanupService, NotificationsContext notificationsContext, SeriesContext seriesContext, KenkuSettings settings, IEnumerable<SeriesSource> connectors, JobsContext jobsContext, Interfaces.IClock clock) : IJobHandler
 {
     public const string Type = "Cleanup";
 
@@ -29,30 +27,26 @@ public class CleanupHandler(IServiceScopeFactory scopeFactory) : IJobHandler
         CleanupPayload payload = JsonSerializer.Deserialize<CleanupPayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
 
-        using IServiceScope scope = scopeFactory.CreateScope();
-        var provider = scope.ServiceProvider;
-        var service = provider.GetRequiredService<CleanupService>();
-
         switch (payload.Kind)
         {
             case CleanupKind.OldNotifications:
-                await service.RemoveOldNotificationsAsync(provider.GetRequiredService<NotificationsContext>(), ct);
+                await cleanupService.RemoveOldNotificationsAsync(notificationsContext, ct);
                 break;
             case CleanupKind.SeriesCovers:
-                service.CleanupSeriesCovers(provider.GetRequiredService<SeriesContext>(), provider.GetRequiredService<KenkuSettings>(), ct);
+                cleanupService.CleanupSeriesCovers(seriesContext, settings, ct);
                 break;
             case CleanupKind.OrphanSourceIds:
-                await service.CleanupOrphanSourceIdsAsync(provider.GetRequiredService<SeriesContext>(),
-                    provider.GetServices<SeriesSource>(), provider.GetRequiredService<KenkuSettings>(), ct);
+                await cleanupService.CleanupOrphanSourceIdsAsync(seriesContext,
+                    connectors, settings, ct);
                 break;
             case CleanupKind.OrphanedFiles:
-                await service.CleanupOrphanedFilesAsync(provider.GetRequiredService<SeriesContext>(),
+                await cleanupService.CleanupOrphanedFilesAsync(seriesContext,
                     payload.DryRun, payload.Force, ct);
                 break;
             case CleanupKind.CompletedJobs:
-                await service.CleanupCompletedJobsAsync(provider.GetRequiredService<JobsContext>(),
-                    provider.GetRequiredService<Interfaces.IClock>().UtcNow,
-                    TimeSpan.FromDays(provider.GetRequiredService<KenkuSettings>().CompletedJobRetentionDays), ct);
+                await cleanupService.CleanupCompletedJobsAsync(jobsContext,
+                    clock.UtcNow,
+                    TimeSpan.FromDays(settings.CompletedJobRetentionDays), ct);
                 break;
         }
     }

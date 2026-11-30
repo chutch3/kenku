@@ -5,7 +5,6 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
 using API.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -14,9 +13,9 @@ public record RefreshExternalMetadataPayload(string SeriesId);
 
 /// <summary>
 /// Refreshes one series' external metadata via <see cref="MetadataRefreshService"/> — replacing the bulk
-/// UpdateMetadataWorker. Resolves its own scoped contexts (§4.1).
+/// UpdateMetadataWorker.
 /// </summary>
-public class RefreshExternalMetadataHandler(IServiceScopeFactory scopeFactory) : IJobHandler
+public class RefreshExternalMetadataHandler(MetadataRefreshService metadataRefreshService, SeriesContext seriesContext, ActionsContext actionsContext) : IJobHandler
 {
     public const string Type = "RefreshExternalMetadata";
 
@@ -26,13 +25,9 @@ public class RefreshExternalMetadataHandler(IServiceScopeFactory scopeFactory) :
     {
         RefreshExternalMetadataPayload payload = JsonSerializer.Deserialize<RefreshExternalMetadataPayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
-
-        using IServiceScope scope = scopeFactory.CreateScope();
-        var provider = scope.ServiceProvider;
-        var service = provider.GetRequiredService<MetadataRefreshService>();
-        await service.RefreshAsync(
-            provider.GetRequiredService<SeriesContext>(),
-            provider.GetRequiredService<ActionsContext>(),
+        await metadataRefreshService.RefreshAsync(
+            seriesContext,
+            actionsContext,
             payload.SeriesId, ct);
     }
 }

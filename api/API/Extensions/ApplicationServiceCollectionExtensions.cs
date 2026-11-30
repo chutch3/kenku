@@ -175,8 +175,6 @@ public static class ApplicationServiceCollectionExtensions
         services.AddJobHandler<SendNotificationsHandler>(SendNotificationsHandler.Type);
         services.AddJobHandler<PlaceChapterFileHandler>(PlaceChapterFileHandler.Type);
         services.AddJobHandler<DownloadCoverHandler>(DownloadCoverHandler.Type);
-        services.AddJobHandler<FinalizeTorrentHandler>(FinalizeTorrentHandler.Type);
-        services.AddJobHandler<FinalizePackHandler>(FinalizePackHandler.Type);
         services.AddJobHandler<VerifyDownloadStateHandler>(VerifyDownloadStateHandler.Type);
         services.AddJobHandler<MoveDataHandler>(MoveDataHandler.Type);
         services.AddJobHandler<RefreshDiscoveryFeedHandler>(RefreshDiscoveryFeedHandler.Type);
