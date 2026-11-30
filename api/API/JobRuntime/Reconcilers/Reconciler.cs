@@ -8,8 +8,7 @@ namespace API.JobRuntime.Reconcilers;
 /// <summary>
 /// The shared loop for every hosted reconciler: gated off under test (Kenku:RunStartup=false), one
 /// fresh DI scope per tick so each pass gets its own DbContexts, errors logged but never fatal, then
-/// sleep for the subclass's interval. Subclasses implement a single tick; prefer
-/// <see cref="ScopedReconciler{TScan}"/>, which runs a constructor-injected scoped scan.
+/// sleep for the subclass's interval. Subclasses implement a single tick.
 /// </summary>
 public abstract class Reconciler(IServiceScopeFactory scopeFactory, IConfiguration configuration) : BackgroundService
 {

@@ -6,15 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace API.JobRuntime.Reconcilers;
 
-/// <summary>
-/// Enqueues a <see cref="DownloadCoverHandler"/> job for each wanted series whose cover is not in the
-/// cache. Covers are fetched once; a cached cover is never refetched.
-/// </summary>
 public class MissingCoverScanner(SeriesContext series, IJobStore store, KenkuSettings settings, IClock clock) : IReconcilerScan
 {
     public static string DedupKey(string seriesKey) => $"cover:{seriesKey}";
 
-    /// <summary>Enqueues one cover-download job per wanted series with no cached cover, deduped.</summary>
     public async Task ScanAsync(CancellationToken ct)
     {
         // Skip sources whose series has no cover URL (e.g. indexer/torrent-sourced): there is nothing to
@@ -27,6 +22,7 @@ public class MissingCoverScanner(SeriesContext series, IJobStore store, KenkuSet
         var missing = sources
             .Where(s => s.CoverFileNameInCache is null
                         || !File.Exists(Path.Join(settings.CoverImageCacheOriginal, s.CoverFileNameInCache)))
+            // The cover URL belongs to the series, so one job per series; one per source would refetch the same image.
             .GroupBy(s => s.ObjId)
             .Select(g => g.First())
             .ToList();

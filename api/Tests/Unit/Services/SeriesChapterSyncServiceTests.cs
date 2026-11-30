@@ -114,7 +114,6 @@ public class SeriesChapterSyncServiceTests : IDisposable
         Assert.Equal(5, chapterInDb.VolumeNumber); // This will fail until we fix the worker
     }
 
-    // Covers are fetched once; a sync must not let the source overwrite a cover that is already cached.
     [Fact]
     public async Task Sync_LeavesTheCoverUrlAlone()
     {

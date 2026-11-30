@@ -183,7 +183,6 @@ public static class ApplicationServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Registers <typeparamref name="TScan"/> as a scoped scan run by a hosted loop every <paramref name="interval"/>.</summary>
     public static IServiceCollection AddReconciler<TScan>(this IServiceCollection services, TimeSpan interval)
         where TScan : class, IReconcilerScan
     {

@@ -8,7 +8,6 @@ using Xunit;
 
 namespace API.Tests.Unit.Extensions;
 
-/// <summary><c>AddReconciler&lt;TScan&gt;(interval)</c> is the whole of a reconciler: the scoped scan plus its loop.</summary>
 public class ReconcilerRegistrationTests
 {
     [Fact]
