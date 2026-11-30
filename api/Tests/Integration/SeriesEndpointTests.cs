@@ -161,6 +161,29 @@ public class SeriesEndpointTests() : OutboundHttpIntegrationTest(ConnectorReturn
     }
 
     [Fact]
+    public async Task Series_CarryTheirCachedCoverFileName_SoTheCoverUrlChangesWithTheImage()
+    {
+        string libraryKey = await SeedLibrary();
+        string seriesId = await App.WithSeriesContext(async ctx =>
+        {
+            var library = await ctx.FileLibraries.FindAsync(libraryKey);
+            var manga = new Series("Crossed", "", "https://cdn.example/c.jpg", SeriesReleaseStatus.Completed, [], [], [], [], library)
+                { CoverFileNameInCache = "cdn.example-crossed.Src.0123456789ab.jpg", IsTracked = true };
+            ctx.Series.Add(manga);
+            await ctx.SaveChangesAsync();
+            return manga.Key;
+        });
+        using var client = App.CreateClient();
+
+        var one = await client.GetFromJsonAsync<JsonElement>($"/v2/Series/{seriesId}");
+        var all = await client.GetFromJsonAsync<JsonElement>("/v2/Series");
+
+        Assert.Equal("cdn.example-crossed.Src.0123456789ab.jpg", one.GetProperty("coverFileName").GetString());
+        Assert.Equal("cdn.example-crossed.Src.0123456789ab.jpg",
+            all.EnumerateArray().Single(s => s.GetProperty("key").GetString() == seriesId).GetProperty("coverFileName").GetString());
+    }
+
+    [Fact]
     public async Task Cover_MustBeRevalidated_AndCarriesAnETag()
     {
         (string seriesId, _) = await SeedCachedCover([1, 2, 3]);
