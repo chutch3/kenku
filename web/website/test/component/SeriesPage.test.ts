@@ -7,6 +7,7 @@ let refreshed = 0;
 registerEndpoint('/v2/Series/s1', () => ({
     key: 's1', name: 'The Boys', description: '', releaseStatus: 'Completed', sourceIds: [], fileLibraryId: 'lib1',
     originalLanguage: 'en', coverUrl: '', authors: [], tags: [], links: [], altTitles: [], ignoreChaptersBefore: 0,
+    coverFileName: refreshed ? 'new.jpg' : 'old.jpg',
 }));
 registerEndpoint('/v2/Series/s1/Cover/Refresh', {
     method: 'POST',
@@ -29,7 +30,7 @@ describe('series page', () => {
 
         await button.trigger('click');
 
-        await vi.waitFor(() => expect(wrapper.find('.kenku-cover img').attributes('src')).toMatch(/\?v=1$/));
+        await vi.waitFor(() => expect(wrapper.find('.kenku-cover img').attributes('src')).toMatch(/\?v=new\.jpg$/));
         expect(refreshed).toBe(1);
     });
 });
