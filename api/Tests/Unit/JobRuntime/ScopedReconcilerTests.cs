@@ -10,19 +10,13 @@ namespace API.Tests.Unit.JobRuntime;
 /// <summary>Each tick resolves the scan from a fresh DI scope, so scoped dependencies never outlive a tick.</summary>
 public class ScopedReconcilerTests
 {
-    private sealed class RecordingScan(ConcurrentBag<RecordingScan> runs) : IReconcilerScan
+    internal sealed class RecordingScan(ConcurrentBag<RecordingScan> runs) : IReconcilerScan
     {
         public Task ScanAsync(CancellationToken ct)
         {
             runs.Add(this);
             return Task.CompletedTask;
         }
-    }
-
-    private sealed class FastReconciler(IServiceScopeFactory scopeFactory, IConfiguration configuration)
-        : ScopedReconciler<RecordingScan>(scopeFactory, configuration)
-    {
-        protected override TimeSpan Interval => TimeSpan.FromMilliseconds(10);
     }
 
     [Fact]
@@ -34,7 +28,8 @@ public class ScopedReconcilerTests
         services.AddScoped<RecordingScan>();
         await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
-        var reconciler = new FastReconciler(provider.GetRequiredService<IServiceScopeFactory>(), new ConfigurationBuilder().Build());
+        var reconciler = new ScopedReconciler<RecordingScan>(provider.GetRequiredService<IServiceScopeFactory>(),
+            new ConfigurationBuilder().Build(), TimeSpan.FromMilliseconds(10));
         await reconciler.StartAsync(default);
         try
         {
