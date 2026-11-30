@@ -26,7 +26,9 @@ public class CoverDownloadService(IEnumerable<SeriesSource> connectors)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(CoverDownloadService));
 
-    public async Task<CoverOutcome> DownloadAsync(SeriesContext seriesContext, ActionsContext actionsContext, string sourceIdKey, CancellationToken ct)
+    /// <param name="refresh">Re-resolve the cover from the source first, and replace the cached copy.</param>
+    public async Task<CoverOutcome> DownloadAsync(SeriesContext seriesContext, ActionsContext actionsContext, string sourceIdKey, CancellationToken ct,
+        bool refresh = false)
     {
         if (await seriesContext.SeriesSourceIds
                 .Include(id => id.Obj)
@@ -34,14 +36,6 @@ public class CoverDownloadService(IEnumerable<SeriesSource> connectors)
         {
             Log.Error($"Could not get SourceId {sourceIdKey}.");
             return CoverOutcome.SourceMissing;
-        }
-
-        // Indexer/torrent-sourced series arrive with no cover URL; there is nothing to fetch and the
-        // download path would dereference the empty URL. Skip cleanly instead of failing the job.
-        if (string.IsNullOrWhiteSpace(mangaConnectorId.Obj.CoverUrl))
-        {
-            Log.DebugFormat("No cover URL for {0}; skipping cover download.", sourceIdKey);
-            return CoverOutcome.NoCoverUrl;
         }
 
         SeriesSource? seriesSource = connectors.FirstOrDefault(c =>
@@ -52,7 +46,29 @@ public class CoverDownloadService(IEnumerable<SeriesSource> connectors)
             return CoverOutcome.SourceMissing;
         }
 
-        string? coverFileName = await seriesSource.SaveCoverImageToCache(mangaConnectorId);
+        if (refresh)
+        {
+            // A failed lookup still re-downloads the stored URL; SetCover never replaces a user-chosen cover.
+            try
+            {
+                if (await seriesSource.GetSeriesFromId(mangaConnectorId.IdOnConnectorSite) is ({ } fresh, _))
+                    mangaConnectorId.Obj.SetCover(fresh.CoverUrl, CoverSource.Connector);
+            }
+            catch (Exception e)
+            {
+                Log.WarnFormat("Could not re-resolve the cover for {0}: {1}", mangaConnectorId.Obj.Name, e.Message);
+            }
+        }
+
+        // Indexer/torrent-sourced series arrive with no cover URL; there is nothing to fetch and the
+        // download path would dereference the empty URL. Skip cleanly instead of failing the job.
+        if (string.IsNullOrWhiteSpace(mangaConnectorId.Obj.CoverUrl))
+        {
+            Log.DebugFormat("No cover URL for {0}; skipping cover download.", sourceIdKey);
+            return CoverOutcome.NoCoverUrl;
+        }
+
+        string? coverFileName = await seriesSource.SaveCoverImageToCache(mangaConnectorId, overwrite: refresh);
         if (coverFileName is null)
         {
             Log.Error($"Could not get Cover for SourceId {sourceIdKey}.");

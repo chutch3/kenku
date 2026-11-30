@@ -17,7 +17,8 @@ public static class CoverImageCache
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(CoverImageCache));
 
-    public static async Task<string?> SaveAsync(KenkuSettings settings, IHttpRequester http, SourceId<Series> seriesId, int retries = 3)
+    public static async Task<string?> SaveAsync(KenkuSettings settings, IHttpRequester http, SourceId<Series> seriesId, int retries = 3,
+        bool overwrite = false)
     {
         if (retries < 0)
             return null;
@@ -29,12 +30,12 @@ public static class CoverImageCache
         string filename = $"{match.Groups[1].Value}-{seriesId.ObjId}.{seriesId.SeriesSourceName}.{match.Groups[3].Value}".CleanNameForWindows();
         string saveImagePath = Path.Join(settings.CoverImageCacheOriginal, filename);
 
-        if (File.Exists(saveImagePath))
+        if (!overwrite && File.Exists(saveImagePath))
             return filename;
 
         using HttpResponseMessage coverResult = await http.MakeRequest(seriesId.Obj.CoverUrl, RequestType.SeriesCover, $"https://{match.Groups[1].Value}");
         if ((int)coverResult.StatusCode < 200 || (int)coverResult.StatusCode >= 300)
-            return await SaveAsync(settings, http, seriesId, retries - 1);
+            return await SaveAsync(settings, http, seriesId, retries - 1, overwrite);
 
         try
         {

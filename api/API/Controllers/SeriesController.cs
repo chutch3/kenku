@@ -197,6 +197,31 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     public enum CoverSize { Original, Large, Medium, Small }
 
     /// <summary>
+    /// Queues a refresh of <see cref="Series"/> <paramref name="SeriesId"/>'s cover: re-resolves it from the
+    /// series' source and replaces the cached copy. A cover you chose yourself is re-downloaded, not replaced.
+    /// </summary>
+    /// <response code="202">The queued job; watch it at the Location header</response>
+    /// <response code="404"><see cref="Series"/> with <paramref name="SeriesId"/> not found</response>
+    /// <response code="412">The series has no source to refresh the cover from</response>
+    [HttpPost("{SeriesId}/Cover/Refresh")]
+    [ProducesResponseType<QueuedJob>(Status202Accepted, "application/json")]
+    [ProducesResponseType<string>(Status404NotFound, "text/plain")]
+    [ProducesResponseType(Status412PreconditionFailed)]
+    public async Task<Results<Accepted<QueuedJob>, NotFound<string>, StatusCodeHttpResult>> RefreshCover(string SeriesId,
+        [FromServices] API.JobRuntime.Interfaces.IJobStore jobStore, [FromServices] API.JobRuntime.Interfaces.IClock clock)
+    {
+        if (await context.Series.Include(m => m.SourceIds)
+                .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
+            return TypedResults.NotFound(nameof(SeriesId));
+
+        if ((manga.SourceIds.FirstOrDefault(id => id.UseForDownload) ?? manga.SourceIds.FirstOrDefault()) is not { } source)
+            return TypedResults.StatusCode(Status412PreconditionFailed);
+
+        var job = await API.JobRuntime.SeriesJobs.EnqueueCoverRefresh(jobStore, clock, source, HttpContext.RequestAborted);
+        return TypedResults.Accepted($"/v2/JobQueue/{job.Key}", QueuedJob.From(job));
+    }
+
+    /// <summary>
     /// Move <see cref="Series"/> to different <see cref="DTOs.FileLibrary"/>
     /// </summary>
     /// <param name="SeriesId"><see cref="Series"/>.Key</param>

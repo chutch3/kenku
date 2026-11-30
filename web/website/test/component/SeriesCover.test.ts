@@ -38,4 +38,10 @@ describe('SeriesCover', () => {
 
         expect(wrapper.find('img').attributes('src')).toBe('https://temp.example/rotted.webp');
     });
+
+    it('a cover version busts the browser cache, so a refreshed cover shows without a reload', async () => {
+        const wrapper = await mountSuspended(SeriesCover, { props: { series: series('lib1'), version: 3 } });
+
+        expect(wrapper.find('img').attributes('src')).toMatch(/\/Cover\/Medium\?v=3$/);
+    });
 });

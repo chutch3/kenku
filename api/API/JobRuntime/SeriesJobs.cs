@@ -26,6 +26,12 @@ public static class SeriesJobs
             DownloadCoverHandler.PayloadFor(source.Key), clock.UtcNow,
             resourceKey: source.ObjId, dedupKey: MissingCoverScanner.DedupKey(source.ObjId)), ct);
 
+    /// <summary>A forced cover refresh; its own dedup key, so a queued missing-cover fetch can't absorb it.</summary>
+    public static Task<Job> EnqueueCoverRefresh(IJobStore jobStore, IClock clock, SourceId<Series> source, CancellationToken ct) =>
+        jobStore.EnqueueAsync(new Job(DownloadCoverHandler.Type,
+            DownloadCoverHandler.PayloadFor(source.Key, refresh: true), clock.UtcNow,
+            resourceKey: source.ObjId, dedupKey: $"cover-refresh:{source.ObjId}"), ct);
+
     public static Task EnqueueSync(IJobStore jobStore, IClock clock, SourceId<Series> source, string language, CancellationToken ct) =>
         jobStore.EnqueueAsync(new Job(SyncSeriesChaptersHandler.Type,
             SyncSeriesChaptersHandler.PayloadFor(source.Key, language), clock.UtcNow,

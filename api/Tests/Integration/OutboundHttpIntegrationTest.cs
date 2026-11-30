@@ -39,8 +39,12 @@ public abstract class OutboundHttpIntegrationTest : IAsyncLifetime
             OutboundHttpTarget = Server.Url!,
             ConnectorHttpRequester = _connectorHttp,
             PostgresConnectionString = _postgres.GetConnectionString(_dbName),
+            ExtraServices = ConfigureServices,
         };
     }
+
+    /// <summary>Extra registrations for the hosted app, e.g. a recording stand-in for an outbound client.</summary>
+    protected virtual void ConfigureServices(IServiceCollection services) { }
 
     public virtual async Task DisposeAsync()
     {
