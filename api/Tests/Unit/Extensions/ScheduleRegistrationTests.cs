@@ -6,9 +6,7 @@ using API.JobRuntime.Reconcilers;
 using API.Schema.JobsContext;
 using API.Services;
 using API.Tests.Unit.JobRuntime;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Xunit;
 
 namespace API.Tests.Unit.Extensions;
@@ -18,14 +16,22 @@ public class ScheduleRegistrationTests
 {
     private readonly InMemoryJobStore _store = new();
 
-    private List<PeriodicLoop> Loops(Action<IServiceCollection> register)
+    private ServiceProvider _provider = null!;
+
+    private List<PeriodicTask> Tasks(Action<IServiceCollection> register)
     {
         ServiceCollection services = new();
         services.AddSingleton<IJobStore>(_store);
         services.AddSingleton<IClock>(new FakeClock());
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         register(services);
-        return services.BuildServiceProvider().GetServices<IHostedService>().Cast<PeriodicLoop>().ToList();
+        _provider = services.BuildServiceProvider();
+        return _provider.GetServices<PeriodicTask>().ToList();
+    }
+
+    private async Task Tick(PeriodicTask task)
+    {
+        using IServiceScope scope = _provider.CreateScope();
+        await task.Tick(scope.ServiceProvider, default);
     }
 
     private async Task<Job> Parked(string type, string dedupKey)
@@ -41,10 +47,10 @@ public class ScheduleRegistrationTests
     [Fact]
     public async Task AddSchedule_EnqueuesTheJobEachTick_AndTheDedupKeyKeepsItToOne()
     {
-        PeriodicLoop loop = Assert.Single(Loops(s => s.AddSchedule("SomeJob", TimeSpan.FromHours(2), "some-job", "{\"x\":1}")));
+        PeriodicTask loop = Assert.Single(Tasks(s => s.AddSchedule("SomeJob", TimeSpan.FromHours(2), "some-job", "{\"x\":1}")));
 
-        await loop.TickAsync(default);
-        await loop.TickAsync(default);
+        await Tick(loop);
+        await Tick(loop);
 
         var job = Assert.Single(await _store.GetAllAsync());
         Assert.Equal(("SomeJob", "{\"x\":1}", "some-job"), (job.Type, job.Payload, job.DedupKey));
@@ -55,9 +61,9 @@ public class ScheduleRegistrationTests
     public async Task AddSchedule_ByDefault_LeavesAParkedRunForTheUser()
     {
         await Parked("SomeJob", "some-job");
-        PeriodicLoop loop = Assert.Single(Loops(s => s.AddSchedule("SomeJob", TimeSpan.FromHours(1), "some-job")));
+        PeriodicTask loop = Assert.Single(Tasks(s => s.AddSchedule("SomeJob", TimeSpan.FromHours(1), "some-job")));
 
-        await loop.TickAsync(default);
+        await Tick(loop);
 
         Assert.Equal(JobStatus.NeedsAttention, Assert.Single(await _store.GetAllAsync()).Status);
     }
@@ -66,10 +72,10 @@ public class ScheduleRegistrationTests
     public async Task TheDiscoveryFeedIsRefreshedHourly_AndAParkedRefreshIsRetried_SoItCannotWedgeTheFeed()
     {
         await Parked(RefreshDiscoveryFeedHandler.Type, RefreshDiscoveryFeedHandler.DedupKey);
-        List<PeriodicLoop> loops = Loops(s => s.AddSchedules());
-        PeriodicLoop feed = Assert.Single(loops, l => l.Name == $"schedule:{RefreshDiscoveryFeedHandler.DedupKey}");
+        List<PeriodicTask> loops = Tasks(s => s.AddSchedules());
+        PeriodicTask feed = Assert.Single(loops, l => l.Name == $"schedule:{RefreshDiscoveryFeedHandler.DedupKey}");
 
-        await feed.TickAsync(default);
+        await Tick(feed);
 
         Assert.Equal(TimeSpan.FromHours(1), feed.Interval);
         var job = Assert.Single(await _store.GetAllAsync());
@@ -81,10 +87,10 @@ public class ScheduleRegistrationTests
     [Fact]
     public async Task EveryCleanupKindRunsHourly_WithOrphanedFileDeletionOnlyReported()
     {
-        List<PeriodicLoop> cleanups = Loops(s => s.AddSchedules()).Where(l => l.Name.StartsWith("schedule:cleanup:")).ToList();
+        List<PeriodicTask> cleanups = Tasks(s => s.AddSchedules()).Where(l => l.Name.StartsWith("schedule:cleanup:")).ToList();
 
-        foreach (PeriodicLoop loop in cleanups)
-            await loop.TickAsync(default);
+        foreach (PeriodicTask cleanup in cleanups)
+            await Tick(cleanup);
 
         Assert.All(cleanups, l => Assert.Equal(TimeSpan.FromHours(1), l.Interval));
         IReadOnlyList<Job> jobs = await _store.GetAllAsync();

@@ -12,21 +12,35 @@ namespace API.Tests.Unit.Extensions;
 public class ReconcilerRegistrationTests
 {
     [Fact]
-    public async Task AddReconciler_RegistersALoopNamedAfterTheReconciler_ThatRunsItEachTick()
+    public async Task AddReconciler_RegistersATaskNamedAfterTheReconciler_ThatRunsItEachTick()
     {
-        ConcurrentBag<PeriodicLoopTests.RecordingReconciler> runs = [];
+        ConcurrentBag<PeriodicTaskRunnerTests.RecordingReconciler> runs = [];
         ServiceCollection services = new();
         services.AddSingleton(runs);
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
-        services.AddReconciler<PeriodicLoopTests.RecordingReconciler>(TimeSpan.FromMinutes(5));
+        services.AddReconciler<PeriodicTaskRunnerTests.RecordingReconciler>(TimeSpan.FromMinutes(5));
         await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
-        PeriodicLoop loop = Assert.IsType<PeriodicLoop>(Assert.Single(provider.GetServices<IHostedService>()));
-        await loop.TickAsync(default);
-        await loop.TickAsync(default);
+        PeriodicTask task = Assert.Single(provider.GetServices<PeriodicTask>());
+        for (int i = 0; i < 2; i++)
+        {
+            using IServiceScope scope = provider.CreateScope();
+            await task.Tick(scope.ServiceProvider, default);
+        }
 
-        Assert.Equal(nameof(PeriodicLoopTests.RecordingReconciler), loop.Name);
-        Assert.Equal(TimeSpan.FromMinutes(5), loop.Interval);
+        Assert.Equal(nameof(PeriodicTaskRunnerTests.RecordingReconciler), task.Name);
+        Assert.Equal(TimeSpan.FromMinutes(5), task.Interval);
         Assert.Equal(2, runs.Distinct().Count());
+    }
+
+    [Fact]
+    public void ManyRegistrations_ShareOneRunner()
+    {
+        ServiceCollection services = new();
+        services.AddReconciler<PeriodicTaskRunnerTests.RecordingReconciler>(TimeSpan.FromMinutes(5));
+        services.AddSchedule("SomeJob", TimeSpan.FromHours(1), "some-job");
+        services.AddSchedule("OtherJob", TimeSpan.FromHours(1), "other-job");
+
+        Assert.Single(services, d => d.ServiceType == typeof(IHostedService));
+        Assert.Equal(3, services.Count(d => d.ServiceType == typeof(PeriodicTask)));
     }
 }

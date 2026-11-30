@@ -63,16 +63,20 @@ public class JobRuntimeSmokeTests : IAsyncLifetime
     [Fact]
     public async Task TheBootedApp_RunsEveryReconcilerAndSchedule_AndEachTickWorks()
     {
-        List<PeriodicLoop> loops = _app.Services.GetServices<IHostedService>().OfType<PeriodicLoop>().ToList();
-        string[] names = loops.Select(l => l.Name).ToArray();
+        List<PeriodicTask> tasks = _app.Services.GetServices<PeriodicTask>().ToList();
+        string[] names = tasks.Select(t => t.Name).ToArray();
 
         Assert.Contains(nameof(DownloadReconciler), names);
         Assert.Contains(nameof(MissingCoverReconciler), names);
         Assert.Contains($"schedule:{RefreshDiscoveryFeedHandler.DedupKey}", names);
         Assert.Contains(names, n => n.StartsWith("schedule:cleanup:"));
         Assert.Equal(names.Length, names.Distinct().Count());
-        foreach (PeriodicLoop loop in loops)
-            await loop.TickAsync(default);
+        Assert.Single(_app.Services.GetServices<IHostedService>().OfType<PeriodicTaskRunner>());
+        foreach (PeriodicTask task in tasks)
+        {
+            using IServiceScope scope = _app.Services.CreateScope();
+            await task.Tick(scope.ServiceProvider, default);
+        }
     }
 
     [Fact]

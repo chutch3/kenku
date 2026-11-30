@@ -21,7 +21,6 @@ using API.Schema.SeriesContext.MetadataFetchers.Interfaces;
 using API.Services;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Microsoft.Extensions.Hosting;
 
 namespace API.Extensions;
 
@@ -188,26 +187,24 @@ public static class ApplicationServiceCollectionExtensions
         where TReconciler : class, IReconciler
     {
         services.AddScoped<TReconciler>();
-        return services.AddPeriodicLoop(typeof(TReconciler).Name, interval,
+        return services.AddPeriodicTask(typeof(TReconciler).Name, interval,
             (scope, ct) => scope.GetRequiredService<TReconciler>().ReconcileAsync(ct));
     }
 
     public static IServiceCollection AddSchedule(this IServiceCollection services, string jobType, TimeSpan interval,
         string dedupKey, string payload = "{}", bool retryIfNeedsAttention = false)
     {
-        return services.AddPeriodicLoop($"schedule:{dedupKey}", interval, (scope, ct) =>
+        return services.AddPeriodicTask($"schedule:{dedupKey}", interval, (scope, ct) =>
             scope.GetRequiredService<IJobStore>().EnqueueAsync(
                 new API.Schema.JobsContext.Job(jobType, payload, scope.GetRequiredService<IClock>().UtcNow, dedupKey: dedupKey),
                 ct, retryIfNeedsAttention));
     }
 
-    /// <summary>Registered as a plain <see cref="IHostedService"/>: <c>AddHostedService</c> keeps only one
-    /// registration per implementation type, and every loop is a <see cref="PeriodicLoop"/>.</summary>
-    private static IServiceCollection AddPeriodicLoop(this IServiceCollection services, string name, TimeSpan interval,
+    private static IServiceCollection AddPeriodicTask(this IServiceCollection services, string name, TimeSpan interval,
         Func<IServiceProvider, CancellationToken, Task> tick)
     {
-        services.AddSingleton<IHostedService>(sp => new PeriodicLoop(sp.GetRequiredService<IServiceScopeFactory>(),
-            sp.GetRequiredService<IConfiguration>(), name, interval, tick));
+        services.AddSingleton(new PeriodicTask(name, interval, tick));
+        services.AddHostedService<PeriodicTaskRunner>();
         return services;
     }
 
