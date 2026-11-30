@@ -140,6 +140,69 @@ public class SeriesEndpointTests() : OutboundHttpIntegrationTest(ConnectorReturn
         Assert.Contains(jobs, j => j.Type == SyncSeriesChaptersHandler.Type);
     }
 
+    // Cover: browsers must revalidate, so a refreshed cover shows everywhere without a hard reload.
+
+    private async Task<(string seriesId, string coverPath)> SeedCachedCover(byte[] bytes)
+    {
+        var settings = App.Services.GetRequiredService<KenkuSettings>();
+        string seriesId = await App.WithSeriesContext(async ctx =>
+        {
+            var manga = new Series("Crossed", "", "https://cdn.example/c.jpg", SeriesReleaseStatus.Completed, [], [], [], [])
+                { CoverFileNameInCache = $"cover-{Guid.NewGuid():N}.jpg" };
+            ctx.Series.Add(manga);
+            await ctx.SaveChangesAsync();
+            return manga.Key;
+        });
+        string fileName = await App.WithSeriesContext(c => c.Series.Where(s => s.Key == seriesId).Select(s => s.CoverFileNameInCache!).SingleAsync());
+        Directory.CreateDirectory(settings.CoverImageCacheMedium);
+        string path = Path.Join(settings.CoverImageCacheMedium, fileName);
+        await File.WriteAllBytesAsync(path, bytes);
+        return (seriesId, path);
+    }
+
+    [Fact]
+    public async Task Cover_MustBeRevalidated_AndCarriesAnETag()
+    {
+        (string seriesId, _) = await SeedCachedCover([1, 2, 3]);
+
+        var response = await App.CreateClient().GetAsync($"/v2/Series/{seriesId}/Cover/Medium");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoCache, "covers change on refresh, so a cached copy must be revalidated");
+        Assert.NotNull(response.Headers.ETag);
+    }
+
+    [Fact]
+    public async Task Cover_IsNotModified_WhenTheBrowserHasTheCurrentCopy()
+    {
+        (string seriesId, _) = await SeedCachedCover([1, 2, 3]);
+        using var client = App.CreateClient();
+        var first = await client.GetAsync($"/v2/Series/{seriesId}/Cover/Medium");
+
+        using var revalidate = new HttpRequestMessage(HttpMethod.Get, $"/v2/Series/{seriesId}/Cover/Medium");
+        revalidate.Headers.IfNoneMatch.Add(first.Headers.ETag!);
+        var second = await client.SendAsync(revalidate);
+
+        Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
+    }
+
+    [Fact]
+    public async Task Cover_IsSentAgain_OnceTheCachedFileChanges()
+    {
+        (string seriesId, string path) = await SeedCachedCover([1, 2, 3]);
+        using var client = App.CreateClient();
+        var first = await client.GetAsync($"/v2/Series/{seriesId}/Cover/Medium");
+        await File.WriteAllBytesAsync(path, [4, 5, 6, 7]);
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
+
+        using var revalidate = new HttpRequestMessage(HttpMethod.Get, $"/v2/Series/{seriesId}/Cover/Medium");
+        revalidate.Headers.IfNoneMatch.Add(first.Headers.ETag!);
+        var second = await client.SendAsync(revalidate);
+
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        Assert.Equal([4, 5, 6, 7], await second.Content.ReadAsByteArrayAsync());
+    }
+
     // Cover/Refresh
 
     [Fact]

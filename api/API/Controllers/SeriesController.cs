@@ -169,7 +169,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType(Status400BadRequest)]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType(Status503ServiceUnavailable)]
-    public async Task<Results<FileContentHttpResult, NoContent, BadRequest, NotFound<string>, StatusCodeHttpResult>> GetCover (string SeriesId, CoverSize? CoverSize = null)
+    public async Task<Results<FileContentHttpResult, NoContent, BadRequest, NotFound<string>>> GetCover (string SeriesId, CoverSize? CoverSize = null)
     {
         if (await context.Series.FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
@@ -189,9 +189,8 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         
         DateTime lastModified = data.fileInfo.LastWriteTime;
         EntityTagHeaderValue entityTagHeaderValue = EntityTagHeaderValue.Parse($"\"{lastModified.Ticks}\"");
-        if(HttpContext.Request.Headers.ETag.Equals(entityTagHeaderValue.Tag.Value))
-            return TypedResults.StatusCode(Status304NotModified);
-        HttpContext.Response.Headers.CacheControl = "public";
+        // A refresh rewrites the file in place, so browsers must revalidate; an unchanged cover gets a 304.
+        HttpContext.Response.Headers.CacheControl = "no-cache";
         return TypedResults.Bytes(data.stream.ToArray(), "image/jpeg", lastModified: new DateTimeOffset(lastModified), entityTag: entityTagHeaderValue);
     }
     public enum CoverSize { Original, Large, Medium, Small }
