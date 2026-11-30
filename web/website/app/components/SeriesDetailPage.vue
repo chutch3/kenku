@@ -2,16 +2,16 @@
     <KenkuPage v-bind="$props">
         <template #left>
             <div class="flex flex-col gap-2">
-                <div v-if="series" class="relative self-center">
+                <div v-if="series" class="group/cover-actions relative self-center">
                     <SeriesCover :series="series" :version="cover.version.value" />
                     <UTooltip v-if="series.fileLibraryId" text="Refresh cover from the source">
                         <UButton
-                            icon="i-lucide-refresh-cw"
+                            icon="i-lucide-image-down"
                             size="xs"
                             color="neutral"
-                            variant="solid"
+                            variant="ghost"
                             aria-label="Refresh cover"
-                            class="absolute top-2 right-2"
+                            class="absolute top-2 right-2 bg-black/45 text-white backdrop-blur-sm hover:bg-black/70 opacity-60 transition-opacity group-hover/cover-actions:opacity-100 focus-visible:opacity-100"
                             :loading="cover.refreshing.value"
                             @click="cover.refresh" />
                     </UTooltip>
