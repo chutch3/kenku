@@ -8,10 +8,10 @@ using Xunit;
 namespace API.Tests.Unit.JobRuntime;
 
 /// <summary>
-/// Covers are fetched once: the scanner only enqueues a DownloadCover job for a series whose cover
+/// Covers are fetched once: the reconciler only enqueues a DownloadCover job for a series whose cover
 /// is not in the cache, one job per series however many sources it has.
 /// </summary>
-public class MissingCoverScannerTests : IDisposable
+public class MissingCoverReconcilerTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "kenku-cover-rec-" + Guid.NewGuid().ToString("N"));
     private KenkuSettings Settings => new() { AppData = _root };
@@ -37,8 +37,8 @@ public class MissingCoverScannerTests : IDisposable
         return (ctx, manga);
     }
 
-    private Task Scan(SeriesContext ctx, InMemoryJobStore store) =>
-        new MissingCoverScanner(ctx, store, Settings, new FakeClock()).ScanAsync(default);
+    private Task<int> Scan(SeriesContext ctx, InMemoryJobStore store) =>
+        new MissingCoverReconciler(ctx, store, Settings, new FakeClock()).ReconcileAsync(default);
 
     [Fact]
     public async Task Scan_EnqueuesOneCoverJob_ForASeriesWithNoCachedCover()

@@ -4,8 +4,6 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Services;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Reconcilers;
 
@@ -15,21 +13,12 @@ namespace API.JobRuntime.Reconcilers;
 /// EnsureReadyVolumesBundled + EnsureBundledVolumesFresh polling workers; coalescing is handled by the
 /// job's dedup key, so ticks never pile up.
 /// </summary>
-public class VolumeBundleReconciler(IServiceScopeFactory scopeFactory, IClock clock, IConfiguration configuration)
-    : Reconciler(scopeFactory, configuration)
+public class VolumeBundleReconciler(SeriesContext series, IJobStore store, IClock clock) : IReconciler
 {
-    protected override TimeSpan Interval => TimeSpan.FromMinutes(5);
-
     public static string DedupKey(string seriesKey, int volume) => $"reconcile-bundle:{seriesKey}:{volume}";
 
-    protected override Task TickAsync(IServiceProvider scope, CancellationToken ct) =>
-        ScanAndEnqueueAsync(
-            scope.GetRequiredService<SeriesContext>(),
-            scope.GetRequiredService<IJobStore>(),
-            clock.UtcNow, ct);
-
     /// <summary>Enqueues a reconcile job for every ready-to-bundle or stale volume. Deduped per (series, volume).</summary>
-    public static async Task<int> ScanAndEnqueueAsync(SeriesContext series, IJobStore store, DateTime now, CancellationToken ct)
+    public async Task<int> ReconcileAsync(CancellationToken ct)
     {
         List<Series> volumeCbz = await series.Series
             .Include(m => m.Chapters)
@@ -60,7 +49,7 @@ public class VolumeBundleReconciler(IServiceScopeFactory scopeFactory, IClock cl
             foreach (int volume in volumes)
             {
                 await store.EnqueueAsync(new Job(ReconcileVolumeBundleHandler.Type,
-                    ReconcileVolumeBundleHandler.PayloadFor(manga.Key, volume), now,
+                    ReconcileVolumeBundleHandler.PayloadFor(manga.Key, volume), clock.UtcNow,
                     resourceKey: manga.Key, dedupKey: DedupKey(manga.Key, volume)), ct);
                 enqueued++;
             }

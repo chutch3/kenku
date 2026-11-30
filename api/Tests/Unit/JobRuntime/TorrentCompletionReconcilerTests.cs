@@ -79,8 +79,8 @@ public class TorrentCompletionReconcilerTests : IDisposable
         ]);
         var store = new InMemoryJobStore();
 
-        await TorrentCompletionReconciler.ScanAndEnqueueAsync(ctx, torrent.Object, Connectors, store, DateTime.UtcNow, default);
-        await TorrentCompletionReconciler.ScanAndEnqueueAsync(ctx, torrent.Object, Connectors, store, DateTime.UtcNow, default);
+        await new TorrentCompletionReconciler(ctx, torrent.Object, Connectors, store, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
+        await new TorrentCompletionReconciler(ctx, torrent.Object, Connectors, store, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
 
         var job = Assert.Single(await store.GetAllAsync(), j => j.Type == FinalizePackHandler.Type);
         Assert.Contains("series-key-1", job.Payload);
@@ -96,7 +96,7 @@ public class TorrentCompletionReconcilerTests : IDisposable
             .ReturnsAsync(new DownloadStatus.Completed(Path.Combine(_root, "out")));
         var store = new InMemoryJobStore();
 
-        await TorrentCompletionReconciler.ScanAndEnqueueAsync(ctx, torrent.Object, Connectors, store, DateTime.UtcNow, default);
+        await new TorrentCompletionReconciler(ctx, torrent.Object, Connectors, store, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
 
         var job = Assert.Single(await store.GetAllAsync());
         Assert.Equal(FinalizeTorrentHandler.Type, job.Type);
@@ -111,7 +111,7 @@ public class TorrentCompletionReconcilerTests : IDisposable
             .ReturnsAsync(new DownloadStatus.Downloading(0.3));
         var store = new InMemoryJobStore();
 
-        await TorrentCompletionReconciler.ScanAndEnqueueAsync(ctx, torrent.Object, Connectors, store, DateTime.UtcNow, default);
+        await new TorrentCompletionReconciler(ctx, torrent.Object, Connectors, store, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
 
         Assert.Empty(await store.GetAllAsync());
     }
@@ -125,8 +125,8 @@ public class TorrentCompletionReconcilerTests : IDisposable
             .ReturnsAsync(new DownloadStatus.Completed(Path.Combine(_root, "out")));
         var store = new InMemoryJobStore();
 
-        await TorrentCompletionReconciler.ScanAndEnqueueAsync(ctx, torrent.Object, Connectors, store, DateTime.UtcNow, default);
-        await TorrentCompletionReconciler.ScanAndEnqueueAsync(ctx, torrent.Object, Connectors, store, DateTime.UtcNow, default);
+        await new TorrentCompletionReconciler(ctx, torrent.Object, Connectors, store, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
+        await new TorrentCompletionReconciler(ctx, torrent.Object, Connectors, store, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
 
         Assert.Single(await store.GetAllAsync());
     }

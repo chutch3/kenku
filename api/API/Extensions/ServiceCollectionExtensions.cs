@@ -104,7 +104,7 @@ public static class ServiceCollectionExtensions
                 sp.GetRequiredService<ReleaseSelector>(),
                 new TorrentAcquirerSettings(settings.TorrentStagingDirectory, settings.IndexerComicCategories)));
 
-        services.AddHostedService<API.JobRuntime.Reconcilers.TorrentCompletionReconciler>();
+        services.AddReconciler<API.JobRuntime.Reconcilers.TorrentCompletionReconciler>(TimeSpan.FromSeconds(30));
 
         return services;
     }

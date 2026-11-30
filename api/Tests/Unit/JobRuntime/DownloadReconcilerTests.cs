@@ -66,7 +66,7 @@ public class DownloadReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
 
-        int enqueued = await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, null, [], 5, default);
+        int enqueued = await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow), [], new KenkuSettings { DownloadMaxAttempts = 5 }).ReconcileAsync(default);
 
         Assert.Equal(2, enqueued);
         var jobs = await store.GetAllAsync();
@@ -83,7 +83,7 @@ public class DownloadReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
 
-        await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, null, [], maxAttempts: 9, default);
+        await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow), [], new KenkuSettings { DownloadMaxAttempts = 9 }).ReconcileAsync(default);
 
         var job = Assert.Single(await store.GetAllAsync());
         Assert.Equal(9, job.MaxAttempts); // the user-configured retry budget, not the hardcoded 5
@@ -97,8 +97,8 @@ public class DownloadReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
 
-        await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, null, [], 5, default);
-        await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, null, [], 5, default);
+        await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow), [], new KenkuSettings { DownloadMaxAttempts = 5 }).ReconcileAsync(default);
+        await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow), [], new KenkuSettings { DownloadMaxAttempts = 5 }).ReconcileAsync(default);
 
         Assert.Single(await store.GetAllAsync()); // second tick coalesced on dedup key — no re-queue loop
     }
@@ -114,8 +114,7 @@ public class DownloadReconcilerTests : IDisposable
         client.Setup(c => c.GetStatus(It.IsAny<string>(), It.IsAny<CancellationToken>()))
               .ReturnsAsync(new DownloadStatus.Downloading(0.5));
 
-        int enqueued = await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow,
-            client.Object, [new FakeSeriesSource("MockConnector", new KenkuSettings { AppData = "/tmp" }, AcquisitionKind.Torrent)], 5, default);
+        int enqueued = await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow), [new FakeSeriesSource("MockConnector", new KenkuSettings { AppData = "/tmp" }, AcquisitionKind.Torrent)], new KenkuSettings { DownloadMaxAttempts = 5 }, client.Object).ReconcileAsync(default);
 
         Assert.Equal(0, enqueued);
         Assert.Empty(await store.GetAllAsync()); // in flight — the completion reconciler owns it
@@ -139,7 +138,7 @@ public class DownloadReconcilerTests : IDisposable
         await store.UpdateAsync(parked);
 
         var now = DateTime.UtcNow;
-        await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, now, null, [], 5, default);
+        await new DownloadReconciler(ctx, store, new FakeClock(now), [], new KenkuSettings { DownloadMaxAttempts = 5 }).ReconcileAsync(default);
 
         var job = Assert.Single(await store.GetAllAsync());
         // The zombie is retired: it no longer pins the series to "needs attention" nor blocks re-enqueue.
@@ -162,7 +161,7 @@ public class DownloadReconcilerTests : IDisposable
         parked.Status = JobStatus.NeedsAttention;
         await store.UpdateAsync(parked);
 
-        await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, null, [], 5, default);
+        await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow), [], new KenkuSettings { DownloadMaxAttempts = 5 }).ReconcileAsync(default);
 
         // A real failure awaiting the user is left alone (and #31: not blindly retried). Asserted on the
         // job itself, not the queue size, so it doesn't depend on the store's coalescing behaviour.
@@ -181,8 +180,7 @@ public class DownloadReconcilerTests : IDisposable
         client.Setup(c => c.GetStatus(It.IsAny<string>(), It.IsAny<CancellationToken>()))
               .ThrowsAsync(new HttpRequestException("connection refused"));
 
-        int enqueued = await DownloadReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow,
-            client.Object, [new FakeSeriesSource("MockConnector", new KenkuSettings { AppData = "/tmp" }, AcquisitionKind.Torrent)], 5, default);
+        int enqueued = await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow), [new FakeSeriesSource("MockConnector", new KenkuSettings { AppData = "/tmp" }, AcquisitionKind.Torrent)], new KenkuSettings { DownloadMaxAttempts = 5 }, client.Object).ReconcileAsync(default);
 
         Assert.Equal(1, enqueued); // the download job surfaces the client error, bounded by attempts
     }

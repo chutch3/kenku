@@ -98,9 +98,9 @@ public class MaintenanceController(SeriesContext mangaContext, ActionsContext ac
     /// <response code="200">Refresh job enqueued</response>
     [HttpPost("RefreshDiscoveryFeeds")]
     [ProducesResponseType(Status200OK)]
-    public async Task<Ok> RefreshDiscoveryFeeds([FromServices] IJobStore jobStore, [FromServices] IClock clock)
+    public async Task<Ok> RefreshDiscoveryFeeds([FromServices] DiscoveryFeedReconciler reconciler)
     {
-        await DiscoveryFeedReconciler.EnqueueAsync(jobStore, clock.UtcNow, HttpContext.RequestAborted);
+        await reconciler.ReconcileAsync(HttpContext.RequestAborted);
         return TypedResults.Ok();
     }
 
@@ -110,10 +110,9 @@ public class MaintenanceController(SeriesContext mangaContext, ActionsContext ac
     /// <response code="200">Resolve jobs enqueued</response>
     [HttpPost("ResolveMissingVolumes")]
     [ProducesResponseType(Status200OK)]
-    public async Task<Ok> ResolveMissingVolumes([FromServices] IJobStore jobStore, [FromServices] KenkuSettings settings,
-        [FromServices] IClock clock, [FromServices] IEnumerable<API.Connectors.SeriesSource> connectors)
+    public async Task<Ok> ResolveMissingVolumes([FromServices] VolumeResolutionReconciler reconciler)
     {
-        await VolumeResolutionReconciler.ScanAndEnqueueAsync(mangaContext, jobStore, settings, connectors, clock.UtcNow, HttpContext.RequestAborted);
+        await reconciler.ReconcileAsync(HttpContext.RequestAborted);
         return TypedResults.Ok();
     }
 
@@ -123,29 +122,22 @@ public class MaintenanceController(SeriesContext mangaContext, ActionsContext ac
     /// <response code="200">Placement jobs enqueued</response>
     [HttpPost("SyncChapterFileNames")]
     [ProducesResponseType(Status200OK)]
-    public async Task<Ok> SyncChapterFileNames([FromServices] IJobStore jobStore, [FromServices] KenkuSettings settings,
-        [FromServices] IClock clock)
+    public async Task<Ok> SyncChapterFileNames([FromServices] ChapterFilePlacementReconciler reconciler)
     {
-        await ChapterFilePlacementReconciler.ScanAndEnqueueAsync(mangaContext, jobStore, settings, clock.UtcNow, HttpContext.RequestAborted);
+        await reconciler.ReconcileAsync(HttpContext.RequestAborted);
         return TypedResults.Ok();
     }
 
     /// <summary>
     /// Clears all chapter volume numbers and enqueues ResolveSeriesVolumes jobs to re-resolve them from scratch.
     /// </summary>
-    /// <param name="workerQueue"></param>
-    /// <param name="settings"></param>
-    /// <param name="mangaDexVolumeResolver"></param>
     /// <response code="200">Volumes cleared and resolve worker queued</response>
     /// <response code="500">Error during database operation</response>
     [HttpPost("ResetAndResolveVolumes")]
     [ProducesResponseType(Status200OK)]
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
     public async Task<Results<Ok, InternalServerError<string>>> ResetAndResolveVolumes(
-        [FromServices] IJobStore jobStore,
-        [FromServices] KenkuSettings settings,
-        [FromServices] IClock clock,
-        [FromServices] IEnumerable<API.Connectors.SeriesSource> connectors)
+        [FromServices] VolumeResolutionReconciler reconciler)
     {
         var chapters = await mangaContext.Chapters.ToListAsync(HttpContext.RequestAborted);
         foreach (var chapter in chapters)
@@ -154,7 +146,7 @@ public class MaintenanceController(SeriesContext mangaContext, ActionsContext ac
         if (await mangaContext.Sync(HttpContext.RequestAborted, GetType(), nameof(ResetAndResolveVolumes)) is { success: false } result)
             return TypedResults.InternalServerError(result.exceptionMessage);
 
-        await VolumeResolutionReconciler.ScanAndEnqueueAsync(mangaContext, jobStore, settings, connectors, clock.UtcNow, HttpContext.RequestAborted);
+        await reconciler.ReconcileAsync(HttpContext.RequestAborted);
         return TypedResults.Ok();
     }
 }

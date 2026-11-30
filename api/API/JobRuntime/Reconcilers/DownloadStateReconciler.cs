@@ -1,30 +1,23 @@
 using API.JobRuntime.Interfaces;
 using API.JobRuntime.Handlers;
 using API.Schema.JobsContext;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Reconcilers;
 
 /// <summary>
 /// Periodically (and once at startup) enqueues a single <see cref="VerifyDownloadStateHandler"/> job to
-/// reconcile the Downloaded flags with disk. Replaces the UpdateChaptersDownloaded worker; gated on
-/// <see cref="Constants.UpdateChaptersDownloadedBeforeStarting"/> and deduped to one outstanding job.
+/// reconcile the Downloaded flags with disk. Replaces the UpdateChaptersDownloaded worker; registered only
+/// when <see cref="Constants.UpdateChaptersDownloadedBeforeStarting"/> is set, and deduped to one outstanding job.
 /// </summary>
-public class DownloadStateReconciler(IServiceScopeFactory scopeFactory, IClock clock, IConfiguration configuration)
-    : Reconciler(scopeFactory, configuration)
+public class DownloadStateReconciler(IJobStore store, IClock clock) : IReconciler
 {
-    protected override TimeSpan Interval => TimeSpan.FromDays(1);
-
     public const string DedupKey = "verify-download-state";
 
-    protected override bool Enabled => Constants.UpdateChaptersDownloadedBeforeStarting;
-
-    protected override Task TickAsync(IServiceProvider scope, CancellationToken ct) =>
-        EnqueueAsync(scope.GetRequiredService<IJobStore>(), clock.UtcNow, ct);
-
     /// <summary>Enqueues the single deduped verify-download-state job.</summary>
-    public static Task EnqueueAsync(IJobStore store, DateTime now, CancellationToken ct) =>
-        store.EnqueueAsync(new Job(VerifyDownloadStateHandler.Type, VerifyDownloadStateHandler.Payload(), now,
+    public async Task<int> ReconcileAsync(CancellationToken ct)
+    {
+        await store.EnqueueAsync(new Job(VerifyDownloadStateHandler.Type, VerifyDownloadStateHandler.Payload(), clock.UtcNow,
             dedupKey: DedupKey), ct);
+        return 1;
+    }
 }

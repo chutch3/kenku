@@ -183,11 +183,11 @@ public static class ApplicationServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddReconciler<TScan>(this IServiceCollection services, TimeSpan interval)
-        where TScan : class, IReconcilerScan
+    public static IServiceCollection AddReconciler<TReconciler>(this IServiceCollection services, TimeSpan interval)
+        where TReconciler : class, IReconciler
     {
-        services.AddScoped<TScan>();
-        services.AddHostedService(sp => new ScopedReconciler<TScan>(
+        services.AddScoped<TReconciler>();
+        services.AddHostedService(sp => new ReconcilerLoop<TReconciler>(
             sp.GetRequiredService<IServiceScopeFactory>(), sp.GetRequiredService<IConfiguration>(), interval));
         return services;
     }
@@ -195,17 +195,18 @@ public static class ApplicationServiceCollectionExtensions
     /// <summary>The hosted reconcilers — the level-triggered backstops that turn drift into jobs.</summary>
     public static IServiceCollection AddReconcilers(this IServiceCollection services)
     {
-        services.AddHostedService<VolumeBundleReconciler>();
-        services.AddHostedService<VolumeResolutionReconciler>();
-        services.AddHostedService<DownloadReconciler>();
-        services.AddHostedService<SeriesChapterSyncReconciler>();
-        services.AddHostedService<CleanupReconciler>();
-        services.AddHostedService<MetadataRefreshReconciler>();
-        services.AddHostedService<NotificationReconciler>();
-        services.AddHostedService<ChapterFilePlacementReconciler>();
-        services.AddReconciler<MissingCoverScanner>(TimeSpan.FromHours(6));
-        services.AddHostedService<DownloadStateReconciler>();
-        services.AddHostedService<DiscoveryFeedReconciler>();
+        services.AddReconciler<VolumeBundleReconciler>(TimeSpan.FromMinutes(5));
+        services.AddReconciler<VolumeResolutionReconciler>(TimeSpan.FromDays(1));
+        services.AddReconciler<DownloadReconciler>(TimeSpan.FromSeconds(10));
+        services.AddReconciler<SeriesChapterSyncReconciler>(Constants.CheckForNewChaptersInterval);
+        services.AddReconciler<CleanupReconciler>(TimeSpan.FromHours(1));
+        services.AddReconciler<MetadataRefreshReconciler>(TimeSpan.FromHours(12));
+        services.AddReconciler<NotificationReconciler>(Constants.NotificationSendInterval);
+        services.AddReconciler<ChapterFilePlacementReconciler>(TimeSpan.FromMinutes(5));
+        services.AddReconciler<MissingCoverReconciler>(TimeSpan.FromHours(6));
+        if (Constants.UpdateChaptersDownloadedBeforeStarting)
+            services.AddReconciler<DownloadStateReconciler>(TimeSpan.FromDays(1));
+        services.AddReconciler<DiscoveryFeedReconciler>(TimeSpan.FromHours(1));
         return services;
     }
 }

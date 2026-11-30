@@ -43,7 +43,7 @@ public class ChapterFilePlacementReconcilerTests : IDisposable
     private static KenkuSettings Settings => new() { ChapterNamingScheme = NamingScheme };
 
     private static Task<int> Scan(SeriesContext ctx, InMemoryJobStore store) =>
-        ChapterFilePlacementReconciler.ScanAndEnqueueAsync(ctx, store, Settings, DateTime.UtcNow, default);
+        new ChapterFilePlacementReconciler(ctx, store, Settings, new FakeClock()).ReconcileAsync(default);
 
     [Fact]
     public async Task Scan_WhenFileNameDoesNotMatch_EnqueuesPlacementJob()

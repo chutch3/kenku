@@ -60,12 +60,19 @@ public class JobRuntimeSmokeTests : IAsyncLifetime
     }
 
     [Fact]
-    public void TheBootedApp_RunsTheMissingCoverScanAsAReconciler()
+    public void TheBootedApp_RunsEachReconcilerInItsOwnLoop_AndCanResolveIt()
     {
+        Type[] reconcilers = _app.Services.GetServices<IHostedService>()
+            .Select(s => s.GetType())
+            .Where(t => t.IsGenericType && t.GetGenericTypeDefinition() == typeof(ReconcilerLoop<>))
+            .Select(t => t.GetGenericArguments()[0])
+            .ToArray();
         using IServiceScope scope = _app.Services.CreateScope();
 
-        Assert.NotNull(scope.ServiceProvider.GetRequiredService<MissingCoverScanner>());
-        Assert.Single(_app.Services.GetServices<IHostedService>().OfType<ScopedReconciler<MissingCoverScanner>>());
+        Assert.Contains(typeof(DownloadReconciler), reconcilers);
+        Assert.Contains(typeof(MissingCoverReconciler), reconcilers);
+        Assert.Equal(reconcilers.Length, reconcilers.Distinct().Count());
+        Assert.All(reconcilers, t => Assert.NotNull(scope.ServiceProvider.GetRequiredService(t)));
     }
 
     [Fact]

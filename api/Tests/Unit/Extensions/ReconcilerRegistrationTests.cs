@@ -13,11 +13,11 @@ public class ReconcilerRegistrationTests
     [Fact]
     public async Task AddReconciler_RunsTheScanOnItsInterval()
     {
-        ConcurrentBag<ScopedReconcilerTests.RecordingScan> runs = [];
+        ConcurrentBag<ReconcilerLoopTests.RecordingReconciler> runs = [];
         ServiceCollection services = new();
         services.AddSingleton(runs);
         services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
-        services.AddReconciler<ScopedReconcilerTests.RecordingScan>(TimeSpan.FromMilliseconds(10));
+        services.AddReconciler<ReconcilerLoopTests.RecordingReconciler>(TimeSpan.FromMilliseconds(10));
         await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
         IHostedService loop = Assert.Single(provider.GetServices<IHostedService>());

@@ -75,7 +75,7 @@ public class SeriesChapterSyncReconcilerTests : IDisposable
         parked.Progress = "page 18/20";
         await store.UpdateAsync(parked);
 
-        await SeriesChapterSyncReconciler.ScanAndEnqueueAsync(ctx, store, "en", DateTime.UtcNow, default);
+        await new SeriesChapterSyncReconciler(ctx, store, new KenkuSettings { DownloadLanguage = "en" }, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
 
         var job = Assert.Single(await store.GetAllAsync());
         Assert.Equal(JobStatus.Queued, job.Status);
@@ -93,7 +93,7 @@ public class SeriesChapterSyncReconcilerTests : IDisposable
         using var ctx = await SeedTracked(4);
         var store = new InMemoryJobStore();
 
-        await SeriesChapterSyncReconciler.ScanAndEnqueueAsync(ctx, store, "en", DateTime.UtcNow, default);
+        await new SeriesChapterSyncReconciler(ctx, store, new KenkuSettings { DownloadLanguage = "en" }, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
 
         var due = (await store.GetAllAsync()).Select(j => j.ScheduledFor).OrderBy(d => d).ToList();
         Assert.Equal(4, due.Count);
@@ -108,7 +108,7 @@ public class SeriesChapterSyncReconcilerTests : IDisposable
         using var ctx = await Seed();
         var store = new InMemoryJobStore();
 
-        int enqueued = await SeriesChapterSyncReconciler.ScanAndEnqueueAsync(ctx, store, "en", DateTime.UtcNow, default);
+        int enqueued = await new SeriesChapterSyncReconciler(ctx, store, new KenkuSettings { DownloadLanguage = "en" }, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
 
         Assert.Equal(1, enqueued);
         var job = Assert.Single(await store.GetAllAsync());
@@ -148,7 +148,7 @@ public class SeriesChapterSyncReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
 
         var store = new InMemoryJobStore();
-        await SeriesChapterSyncReconciler.ScanAndEnqueueAsync(ctx, store, "en", DateTime.UtcNow, default);
+        await new SeriesChapterSyncReconciler(ctx, store, new KenkuSettings { DownloadLanguage = "en" }, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
 
         var syncedSeries = (await store.GetAllAsync()).Select(j => j.ResourceKey).ToHashSet();
         // Ongoing publishing OR not-fully-downloaded → synced. Finished AND complete → skipped.
@@ -161,8 +161,8 @@ public class SeriesChapterSyncReconcilerTests : IDisposable
         using var ctx = await Seed();
         var store = new InMemoryJobStore();
 
-        await SeriesChapterSyncReconciler.ScanAndEnqueueAsync(ctx, store, "en", DateTime.UtcNow, default);
-        await SeriesChapterSyncReconciler.ScanAndEnqueueAsync(ctx, store, "en", DateTime.UtcNow, default);
+        await new SeriesChapterSyncReconciler(ctx, store, new KenkuSettings { DownloadLanguage = "en" }, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
+        await new SeriesChapterSyncReconciler(ctx, store, new KenkuSettings { DownloadLanguage = "en" }, new FakeClock(DateTime.UtcNow)).ReconcileAsync(default);
 
         Assert.Single(await store.GetAllAsync());
     }

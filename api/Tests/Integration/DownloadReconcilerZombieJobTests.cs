@@ -1,3 +1,4 @@
+using API.JobRuntime;
 using API.JobRuntime.Handlers;
 using API.JobRuntime.Interfaces;
 using API.JobRuntime.Reconcilers;
@@ -85,10 +86,7 @@ public class DownloadReconcilerZombieJobTests : IAsyncLifetime
         }
 
         using (var scope = _app.Services.CreateScope())
-            await DownloadReconciler.ScanAndEnqueueAsync(
-                scope.ServiceProvider.GetRequiredService<SeriesContext>(),
-                scope.ServiceProvider.GetRequiredService<IJobStore>(),
-                DateTime.UtcNow, null, [], 5, default);
+            await new DownloadReconciler(scope.ServiceProvider.GetRequiredService<SeriesContext>(), scope.ServiceProvider.GetRequiredService<IJobStore>(), new SystemClock(), [], new KenkuSettings { DownloadMaxAttempts = 5 }).ReconcileAsync(default);
 
         using (var scope = _app.Services.CreateScope())
         {
@@ -129,10 +127,7 @@ public class DownloadReconcilerZombieJobTests : IAsyncLifetime
         }
 
         using (var scope = _app.Services.CreateScope())
-            await DownloadReconciler.ScanAndEnqueueAsync(
-                scope.ServiceProvider.GetRequiredService<SeriesContext>(),
-                scope.ServiceProvider.GetRequiredService<IJobStore>(),
-                DateTime.UtcNow, null, [], 5, default);
+            await new DownloadReconciler(scope.ServiceProvider.GetRequiredService<SeriesContext>(), scope.ServiceProvider.GetRequiredService<IJobStore>(), new SystemClock(), [], new KenkuSettings { DownloadMaxAttempts = 5 }).ReconcileAsync(default);
 
         using (var scope = _app.Services.CreateScope())
         {
