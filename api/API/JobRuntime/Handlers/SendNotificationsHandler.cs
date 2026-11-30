@@ -19,7 +19,6 @@ public class SendNotificationsHandler(NotificationsContext notificationsContext)
 
     public async Task ExecuteAsync(Job job, CancellationToken ct)
     {
-
         if (await notificationsContext.Notifications.Where(n => !n.IsSent).ToListAsync(ct) is not { Count: > 0 } unsent)
             return;
 
