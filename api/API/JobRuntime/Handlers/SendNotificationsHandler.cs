@@ -1,4 +1,5 @@
 using API.JobRuntime.Interfaces;
+using API.Notifications;
 using API.Schema.JobsContext;
 using API.Schema.NotificationsContext;
 using API.Schema.NotificationsContext.NotificationConnectors;
@@ -9,9 +10,11 @@ namespace API.JobRuntime.Handlers;
 
 /// <summary>
 /// Fans unsent notifications out to the configured connectors, bundling by title and holding a group until
-/// it has settled (no new notification for 2× the send interval). Replaces SendNotificationsWorker.
+/// it has settled (no new notification for 2× the send interval). Replaces SendNotificationsWorker. A group is
+/// marked sent even if a connector rejects it (the sender logs that), so a broken connector can't make every
+/// notification resend forever.
 /// </summary>
-public class SendNotificationsHandler(NotificationsContext notificationsContext) : IJobHandler
+public class SendNotificationsHandler(NotificationsContext notificationsContext, NotificationSender sender) : IJobHandler
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(SendNotificationsHandler));
 
@@ -32,7 +35,9 @@ public class SendNotificationsHandler(NotificationsContext notificationsContext)
                 Log.DebugFormat("Holding notification {0} for bundling.", group.Title);
                 continue;
             }
-            connectors.ForEach(c => c.SendNotification(group.Title, string.Join(", ", group.Notifications.Select(n => n.Message))));
+            string text = string.Join(", ", group.Notifications.Select(n => n.Message));
+            foreach (NotificationConnector connector in connectors)
+                await sender.SendAsync(connector, group.Title, text, ct);
             group.Notifications.ForEach(n => n.IsSent = true);
         }
 
