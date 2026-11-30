@@ -17,7 +17,7 @@ public class CleanupReconcilerTests
     {
         var store = new InMemoryJobStore();
 
-        await CleanupReconciler.EnqueueAllAsync(store, DateTime.UtcNow, default);
+        await new CleanupReconciler(store, new FakeClock()).ReconcileAsync(default);
 
         var jobs = await store.GetAllAsync();
         Assert.Equal(Enum.GetValues<CleanupKind>().Length, jobs.Count);
@@ -29,8 +29,8 @@ public class CleanupReconcilerTests
     {
         var store = new InMemoryJobStore();
 
-        await CleanupReconciler.EnqueueAllAsync(store, DateTime.UtcNow, default);
-        await CleanupReconciler.EnqueueAllAsync(store, DateTime.UtcNow, default);
+        await new CleanupReconciler(store, new FakeClock()).ReconcileAsync(default);
+        await new CleanupReconciler(store, new FakeClock()).ReconcileAsync(default);
 
         Assert.Equal(Enum.GetValues<CleanupKind>().Length, (await store.GetAllAsync()).Count);
     }

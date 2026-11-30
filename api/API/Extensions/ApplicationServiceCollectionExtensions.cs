@@ -199,7 +199,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddHostedService<VolumeResolutionReconciler>();
         services.AddHostedService<DownloadReconciler>();
         services.AddHostedService<SeriesChapterSyncReconciler>();
-        services.AddHostedService<CleanupReconciler>();
+        services.AddReconciler<CleanupReconciler>(TimeSpan.FromHours(1));
         services.AddHostedService<MetadataRefreshReconciler>();
         services.AddHostedService<NotificationReconciler>();
         services.AddHostedService<ChapterFilePlacementReconciler>();
