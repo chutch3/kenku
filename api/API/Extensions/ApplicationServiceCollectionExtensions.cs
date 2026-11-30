@@ -183,6 +183,15 @@ public static class ApplicationServiceCollectionExtensions
         return services;
     }
 
+    public static IServiceCollection AddReconciler<TScan>(this IServiceCollection services, TimeSpan interval)
+        where TScan : class, IReconcilerScan
+    {
+        services.AddScoped<TScan>();
+        services.AddHostedService(sp => new ScopedReconciler<TScan>(
+            sp.GetRequiredService<IServiceScopeFactory>(), sp.GetRequiredService<IConfiguration>(), interval));
+        return services;
+    }
+
     /// <summary>The hosted reconcilers — the level-triggered backstops that turn drift into jobs.</summary>
     public static IServiceCollection AddReconcilers(this IServiceCollection services)
     {
@@ -194,7 +203,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddHostedService<MetadataRefreshReconciler>();
         services.AddHostedService<NotificationReconciler>();
         services.AddHostedService<ChapterFilePlacementReconciler>();
-        services.AddHostedService<CoverRefreshReconciler>();
+        services.AddReconciler<MissingCoverScanner>(TimeSpan.FromHours(6));
         services.AddHostedService<DownloadStateReconciler>();
         services.AddHostedService<DiscoveryFeedReconciler>();
         return services;

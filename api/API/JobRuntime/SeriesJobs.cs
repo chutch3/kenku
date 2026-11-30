@@ -24,7 +24,7 @@ public static class SeriesJobs
     public static Task EnqueueCover(IJobStore jobStore, IClock clock, SourceId<Series> source, CancellationToken ct) =>
         jobStore.EnqueueAsync(new Job(DownloadCoverHandler.Type,
             DownloadCoverHandler.PayloadFor(source.Key), clock.UtcNow,
-            resourceKey: source.ObjId, dedupKey: CoverRefreshReconciler.DedupKey(source.Key)), ct);
+            resourceKey: source.ObjId, dedupKey: MissingCoverScanner.DedupKey(source.ObjId)), ct);
 
     public static Task EnqueueSync(IJobStore jobStore, IClock clock, SourceId<Series> source, string language, CancellationToken ct) =>
         jobStore.EnqueueAsync(new Job(SyncSeriesChaptersHandler.Type,

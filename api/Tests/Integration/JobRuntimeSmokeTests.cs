@@ -5,8 +5,10 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using API.Controllers.DTOs;
 using API.JobRuntime;
+using API.JobRuntime.Reconcilers;
 using API.Schema.JobsContext;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using WireMock.Server;
 using Xunit;
 using JobEntity = API.Schema.JobsContext.Job;
@@ -55,6 +57,15 @@ public class JobRuntimeSmokeTests : IAsyncLifetime
         var o = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         o.Converters.Add(new JsonStringEnumConverter());
         return o;
+    }
+
+    [Fact]
+    public void TheBootedApp_RunsTheMissingCoverScanAsAReconciler()
+    {
+        using IServiceScope scope = _app.Services.CreateScope();
+
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<MissingCoverScanner>());
+        Assert.Single(_app.Services.GetServices<IHostedService>().OfType<ScopedReconciler<MissingCoverScanner>>());
     }
 
     [Fact]

@@ -8,12 +8,14 @@ using Xunit;
 namespace API.Tests.Unit.JobRuntime;
 
 /// <summary>
-/// The reconciler that replaced UpdateCovers: it enqueues a DownloadCover job per wanted series source,
-/// deduped per source so ticks coalesce.
+/// Covers are fetched once: the scanner only enqueues a DownloadCover job for a series whose cover
+/// is not in the cache, one job per series however many sources it has.
 /// </summary>
-public class CoverRefreshReconcilerTests : IDisposable
+public class MissingCoverScannerTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "kenku-cover-rec-" + Guid.NewGuid().ToString("N"));
+    private KenkuSettings Settings => new() { AppData = _root };
+    private string CoverCache => Settings.CoverImageCacheOriginal;
 
     public void Dispose()
     {
@@ -35,8 +37,11 @@ public class CoverRefreshReconcilerTests : IDisposable
         return (ctx, manga);
     }
 
+    private Task Scan(SeriesContext ctx, InMemoryJobStore store) =>
+        new MissingCoverScanner(ctx, store, Settings, new FakeClock()).ScanAsync(default);
+
     [Fact]
-    public async Task Scan_EnqueuesACoverJobPerWantedSource()
+    public async Task Scan_EnqueuesOneCoverJob_ForASeriesWithNoCachedCover()
     {
         var (ctx, manga) = await SeedSeries();
         ctx.SeriesSourceIds.Add(new SourceId<Series>(manga, "MangaDex", "id1", "url1", true));
@@ -44,11 +49,40 @@ public class CoverRefreshReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
 
         var store = new InMemoryJobStore();
-        await CoverRefreshReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
+        await Scan(ctx, store);
 
-        var jobs = await store.GetAllAsync();
-        Assert.Equal(2, jobs.Count);
-        Assert.All(jobs, j => Assert.Equal(DownloadCoverHandler.Type, j.Type));
+        var job = Assert.Single(await store.GetAllAsync());
+        Assert.Equal(DownloadCoverHandler.Type, job.Type);
+    }
+
+    [Fact]
+    public async Task Scan_SkipsASeriesWhoseCoverIsCached()
+    {
+        var (ctx, manga) = await SeedSeries();
+        ctx.SeriesSourceIds.Add(new SourceId<Series>(manga, "MangaDex", "id1", "url1", true));
+        manga.CoverFileNameInCache = "cover.jpg";
+        await ctx.SaveChangesAsync();
+        Directory.CreateDirectory(CoverCache);
+        await File.WriteAllBytesAsync(Path.Combine(CoverCache, "cover.jpg"), [1]);
+
+        var store = new InMemoryJobStore();
+        await Scan(ctx, store);
+
+        Assert.Empty(await store.GetAllAsync());
+    }
+
+    [Fact]
+    public async Task Scan_EnqueuesWhenTheCachedFileIsGone()
+    {
+        var (ctx, manga) = await SeedSeries();
+        ctx.SeriesSourceIds.Add(new SourceId<Series>(manga, "MangaDex", "id1", "url1", true));
+        manga.CoverFileNameInCache = "cover.jpg";
+        await ctx.SaveChangesAsync();
+
+        var store = new InMemoryJobStore();
+        await Scan(ctx, store);
+
+        Assert.Single(await store.GetAllAsync());
     }
 
     [Fact]
@@ -59,7 +93,7 @@ public class CoverRefreshReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
 
         var store = new InMemoryJobStore();
-        await CoverRefreshReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
+        await Scan(ctx, store);
 
         Assert.Empty(await store.GetAllAsync());
     }
@@ -73,21 +107,21 @@ public class CoverRefreshReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
 
         var store = new InMemoryJobStore();
-        await CoverRefreshReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
+        await Scan(ctx, store);
 
         Assert.Empty(await store.GetAllAsync());
     }
 
     [Fact]
-    public async Task Scan_IsDedupedPerSource_SoTicksDoNotPileUp()
+    public async Task Scan_IsDedupedPerSeries_SoTicksDoNotPileUp()
     {
         var (ctx, manga) = await SeedSeries();
         ctx.SeriesSourceIds.Add(new SourceId<Series>(manga, "MangaDex", "id1", "url1", true));
         await ctx.SaveChangesAsync();
 
         var store = new InMemoryJobStore();
-        await CoverRefreshReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
-        await CoverRefreshReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
+        await Scan(ctx, store);
+        await Scan(ctx, store);
 
         Assert.Single(await store.GetAllAsync());
     }
