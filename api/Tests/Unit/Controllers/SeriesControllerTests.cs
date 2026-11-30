@@ -21,7 +21,7 @@ public class SeriesControllerTests
         var settings = new KenkuSettings();
         var store = new InMemoryJobStore();
         var clock = new SystemClock();
-        return new API.Services.SeriesLibraryService(settings, connectors, store, clock, new SeriesJobs(store, clock, settings),
+        return new API.Services.SeriesLibraryService(connectors, store, clock, new SeriesJobs(store, clock, settings),
             new RunningJobRegistry());
     }
 

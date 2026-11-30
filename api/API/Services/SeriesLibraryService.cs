@@ -29,7 +29,7 @@ public enum ChangeLibraryStatus
 /// added series is never an empty shell. Deletion is the mirror: the series goes, and so does its
 /// operational residue (outstanding jobs, tagged torrents).
 /// </summary>
-public class SeriesLibraryService(KenkuSettings settings, IEnumerable<SeriesSource> connectors, IJobStore jobStore, IClock clock, SeriesJobs seriesJobs,
+public class SeriesLibraryService(IEnumerable<SeriesSource> connectors, IJobStore jobStore, IClock clock, SeriesJobs seriesJobs,
     JobRuntime.RunningJobRegistry running, IDownloadClient? downloadClient = null)
 {
     private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(typeof(SeriesLibraryService));
