@@ -208,7 +208,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType(Status412PreconditionFailed)]
     public async Task<Results<Accepted<QueuedJob>, NotFound<string>, StatusCodeHttpResult>> RefreshCover(string SeriesId,
-        [FromServices] API.JobRuntime.Interfaces.IJobStore jobStore, [FromServices] API.JobRuntime.Interfaces.IClock clock)
+        [FromServices] API.JobRuntime.SeriesJobs seriesJobs)
     {
         if (await context.Series.Include(m => m.SourceIds)
                 .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
@@ -217,7 +217,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         if ((manga.SourceIds.FirstOrDefault(id => id.UseForDownload) ?? manga.SourceIds.FirstOrDefault()) is not { } source)
             return TypedResults.StatusCode(Status412PreconditionFailed);
 
-        var job = await API.JobRuntime.SeriesJobs.EnqueueCoverRefresh(jobStore, clock, source, HttpContext.RequestAborted);
+        var job = await seriesJobs.EnqueueCoverRefreshAsync(source, HttpContext.RequestAborted);
         return TypedResults.Accepted($"/v2/JobQueue/{job.Key}", QueuedJob.From(job));
     }
 
@@ -265,7 +265,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType(Status412PreconditionFailed)]
     public async Task<Results<Ok, NotFound<string>, StatusCodeHttpResult>> SyncNow(string SeriesId,
-        [FromServices] API.JobRuntime.Interfaces.IJobStore jobStore, [FromServices] API.JobRuntime.Interfaces.IClock clock)
+        [FromServices] API.JobRuntime.SeriesJobs seriesJobs)
     {
         if (await context.Series.Include(m => m.SourceIds)
                 .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
@@ -278,7 +278,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
             return TypedResults.StatusCode(Status412PreconditionFailed);
 
         foreach (var source in sources)
-            await API.JobRuntime.SeriesJobs.EnqueueCoverAndSync(jobStore, clock, source, settings.DownloadLanguage, HttpContext.RequestAborted);
+            await seriesJobs.EnqueueCoverAndSyncAsync(source, HttpContext.RequestAborted);
         return TypedResults.Ok();
     }
 
@@ -296,7 +296,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public async Task<Results<Ok<DTOs.SourceId<Series>>, BadRequest<string>, NotFound<string>>> RematchSource(
         string SeriesId, string SourceIdKey, [FromBody] Requests.RematchSourceRecord requestData,
-        [FromServices] API.JobRuntime.Interfaces.IJobStore jobStore, [FromServices] API.JobRuntime.Interfaces.IClock clock)
+        [FromServices] API.JobRuntime.SeriesJobs seriesJobs)
     {
         if (string.IsNullOrWhiteSpace(requestData.IdOnConnectorSite))
             return TypedResults.BadRequest("idOnConnectorSite must not be empty.");
@@ -315,7 +315,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         if (await context.Sync(HttpContext.RequestAborted, GetType(), "Rematch source") is { success: false } result)
             return TypedResults.NotFound(result.exceptionMessage);
 
-        await API.JobRuntime.SeriesJobs.EnqueueCoverAndSync(jobStore, clock, replacement, settings.DownloadLanguage, HttpContext.RequestAborted);
+        await seriesJobs.EnqueueCoverAndSyncAsync(replacement, HttpContext.RequestAborted);
 
         return TypedResults.Ok(DTOs.SourceId<Series>.From(replacement));
     }
@@ -337,7 +337,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status412PreconditionFailed,  "text/plain")]
     [ProducesResponseType<string>(Status428PreconditionRequired,  "text/plain")]
     [ProducesResponseType<string>(Status500InternalServerError,  "text/plain")]
-    public async Task<Results<Ok, NotFound<string>, StatusCodeHttpResult, InternalServerError<string>>> MarkAsRequested(string SeriesId, string SeriesSourceName, bool IsRequested, [FromServices] API.JobRuntime.Interfaces.IJobStore jobStore, [FromServices] API.JobRuntime.Interfaces.IClock clock)
+    public async Task<Results<Ok, NotFound<string>, StatusCodeHttpResult, InternalServerError<string>>> MarkAsRequested(string SeriesId, string SeriesSourceName, bool IsRequested, [FromServices] API.JobRuntime.SeriesJobs seriesJobs)
     {
         if (await context.Series
                 .Include(m => m.Chapters)
@@ -372,7 +372,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         if(await context.Sync(HttpContext.RequestAborted, GetType(), "Update download from SeriesSource.") is { success: false } result)
             return TypedResults.InternalServerError(result.exceptionMessage);
 
-        await API.JobRuntime.SeriesJobs.EnqueueCoverAndSync(jobStore, clock, mcId, settings.DownloadLanguage, HttpContext.RequestAborted);
+        await seriesJobs.EnqueueCoverAndSyncAsync(mcId, HttpContext.RequestAborted);
 
         return TypedResults.Ok();
     }

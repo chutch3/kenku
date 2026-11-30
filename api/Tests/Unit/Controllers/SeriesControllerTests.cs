@@ -16,6 +16,15 @@ namespace API.Tests.Unit.Controllers;
 
 public class SeriesControllerTests
 {
+    private static API.Services.SeriesLibraryService LibraryService(IEnumerable<API.Connectors.SeriesSource> connectors)
+    {
+        var settings = new KenkuSettings();
+        var store = new InMemoryJobStore();
+        var clock = new SystemClock();
+        return new API.Services.SeriesLibraryService(connectors, store, clock, new SeriesJobs(store, clock, settings),
+            new RunningJobRegistry());
+    }
+
     private (SeriesContext, ActionsContext) CreateContexts()
     {
         var mangaOptions = new DbContextOptionsBuilder<SeriesContext>()
@@ -73,8 +82,7 @@ public class SeriesControllerTests
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
-        var libraryService = new API.Services.SeriesLibraryService(
-            new KenkuSettings(), [mockConnector.Object], new InMemoryJobStore(), new SystemClock(), new RunningJobRegistry());
+        var libraryService = LibraryService([mockConnector.Object]);
 
         var result = await controller.ChangeLibrary(manga.Key, library.Key, libraryService, "MangaDex", "ext-id");
 
@@ -101,8 +109,7 @@ public class SeriesControllerTests
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
-        var libraryService = new API.Services.SeriesLibraryService(
-            new KenkuSettings(), [mockConnector.Object], new InMemoryJobStore(), new SystemClock(), new RunningJobRegistry());
+        var libraryService = LibraryService([mockConnector.Object]);
 
         var result = await controller.ChangeLibrary(manga.Key, library.Key, libraryService, "MangaDex", "ext-id",
             coverUrl: "https://discover/feed-cover.jpg");
@@ -128,8 +135,7 @@ public class SeriesControllerTests
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
-        var libraryService = new API.Services.SeriesLibraryService(
-            new KenkuSettings(), [mockConnector.Object], new InMemoryJobStore(), new SystemClock(), new RunningJobRegistry());
+        var libraryService = LibraryService([mockConnector.Object]);
 
         var result = await controller.ChangeLibrary(manga.Key, library.Key, libraryService, "MangaDex", "ext-id",
             layout: LibraryLayout.VolumeFolder);

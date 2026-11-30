@@ -48,6 +48,7 @@ public class KenkuTests
         // AddSeriesToContext enqueues a cover-download job through the runtime store.
         services.AddSingleton<API.JobRuntime.Interfaces.IJobStore, API.JobRuntime.InMemoryJobStore>();
         services.AddSingleton<API.JobRuntime.Interfaces.IClock, API.JobRuntime.SystemClock>();
+        services.AddScoped<API.JobRuntime.SeriesJobs>();
 
         // 5. Register the Manager itself
         services.AddSingleton<Kenku>();
