@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.39.2 (2026-11-30)
+
+### Bug Fixes
+
+- Version cover URLs by their content-hashed file name
+  ([`f83c54c`](https://github.com/chutch3/kenku/commit/f83c54cd1c7c39b0de2308b45edad40fd1a3fc64))
+
+
 ## v0.39.1 (2026-11-30)
 
 ### Bug Fixes
