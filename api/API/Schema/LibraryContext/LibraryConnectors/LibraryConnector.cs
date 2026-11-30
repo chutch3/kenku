@@ -1,9 +1,10 @@
+using API.LibraryServers.Interfaces;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Schema.LibraryContext.LibraryConnectors;
 
-/// <summary>A configured external library server; talking to it is done by its <see cref="LibraryServers.ILibraryServerClient"/>.</summary>
+/// <summary>A configured external library server; talking to it is done by its <see cref="LibraryServers.Interfaces.ILibraryServerClient"/>.</summary>
 [PrimaryKey("Key")]
 public class LibraryConnector : Identifiable
 {
