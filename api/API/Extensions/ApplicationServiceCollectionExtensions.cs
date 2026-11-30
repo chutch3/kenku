@@ -197,7 +197,7 @@ public static class ApplicationServiceCollectionExtensions
     {
         services.AddReconciler<VolumeBundleReconciler>(TimeSpan.FromMinutes(5));
         services.AddReconciler<VolumeResolutionReconciler>(TimeSpan.FromDays(1));
-        services.AddHostedService<DownloadReconciler>();
+        services.AddReconciler<DownloadReconciler>(TimeSpan.FromSeconds(10));
         services.AddReconciler<SeriesChapterSyncReconciler>(Constants.CheckForNewChaptersInterval);
         services.AddReconciler<CleanupReconciler>(TimeSpan.FromHours(1));
         services.AddReconciler<MetadataRefreshReconciler>(TimeSpan.FromHours(12));
