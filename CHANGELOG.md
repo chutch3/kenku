@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.39.1 (2026-11-30)
+
+### Bug Fixes
+
+- Make browsers revalidate cached series covers
+  ([`6249145`](https://github.com/chutch3/kenku/commit/624914534e8ff2a7727bc8659bc2b6853fa0aaf0))
+
+
 ## v0.39.0 (2026-11-30)
 
 ### Bug Fixes
