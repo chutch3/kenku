@@ -37,8 +37,8 @@ public class ReconcilerRegistrationTests
     {
         ServiceCollection services = new();
         services.AddReconciler<PeriodicTaskRunnerTests.RecordingReconciler>(TimeSpan.FromMinutes(5));
-        services.AddSchedule("SomeJob", TimeSpan.FromHours(1), "some-job");
-        services.AddSchedule("OtherJob", TimeSpan.FromHours(1), "other-job");
+        services.AddSchedule("feed", TimeSpan.FromHours(1), (jobs, ct) => jobs.RefreshDiscoveryFeedAsync(ct));
+        services.AddSchedule("state", TimeSpan.FromDays(1), (jobs, ct) => jobs.VerifyDownloadStateAsync(ct));
 
         Assert.Single(services, d => d.ServiceType == typeof(IHostedService));
         Assert.Equal(3, services.Count(d => d.ServiceType == typeof(PeriodicTask)));

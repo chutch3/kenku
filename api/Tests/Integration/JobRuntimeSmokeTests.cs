@@ -68,7 +68,7 @@ public class JobRuntimeSmokeTests : IAsyncLifetime
 
         Assert.Contains(nameof(DownloadReconciler), names);
         Assert.Contains(nameof(MissingCoverReconciler), names);
-        Assert.Contains($"schedule:{RefreshDiscoveryFeedHandler.DedupKey}", names);
+        Assert.Contains("schedule:discovery-feed", names);
         Assert.Contains(names, n => n.StartsWith("schedule:cleanup:"));
         Assert.Equal(names.Length, names.Distinct().Count());
         Assert.Single(_app.Services.GetServices<IHostedService>().OfType<PeriodicTaskRunner>());

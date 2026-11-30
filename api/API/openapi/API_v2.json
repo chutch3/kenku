@@ -2070,7 +2070,7 @@
         "tags": [
           "Maintenance"
         ],
-        "summary": "Enqueues the discovery feed refresh immediately (normally hourly, on its schedule) — lets an empty or\nstale feed rail be diagnosed live. Shares the schedule's dedup key, so it coalesces with a queued run.",
+        "summary": "Enqueues the discovery feed refresh immediately (normally hourly, on its schedule) — lets an empty or\nstale feed rail be diagnosed live. Coalesces with a scheduled run that is already queued.",
         "responses": {
           "200": {
             "description": "Refresh job enqueued"

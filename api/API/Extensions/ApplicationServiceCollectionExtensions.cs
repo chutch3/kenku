@@ -20,6 +20,7 @@ using API.Schema.SeriesContext.MetadataFetchers;
 using API.Schema.SeriesContext.MetadataFetchers.Interfaces;
 using API.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 
 namespace API.Extensions;
@@ -191,13 +192,26 @@ public static class ApplicationServiceCollectionExtensions
             (scope, ct) => scope.GetRequiredService<TReconciler>().ReconcileAsync(ct));
     }
 
-    public static IServiceCollection AddSchedule(this IServiceCollection services, string jobType, TimeSpan interval,
-        string dedupKey, string payload = "{}", bool retryIfNeedsAttention = false)
+    public static IServiceCollection AddSchedule(this IServiceCollection services, string name, TimeSpan interval,
+        Func<ScheduledJobs, CancellationToken, Task> enqueue)
     {
-        return services.AddPeriodicTask($"schedule:{dedupKey}", interval, (scope, ct) =>
-            scope.GetRequiredService<IJobStore>().EnqueueAsync(
-                new API.Schema.JobsContext.Job(jobType, payload, scope.GetRequiredService<IClock>().UtcNow, dedupKey: dedupKey),
-                ct, retryIfNeedsAttention));
+        services.TryAddScoped<ScheduledJobs>();
+        return services.AddPeriodicTask($"schedule:{name}", interval,
+            (scope, ct) => enqueue(scope.GetRequiredService<ScheduledJobs>(), ct));
+    }
+
+    /// <summary>The jobs that run on a timer, with no state to compare first.</summary>
+    public static IServiceCollection AddSchedules(this IServiceCollection services)
+    {
+        services.AddSchedule("discovery-feed", TimeSpan.FromHours(1), (jobs, ct) => jobs.RefreshDiscoveryFeedAsync(ct));
+
+        foreach (CleanupKind kind in Enum.GetValues<CleanupKind>())
+            services.AddSchedule($"cleanup:{kind}", TimeSpan.FromHours(1), (jobs, ct) => jobs.CleanupAsync(kind, ct));
+
+        if (Constants.UpdateChaptersDownloadedBeforeStarting)
+            services.AddSchedule("verify-download-state", TimeSpan.FromDays(1), (jobs, ct) => jobs.VerifyDownloadStateAsync(ct));
+
+        return services;
     }
 
     private static IServiceCollection AddPeriodicTask(this IServiceCollection services, string name, TimeSpan interval,
@@ -205,23 +219,6 @@ public static class ApplicationServiceCollectionExtensions
     {
         services.AddSingleton(new PeriodicTask(name, interval, tick));
         services.AddHostedService<PeriodicTaskRunner>();
-        return services;
-    }
-
-    /// <summary>The jobs that run on a timer, with no state to compare first.</summary>
-    public static IServiceCollection AddSchedules(this IServiceCollection services)
-    {
-        services.AddSchedule(RefreshDiscoveryFeedHandler.Type, TimeSpan.FromHours(1),
-            dedupKey: RefreshDiscoveryFeedHandler.DedupKey, retryIfNeedsAttention: true);
-
-        foreach (CleanupKind kind in Enum.GetValues<CleanupKind>())
-            services.AddSchedule(CleanupHandler.Type, TimeSpan.FromHours(1), dedupKey: $"cleanup:{kind}",
-                payload: CleanupHandler.PayloadFor(kind, dryRun: kind == CleanupKind.OrphanedFiles));
-
-        if (Constants.UpdateChaptersDownloadedBeforeStarting)
-            services.AddSchedule(VerifyDownloadStateHandler.Type, TimeSpan.FromDays(1),
-                dedupKey: "verify-download-state", payload: VerifyDownloadStateHandler.Payload());
-
         return services;
     }
 
