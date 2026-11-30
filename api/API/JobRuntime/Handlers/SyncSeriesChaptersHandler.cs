@@ -18,7 +18,6 @@ public record SyncSeriesChaptersPayload(string SourceIdKey, string Language);
 public class SyncSeriesChaptersHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "SyncSeriesChapters";
-    public string JobType => Type;
 
     public static string PayloadFor(string sourceIdKey, string language) =>
         JsonSerializer.Serialize(new SyncSeriesChaptersPayload(sourceIdKey, language));

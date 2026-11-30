@@ -23,7 +23,7 @@ namespace API.Tests.Integration;
 /// </summary>
 public class JobRuntimeSmokeTests : IAsyncLifetime
 {
-    private sealed class SmokeHandler : IJobHandler
+    private sealed class SmokeHandler : ITestJobHandler
     {
         public string JobType => "smoke";
         public Task ExecuteAsync(JobEntity job, CancellationToken ct) => Task.CompletedTask;

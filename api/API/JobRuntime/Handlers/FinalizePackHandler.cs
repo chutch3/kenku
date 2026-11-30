@@ -20,7 +20,6 @@ public record FinalizePackPayload(string Tag, string SeriesKey, string SavePath)
 public class FinalizePackHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "FinalizePack";
-    public string JobType => Type;
 
     public static string PayloadFor(string tag, string seriesKey, string savePath) =>
         JsonSerializer.Serialize(new FinalizePackPayload(tag, seriesKey, savePath));

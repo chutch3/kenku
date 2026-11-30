@@ -14,7 +14,6 @@ namespace API.JobRuntime.Handlers;
 public class VerifyDownloadStateHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "VerifyDownloadState";
-    public string JobType => Type;
 
     public static string Payload() => "{}";
 

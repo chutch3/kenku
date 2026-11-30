@@ -10,6 +10,5 @@ namespace API.JobRuntime.Interfaces;
 /// </summary>
 public interface IJobHandler
 {
-    string JobType { get; }
     Task ExecuteAsync(Job job, CancellationToken ct);
 }

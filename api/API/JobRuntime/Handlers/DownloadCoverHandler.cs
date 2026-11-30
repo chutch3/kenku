@@ -19,7 +19,6 @@ public record DownloadCoverPayload(string SourceIdKey, bool Refresh = false);
 public class DownloadCoverHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "DownloadCover";
-    public string JobType => Type;
 
     public static string PayloadFor(string sourceIdKey, bool refresh = false) =>
         JsonSerializer.Serialize(new DownloadCoverPayload(sourceIdKey, refresh));

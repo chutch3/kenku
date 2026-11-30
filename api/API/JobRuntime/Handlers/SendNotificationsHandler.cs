@@ -17,7 +17,6 @@ public class SendNotificationsHandler(IServiceScopeFactory scopeFactory) : IJobH
     private static readonly ILog Log = LogManager.GetLogger(typeof(SendNotificationsHandler));
 
     public const string Type = "SendNotifications";
-    public string JobType => Type;
 
     public async Task ExecuteAsync(Job job, CancellationToken ct)
     {

@@ -19,7 +19,6 @@ public record RefreshExternalMetadataPayload(string SeriesId);
 public class RefreshExternalMetadataHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "RefreshExternalMetadata";
-    public string JobType => Type;
 
     public static string PayloadFor(string seriesId) => JsonSerializer.Serialize(new RefreshExternalMetadataPayload(seriesId));
 

@@ -21,7 +21,6 @@ public record PlaceChapterFilePayload(string ChapterKey, string? TargetFileName 
 public class PlaceChapterFileHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "PlaceChapterFile";
-    public string JobType => Type;
 
     public static string PayloadFor(string chapterKey, string? targetFileName = null) =>
         JsonSerializer.Serialize(new PlaceChapterFilePayload(chapterKey, targetFileName));

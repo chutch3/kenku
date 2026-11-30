@@ -18,7 +18,6 @@ public class RefreshLibrariesHandler(IServiceScopeFactory scopeFactory) : IJobHa
     private static readonly ILog Log = LogManager.GetLogger(typeof(RefreshLibrariesHandler));
 
     public const string Type = "RefreshLibraries";
-    public string JobType => Type;
 
     /// <summary>When libraries were last refreshed — drives the WhileDownloading debounce.</summary>
     public static DateTime LastRefresh { get; set; } = DateTime.UnixEpoch;

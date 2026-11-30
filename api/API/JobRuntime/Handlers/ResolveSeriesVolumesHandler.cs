@@ -18,7 +18,6 @@ public record ResolveSeriesVolumesPayload(string SeriesKey);
 public class ResolveSeriesVolumesHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "ResolveSeriesVolumes";
-    public string JobType => Type;
 
     public static string PayloadFor(string seriesKey) =>
         JsonSerializer.Serialize(new ResolveSeriesVolumesPayload(seriesKey));

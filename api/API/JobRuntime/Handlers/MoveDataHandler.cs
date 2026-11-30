@@ -17,7 +17,6 @@ public record MoveDataPayload(string From, string To);
 public class MoveDataHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "MoveData";
-    public string JobType => Type;
 
     public static string PayloadFor(string from, string to) =>
         JsonSerializer.Serialize(new MoveDataPayload(from, to));

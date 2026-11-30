@@ -48,7 +48,7 @@ public class JobQueueSummaryTests : IAsyncLifetime
     }
 
     /// <summary>Always throws — drives failed/retryable path.</summary>
-    private sealed class BoomHandler : IJobHandler
+    private sealed class BoomHandler : ITestJobHandler
     {
         public string JobType => "boom-summary";
         public Task ExecuteAsync(JobEntity job, CancellationToken ct) =>
@@ -57,7 +57,7 @@ public class JobQueueSummaryTests : IAsyncLifetime
 
     /// <summary>Throws OperationCanceledException without the job's own token being cancelled —
     /// simulates a network timeout rather than an explicit job cancel.</summary>
-    private sealed class NetworkTimeoutHandler : IJobHandler
+    private sealed class NetworkTimeoutHandler : ITestJobHandler
     {
         public string JobType => "timeout-sim";
         public Task ExecuteAsync(JobEntity job, CancellationToken ct) =>

@@ -20,7 +20,6 @@ public record CleanupPayload(CleanupKind Kind, bool DryRun = false, bool Force =
 public class CleanupHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "Cleanup";
-    public string JobType => Type;
 
     public static string PayloadFor(CleanupKind kind, bool dryRun = false, bool force = false) =>
         JsonSerializer.Serialize(new CleanupPayload(kind, dryRun, force));

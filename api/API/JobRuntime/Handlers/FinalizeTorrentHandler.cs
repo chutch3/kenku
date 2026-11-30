@@ -22,7 +22,6 @@ public record FinalizeTorrentPayload(string SourceIdKey, string SavePath);
 public class FinalizeTorrentHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "FinalizeTorrent";
-    public string JobType => Type;
 
     public static string PayloadFor(string sourceIdKey, string savePath) =>
         JsonSerializer.Serialize(new FinalizeTorrentPayload(sourceIdKey, savePath));

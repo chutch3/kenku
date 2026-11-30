@@ -21,7 +21,6 @@ public record DownloadChapterPayload(string ChapterKey, string? PinnedArchiveUrl
 public class DownloadChapterHandler(IServiceScopeFactory scopeFactory) : IJobHandler
 {
     public const string Type = "DownloadChapter";
-    public string JobType => Type;
 
     public static string PayloadFor(string chapterKey, string? pinnedArchiveUrl = null, bool force = false) =>
         JsonSerializer.Serialize(new DownloadChapterPayload(chapterKey, pinnedArchiveUrl, force));

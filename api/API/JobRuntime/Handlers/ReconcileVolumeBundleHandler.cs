@@ -31,7 +31,6 @@ public record ReconcileVolumeBundlePayload(string SeriesKey, int Volume, BundleA
 public class ReconcileVolumeBundleHandler(IServiceScopeFactory scopeFactory, KenkuSettings settings) : IJobHandler
 {
     public const string Type = "ReconcileVolumeBundle";
-    public string JobType => Type;
 
     public static string PayloadFor(string seriesKey, int volume, BundleAction action = BundleAction.Reconcile) =>
         JsonSerializer.Serialize(new ReconcileVolumeBundlePayload(seriesKey, volume, action));

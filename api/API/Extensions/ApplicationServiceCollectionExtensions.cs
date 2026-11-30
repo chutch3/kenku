@@ -150,27 +150,36 @@ public static class ApplicationServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>Registers <typeparamref name="THandler"/> as the scoped handler for <paramref name="jobType"/>.</summary>
+    public static IServiceCollection AddJobHandler<THandler>(this IServiceCollection services, string jobType)
+        where THandler : class, IJobHandler
+    {
+        services.AddScoped<THandler>();
+        services.AddSingleton(new JobHandlerRegistration(jobType, sp => sp.GetRequiredService<THandler>()));
+        return services;
+    }
+
     /// <summary>The job runtime: clock, registries, every handler, the EF store, dispatcher and worker pool.</summary>
     public static IServiceCollection AddJobRuntime(this IServiceCollection services, KenkuSettings settings)
     {
         services.AddSingleton<IClock, SystemClock>();
-        services.AddSingleton(sp => new HandlerRegistry(sp.GetServices<IJobHandler>()));
+        services.AddSingleton<HandlerRegistry>();
         services.AddSingleton<RunningJobRegistry>();
-        services.AddSingleton<IJobHandler, ReconcileVolumeBundleHandler>();
-        services.AddSingleton<IJobHandler, ResolveSeriesVolumesHandler>();
-        services.AddSingleton<IJobHandler, DownloadChapterHandler>();
-        services.AddSingleton<IJobHandler, RefreshLibrariesHandler>();
-        services.AddSingleton<IJobHandler, SyncSeriesChaptersHandler>();
-        services.AddSingleton<IJobHandler, CleanupHandler>();
-        services.AddSingleton<IJobHandler, RefreshExternalMetadataHandler>();
-        services.AddSingleton<IJobHandler, SendNotificationsHandler>();
-        services.AddSingleton<IJobHandler, PlaceChapterFileHandler>();
-        services.AddSingleton<IJobHandler, DownloadCoverHandler>();
-        services.AddSingleton<IJobHandler, FinalizeTorrentHandler>();
-        services.AddSingleton<IJobHandler, FinalizePackHandler>();
-        services.AddSingleton<IJobHandler, VerifyDownloadStateHandler>();
-        services.AddSingleton<IJobHandler, MoveDataHandler>();
-        services.AddSingleton<IJobHandler, RefreshDiscoveryFeedHandler>();
+        services.AddJobHandler<ReconcileVolumeBundleHandler>(ReconcileVolumeBundleHandler.Type);
+        services.AddJobHandler<ResolveSeriesVolumesHandler>(ResolveSeriesVolumesHandler.Type);
+        services.AddJobHandler<DownloadChapterHandler>(DownloadChapterHandler.Type);
+        services.AddJobHandler<RefreshLibrariesHandler>(RefreshLibrariesHandler.Type);
+        services.AddJobHandler<SyncSeriesChaptersHandler>(SyncSeriesChaptersHandler.Type);
+        services.AddJobHandler<CleanupHandler>(CleanupHandler.Type);
+        services.AddJobHandler<RefreshExternalMetadataHandler>(RefreshExternalMetadataHandler.Type);
+        services.AddJobHandler<SendNotificationsHandler>(SendNotificationsHandler.Type);
+        services.AddJobHandler<PlaceChapterFileHandler>(PlaceChapterFileHandler.Type);
+        services.AddJobHandler<DownloadCoverHandler>(DownloadCoverHandler.Type);
+        services.AddJobHandler<FinalizeTorrentHandler>(FinalizeTorrentHandler.Type);
+        services.AddJobHandler<FinalizePackHandler>(FinalizePackHandler.Type);
+        services.AddJobHandler<VerifyDownloadStateHandler>(VerifyDownloadStateHandler.Type);
+        services.AddJobHandler<MoveDataHandler>(MoveDataHandler.Type);
+        services.AddJobHandler<RefreshDiscoveryFeedHandler>(RefreshDiscoveryFeedHandler.Type);
         services.AddScoped<IJobStore, EfJobStore>();
         services.AddScoped<SeriesJobs>();
         // Overall download concurrency is bounded by MaxConcurrentDownloads (per-host rate limiting is
@@ -178,6 +187,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped(sp => new Dispatcher(
             sp.GetRequiredService<IJobStore>(),
             sp.GetRequiredService<HandlerRegistry>(),
+            sp.GetRequiredService<IServiceScopeFactory>(),
             sp.GetRequiredService<IClock>(),
             globalCap: Math.Max(1, settings.MaxConcurrentDownloads),
             running: sp.GetRequiredService<RunningJobRegistry>()));
