@@ -43,4 +43,13 @@ public class KomgaClientTests
 
         Assert.Equal("/api/v1/libraries", _requests[0].RequestUri!.AbsolutePath);
     }
+
+    [Fact]
+    public async Task Scan_RequestsAScanOfEveryListedLibrary()
+    {
+        await Client().ScanLibrariesAsync(Komga(), default);
+
+        Assert.Equal(["/api/v1/libraries/lib-a/scan", "/api/v1/libraries/lib-b/scan"],
+            _requests.Where(r => r.Method == HttpMethod.Post).Select(r => r.RequestUri!.AbsolutePath));
+    }
 }

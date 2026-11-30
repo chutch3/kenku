@@ -8,11 +8,13 @@ namespace API.Tests.Unit.LibraryServers;
 public class KavitaClientTests
 {
     private readonly List<HttpRequestMessage> _requests = [];
+    private readonly Dictionary<HttpRequestMessage, string> _bodies = [];
     private bool _keyAccepted = true;
 
     private KavitaClient Client() => new(new HttpClient(new FakeHttpMessageHandler(request =>
     {
         _requests.Add(request);
+        _bodies[request] = request.Content?.ReadAsStringAsync().Result ?? "";
         string path = request.RequestUri!.AbsolutePath;
         if (path == "/api/Plugin/authenticate")
             return _keyAccepted
@@ -52,5 +54,14 @@ public class KavitaClientTests
         HttpRequestMessage scan = Assert.Single(_requests, r => r.RequestUri!.AbsolutePath == "/api/Library/scan-multiple");
         Assert.Equal(HttpMethod.Post, scan.Method);
         Assert.Equal("jwt-1", scan.Headers.Authorization!.Parameter);
+    }
+
+    [Fact]
+    public async Task Scan_AsksForEveryListedLibrary_ById()
+    {
+        await Client().ScanLibrariesAsync(Kavita(), default);
+
+        HttpRequestMessage scan = Assert.Single(_requests, r => r.RequestUri!.AbsolutePath == "/api/Library/scan-multiple");
+        Assert.Equal("{\"ids\":[1,2]}", _bodies[scan]);
     }
 }

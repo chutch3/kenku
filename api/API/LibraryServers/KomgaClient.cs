@@ -43,7 +43,7 @@ public class KomgaClient(HttpClient http) : ILibraryServerClient
         }
 
         JArray librariesJson = JArray.Parse(await res.Content.ReadAsStringAsync(ct));
-        return librariesJson.SelectTokens("id").Values<string>().ToList()!;
+        return librariesJson.Select(library => library.Value<string>("id")!).ToList();
     }
 
     private static HttpRequestMessage Request(HttpMethod method, LibraryConnector connector, string path)

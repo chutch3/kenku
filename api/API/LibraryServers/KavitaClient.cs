@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using API.Exceptions;
 using API.Schema.LibraryContext.LibraryConnectors;
 using log4net;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace API.LibraryServers;
@@ -20,10 +19,8 @@ public class KavitaClient(HttpClient http) : ILibraryServerClient
         Log.Debug("Updating Libraries...");
         string token = await TokenAsync(connector, ct);
         List<int> ids = await GetLibraries(connector, token, ct);
-        JObject requestData = new() { { "ids", JsonConvert.SerializeObject(ids) } };
-
         using HttpRequestMessage scan = Request(HttpMethod.Post, connector, "/api/Library/scan-multiple", token);
-        scan.Content = JsonContent.Create(requestData);
+        scan.Content = JsonContent.Create(new { ids });
         using HttpResponseMessage _ = await http.SendAsync(scan, ct);
     }
 
@@ -57,7 +54,7 @@ public class KavitaClient(HttpClient http) : ILibraryServerClient
         }
 
         JArray librariesJson = JArray.Parse(await response.Content.ReadAsStringAsync(ct));
-        return librariesJson.SelectTokens("id").Values<int>().ToList();
+        return librariesJson.Select(library => library.Value<int>("id")).ToList();
     }
 
     /// <exception cref="ParsingException">The server could not be reached or did not return a token.</exception>
