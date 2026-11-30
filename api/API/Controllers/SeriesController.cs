@@ -153,6 +153,8 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     /// <summary>
     /// Returns Cover of <see cref="Series"/> with <paramref name="SeriesId"/>
     /// </summary>
+    /// <remarks>Sent with <c>Cache-Control: no-cache</c>: a refreshed cover keeps its URL, so browsers must
+    /// revalidate, and an unchanged one costs a 304.</remarks>
     /// <param name="SeriesId"><see cref="Series"/>.Key</param>
     /// <param name="CoverSize">Size of the cover returned
     /// <br /> - <see cref="CoverSize.Small"/> <see cref="Constants.ImageSmSize"/>
@@ -169,7 +171,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType(Status400BadRequest)]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType(Status503ServiceUnavailable)]
-    public async Task<Results<FileContentHttpResult, NoContent, BadRequest, NotFound<string>, StatusCodeHttpResult>> GetCover (string SeriesId, CoverSize? CoverSize = null)
+    public async Task<Results<FileContentHttpResult, NoContent, BadRequest, NotFound<string>>> GetCover (string SeriesId, CoverSize? CoverSize = null)
     {
         if (await context.Series.FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
@@ -189,9 +191,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         
         DateTime lastModified = data.fileInfo.LastWriteTime;
         EntityTagHeaderValue entityTagHeaderValue = EntityTagHeaderValue.Parse($"\"{lastModified.Ticks}\"");
-        if(HttpContext.Request.Headers.ETag.Equals(entityTagHeaderValue.Tag.Value))
-            return TypedResults.StatusCode(Status304NotModified);
-        HttpContext.Response.Headers.CacheControl = "public";
+        HttpContext.Response.Headers.CacheControl = "no-cache";
         return TypedResults.Bytes(data.stream.ToArray(), "image/jpeg", lastModified: new DateTimeOffset(lastModified), entityTag: entityTagHeaderValue);
     }
     public enum CoverSize { Original, Large, Medium, Small }
