@@ -52,7 +52,7 @@ public class MetadataRefreshReconcilerTests : IDisposable
         using var ctx = await Seed();
         var store = new InMemoryJobStore();
 
-        int enqueued = await MetadataRefreshReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
+        int enqueued = await new MetadataRefreshReconciler(ctx, store, new FakeClock()).ReconcileAsync(default);
 
         Assert.Equal(1, enqueued);
         var job = Assert.Single(await store.GetAllAsync());
@@ -82,7 +82,7 @@ public class MetadataRefreshReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
 
-        int enqueued = await MetadataRefreshReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
+        int enqueued = await new MetadataRefreshReconciler(ctx, store, new FakeClock()).ReconcileAsync(default);
 
         Assert.Equal(1, enqueued);
         var job = Assert.Single(await store.GetAllAsync());
@@ -95,8 +95,8 @@ public class MetadataRefreshReconcilerTests : IDisposable
         using var ctx = await Seed();
         var store = new InMemoryJobStore();
 
-        await MetadataRefreshReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
-        await MetadataRefreshReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
+        await new MetadataRefreshReconciler(ctx, store, new FakeClock()).ReconcileAsync(default);
+        await new MetadataRefreshReconciler(ctx, store, new FakeClock()).ReconcileAsync(default);
 
         Assert.Single(await store.GetAllAsync());
     }

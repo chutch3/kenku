@@ -25,7 +25,7 @@ public class NotificationReconcilerTests : IDisposable
         await _ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
 
-        await NotificationReconciler.ScanAndEnqueueAsync(_ctx, store, DateTime.UtcNow, default);
+        await new NotificationReconciler(_ctx, store, new FakeClock()).ReconcileAsync(default);
 
         var jobs = await store.GetAllAsync();
         Assert.Single(jobs);
@@ -40,7 +40,7 @@ public class NotificationReconcilerTests : IDisposable
         await _ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
 
-        await NotificationReconciler.ScanAndEnqueueAsync(_ctx, store, DateTime.UtcNow, default);
+        await new NotificationReconciler(_ctx, store, new FakeClock()).ReconcileAsync(default);
 
         Assert.Empty(await store.GetAllAsync());
     }

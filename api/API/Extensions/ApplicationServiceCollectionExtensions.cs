@@ -195,13 +195,13 @@ public static class ApplicationServiceCollectionExtensions
     /// <summary>The hosted reconcilers — the level-triggered backstops that turn drift into jobs.</summary>
     public static IServiceCollection AddReconcilers(this IServiceCollection services)
     {
-        services.AddHostedService<VolumeBundleReconciler>();
+        services.AddReconciler<VolumeBundleReconciler>(TimeSpan.FromMinutes(5));
         services.AddHostedService<VolumeResolutionReconciler>();
         services.AddHostedService<DownloadReconciler>();
         services.AddHostedService<SeriesChapterSyncReconciler>();
         services.AddReconciler<CleanupReconciler>(TimeSpan.FromHours(1));
-        services.AddHostedService<MetadataRefreshReconciler>();
-        services.AddHostedService<NotificationReconciler>();
+        services.AddReconciler<MetadataRefreshReconciler>(TimeSpan.FromHours(12));
+        services.AddReconciler<NotificationReconciler>(Constants.NotificationSendInterval);
         services.AddHostedService<ChapterFilePlacementReconciler>();
         services.AddReconciler<MissingCoverReconciler>(TimeSpan.FromHours(6));
         if (Constants.UpdateChaptersDownloadedBeforeStarting)

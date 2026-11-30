@@ -47,7 +47,7 @@ public class VolumeBundleReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
 
-        int enqueued = await VolumeBundleReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
+        int enqueued = await new VolumeBundleReconciler(ctx, store, new FakeClock()).ReconcileAsync(default);
 
         Assert.Equal(1, enqueued);
         var job = Assert.Single(await store.GetAllAsync());
@@ -70,7 +70,7 @@ public class VolumeBundleReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
 
-        int enqueued = await VolumeBundleReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
+        int enqueued = await new VolumeBundleReconciler(ctx, store, new FakeClock()).ReconcileAsync(default);
 
         Assert.Equal(1, enqueued);
         Assert.Equal(VolumeBundleReconciler.DedupKey(manga.Key, 1), (await store.GetAllAsync())[0].DedupKey);
@@ -90,7 +90,7 @@ public class VolumeBundleReconcilerTests : IDisposable
         await ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
 
-        int enqueued = await VolumeBundleReconciler.ScanAndEnqueueAsync(ctx, store, DateTime.UtcNow, default);
+        int enqueued = await new VolumeBundleReconciler(ctx, store, new FakeClock()).ReconcileAsync(default);
 
         Assert.Equal(0, enqueued);
         Assert.Empty(await store.GetAllAsync());
