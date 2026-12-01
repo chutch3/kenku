@@ -2,6 +2,47 @@
 
 <!-- version list -->
 
+## v0.39.3 (2026-12-01)
+
+### Bug Fixes
+
+- Treat volume bundles as tracked in orphaned-file cleanup
+  ([#131](https://github.com/chutch3/kenku/pull/131),
+  [`2a1d70c`](https://github.com/chutch3/kenku/commit/2a1d70cd7236579b5ff6fa47ba3af5540d3fda04))
+
+### Refactoring
+
+- Inject ChapterFilePlacementService into its reconciler
+  ([`dd7a9be`](https://github.com/chutch3/kenku/commit/dd7a9be650d37dbdc253e0cea624ea6bc46e9415))
+
+- Inject job handler dependencies through the constructor
+  ([`805ed14`](https://github.com/chutch3/kenku/commit/805ed149a5f34b5d4a398f86c8e99b41f9227af7))
+
+- Inject SeriesJobs as a scoped service
+  ([`3e22a6e`](https://github.com/chutch3/kenku/commit/3e22a6ecacc5cdda68608cbae957927c0e6f5eb1))
+
+- Require injected dependencies instead of constructing fallbacks
+  ([`a346bb9`](https://github.com/chutch3/kenku/commit/a346bb949113ad60734c3333a8ab07030853ec21))
+
+- Run every reconciler through AddReconciler
+  ([`2cfd813`](https://github.com/chutch3/kenku/commit/2cfd81316fc1362d3cbb11d068eaaf2f44370104))
+
+- Run timer-only jobs as schedules on one PeriodicTaskRunner
+  ([`6e518f0`](https://github.com/chutch3/kenku/commit/6e518f0952678ed77d1f3e17591dcf03d7eaef9f))
+
+- Send notifications through a NotificationSender service
+  ([`6d56557`](https://github.com/chutch3/kenku/commit/6d56557e507138c6b563c1d457df88f279b6ea0f))
+
+- Talk to Kavita and Komga through library server clients
+  ([`6f0b692`](https://github.com/chutch3/kenku/commit/6f0b6922797a6a2312f68224018f29f30fb44e62))
+
+### Testing
+
+- Name orphaned-file cleanup tests after the method under test
+  ([#131](https://github.com/chutch3/kenku/pull/131),
+  [`2a1d70c`](https://github.com/chutch3/kenku/commit/2a1d70cd7236579b5ff6fa47ba3af5540d3fda04))
+
+
 ## v0.39.2 (2026-11-30)
 
 ### Bug Fixes
