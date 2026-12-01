@@ -8,6 +8,9 @@ ARG DOTNET=10.0
 # natively rather than once per target arch (node:alpine lacks some target variants anyway).
 FROM --platform=$BUILDPLATFORM node:24-alpine AS web
 WORKDIR /src/web/website
+# better-sqlite3 falls back to compiling from source when no musl prebuild exists for the
+# current Node release, and node:alpine ships no toolchain for node-gyp.
+RUN apk add --no-cache python3 make g++
 # The OpenAPI spec and app sources must exist BEFORE `npm ci`: the postinstall hook
 # (nuxt prepare) generates the typed API client from the spec via ../../api/..., and the
 # components extend those generated types. Copy spec + sources first, then install.
