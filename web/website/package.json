@@ -32,7 +32,7 @@
         "@iconify-json/lucide": "^1.2.160",
         "@nuxt/test-utils": "^4.4.0",
         "@playwright/test": "^1.65.1",
-        "@vue/test-utils": "^2.5.1",
+        "@vue/test-utils": "^2.6.0",
         "eslint": "^10.14.0",
         "happy-dom": "^21.0.4",
         "nuxt-open-fetch": "^0.13.9",
@@ -40,7 +40,7 @@
         "postcss": "^8.4.0",
         "prettier": "3.6.2",
         "typescript": "^5.9.2",
-        "vitest": "^5.1.0",
+        "vitest": "^5.1.2",
         "vue-tsc": "^3.3.14"
     }
 }
