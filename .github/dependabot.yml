@@ -22,6 +22,9 @@ updates:
       testing:
         patterns: ["xunit*", "Moq", "WireMock.Net", "coverlet.*"]
         update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
 
   # Nuxt frontend
   - package-ecosystem: "npm"
