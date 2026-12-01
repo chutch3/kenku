@@ -16,7 +16,7 @@ public enum CleanupKind
     SeriesCovers,
     /// <summary>Delete source-ids whose connector no longer exists (orphans).</summary>
     OrphanSourceIds,
-    /// <summary>Delete library archive files not tracked as downloaded chapters.</summary>
+    /// <summary>Delete library archive files not tracked as downloaded chapters or volume bundles.</summary>
     OrphanedFiles,
     /// <summary>Delete completed (Succeeded/Cancelled) jobs older than the retention window.</summary>
     CompletedJobs
@@ -85,7 +85,7 @@ public class CleanupService
         new(StringComparer.OrdinalIgnoreCase) { ".cbz", ".zip", ".rar" };
 
     /// <summary>
-    /// Deletes archive files in each library that aren't tracked as downloaded chapters. Destructive, so:
+    /// Deletes archive files in each library that aren't tracked as downloaded chapters or volume bundles. Destructive, so:
     /// <c>dryRun</c> only reports; and without <c>force</c> a library is skipped if none of its archives are
     /// tracked (misconfigured path) or if a majority look orphaned (partial DB) — guarding against wipes.
     /// </summary>
@@ -104,6 +104,14 @@ public class CleanupService
         foreach (Chapter chapter in chapters)
             if (chapter.GetFullFilepath(null) is { } path)
                 trackedPaths.Add(Path.GetFullPath(path));
+        List<VolumeMetadata> bundles = await context.VolumeMetadata
+            .Include(v => v.Series)
+            .ThenInclude(m => m.Library)
+            .Where(v => v.ArchiveFileName != null)
+            .ToListAsync(ct);
+        foreach (VolumeMetadata bundle in bundles)
+            if (bundle.Series.Library is not null)
+                trackedPaths.Add(Path.GetFullPath(Path.Join(bundle.Series.FullDirectoryPath, bundle.ArchiveFileName)));
         Log.Debug($"Found {trackedPaths.Count} tracked files in database.");
 
         int deletedCount = 0;
