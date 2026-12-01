@@ -40,7 +40,7 @@ public class CleanupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_RemovesOrphanedCbzFile()
+    public async Task CleanupOrphanedFiles_RemovesOrphanedCbzFile()
     {
         // Setup library
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -70,7 +70,7 @@ public class CleanupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenFileMovedToSubdirectory_RemovesOrphanedOriginalFile()
+    public async Task CleanupOrphanedFiles_WhenFileMovedToSubdirectory_RemovesOrphanedOriginalFile()
     {
         // Setup library
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -103,7 +103,7 @@ public class CleanupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenLibraryHasFilesButNothingTracked_SkipsDeletion()
+    public async Task CleanupOrphanedFiles_WhenLibraryHasFilesButNothingTracked_SkipsDeletion()
     {
         // A library full of archives with ZERO tracked chapters is the classic "library path wrong /
         // series not imported / DB reset" case — the worker must refuse to wipe it without force.
@@ -125,7 +125,7 @@ public class CleanupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenForced_DeletesUntrackedLibraryFiles()
+    public async Task CleanupOrphanedFiles_WhenForced_DeletesUntrackedLibraryFiles()
     {
         var library = new FileLibrary(_testRoot, "Untracked Library");
         _mangaContext.FileLibraries.Add(library);
@@ -140,7 +140,7 @@ public class CleanupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_KeepsBundledVolumeArchive()
+    public async Task CleanupOrphanedFiles_KeepsVolumeBundle()
     {
         var library = new FileLibrary(_testRoot, "Test Library");
         _mangaContext.FileLibraries.Add(library);
