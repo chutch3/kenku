@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="API/API.csproj" />
-  <Project Path="Tests/Tests.csproj" />
+  <Project Path="Tests.Integration/Tests.Integration.csproj" />
+  <Project Path="Tests.Support/Tests.Support.csproj" />
+  <Project Path="Tests.Unit/Tests.Unit.csproj" />
 </Solution>

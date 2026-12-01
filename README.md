@@ -49,7 +49,9 @@ component-specific details and configuration.
 .
 ├── api/                 # .NET backend (REST API + background workers)
 │   ├── API/             #   application + EF Core contexts + workers
-│   └── Tests/           #   xUnit tests
+│   ├── Tests.Unit/      #   xUnit unit tests (no external services)
+│   ├── Tests.Integration/ # xUnit integration tests (need Postgres)
+│   └── Tests.Support/   #   fakes shared by both test projects
 ├── web/website/         # Nuxt frontend (prerendered into the API image)
 ├── Dockerfile           # single image: builds web -> builds api -> bundles both
 ├── .github/workflows/   # CI: build (image), api-tests, web-tests

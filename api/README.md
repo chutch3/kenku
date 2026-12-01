@@ -115,9 +115,10 @@ cd api
 dotnet restore                      # resolves the solution in this directory
 dotnet run --project API            # serves the API on :6531
 
-# Tests: the integration suite needs Postgres on :5433 — the compose file provides it
+# Tests: unit tests need nothing; the integration suite needs Postgres on :5433 — the compose file provides it
+dotnet test Tests.Unit
 docker compose -f docker-compose.test.yml up -d
-dotnet test Tests/Tests.csproj
+dotnet test Tests.Integration
 ```
 
 ## Built with

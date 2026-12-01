@@ -9,7 +9,6 @@ using API.JobRuntime.Handlers;
 using API.Schema.SeriesContext;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using API.Tests.Unit.JobRuntime;
 using Moq;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
