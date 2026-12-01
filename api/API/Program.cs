@@ -14,11 +14,10 @@ using Newtonsoft.Json.Converters;
 
 string kenkuBanner =
     "\n\n" +
-    " _______                                 v2\n" +
-    "|_     _|.----..---.-..-----..-----..---.-.\n" +
-    "  |   |  |   _||  _  ||     ||  _  ||  _  |\n" +
-    "  |___|  |__|  |___._||__|__||___  ||___._|\n" +
-    "                             |_____|       \n" +
+    " __  ___               __                v2\n" +
+    "|  |/  /.-----..-----.|  |--..--.--.\n" +
+    "|     < |  -__||     ||    < |  |  |\n" +
+    "|__|\\__\\|_____||__|__||__|__||_____|\n" +
     $"Built at {BuildInformation.BuildAt} for {BuildInformation.Platform} version {BuildInformation.DotNetSdkVersion}\n" +
     $"branch: {ThisAssembly.Git.Branch} commit: {ThisAssembly.Git.Commit} tag: {ThisAssembly.Git.Tag}\n\n";
 
