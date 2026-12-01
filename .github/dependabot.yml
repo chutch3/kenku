@@ -8,7 +8,7 @@ updates:
 
   # .NET backend
   - package-ecosystem: "nuget"
-    directory: "/api/API"
+    directory: "/api"
     schedule:
       interval: "weekly"
 
