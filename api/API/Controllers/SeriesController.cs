@@ -98,7 +98,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         IEnumerable<string> tags = manga.SeriesTags.Select(t => t.Tag);
         IEnumerable<Link> links = manga.Links.Select(l => new Link(l.Key, l.LinkProvider, l.LinkUrl));
         IEnumerable<AltTitle> altTitles = manga.AltTitles.Select(a => new AltTitle(a.Language, a.Title));
-        Series result = new (manga.Key, manga.Name, manga.Description, manga.ReleaseStatus, ids, manga.IgnoreChaptersBefore, manga.Year, manga.OriginalLanguage, authors, tags, links, altTitles, manga.LibraryId, manga.CoverUrl);
+        Series result = new (manga.Key, manga.Name, manga.Description, manga.ReleaseStatus, ids, manga.IgnoreChaptersBefore, manga.Year, manga.OriginalLanguage, authors, tags, links, altTitles, manga.LibraryId, manga.CoverUrl, manga.CoverFileNameInCache);
         
         return TypedResults.Ok(result);
     }
@@ -153,6 +153,8 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     /// <summary>
     /// Returns Cover of <see cref="Series"/> with <paramref name="SeriesId"/>
     /// </summary>
+    /// <remarks>Sent with <c>Cache-Control: no-cache</c>: a refreshed cover keeps its URL, so browsers must
+    /// revalidate, and an unchanged one costs a 304.</remarks>
     /// <param name="SeriesId"><see cref="Series"/>.Key</param>
     /// <param name="CoverSize">Size of the cover returned
     /// <br /> - <see cref="CoverSize.Small"/> <see cref="Constants.ImageSmSize"/>
@@ -169,7 +171,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType(Status400BadRequest)]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType(Status503ServiceUnavailable)]
-    public async Task<Results<FileContentHttpResult, NoContent, BadRequest, NotFound<string>, StatusCodeHttpResult>> GetCover (string SeriesId, CoverSize? CoverSize = null)
+    public async Task<Results<FileContentHttpResult, NoContent, BadRequest, NotFound<string>>> GetCover (string SeriesId, CoverSize? CoverSize = null)
     {
         if (await context.Series.FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
@@ -189,12 +191,35 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         
         DateTime lastModified = data.fileInfo.LastWriteTime;
         EntityTagHeaderValue entityTagHeaderValue = EntityTagHeaderValue.Parse($"\"{lastModified.Ticks}\"");
-        if(HttpContext.Request.Headers.ETag.Equals(entityTagHeaderValue.Tag.Value))
-            return TypedResults.StatusCode(Status304NotModified);
-        HttpContext.Response.Headers.CacheControl = "public";
+        HttpContext.Response.Headers.CacheControl = "no-cache";
         return TypedResults.Bytes(data.stream.ToArray(), "image/jpeg", lastModified: new DateTimeOffset(lastModified), entityTag: entityTagHeaderValue);
     }
     public enum CoverSize { Original, Large, Medium, Small }
+
+    /// <summary>
+    /// Queues a refresh of <see cref="Series"/> <paramref name="SeriesId"/>'s cover: re-resolves it from the
+    /// series' source and replaces the cached copy. A cover you chose yourself is re-downloaded, not replaced.
+    /// </summary>
+    /// <response code="202">The queued job; watch it at the Location header</response>
+    /// <response code="404"><see cref="Series"/> with <paramref name="SeriesId"/> not found</response>
+    /// <response code="412">The series has no source to refresh the cover from</response>
+    [HttpPost("{SeriesId}/Cover/Refresh")]
+    [ProducesResponseType<QueuedJob>(Status202Accepted, "application/json")]
+    [ProducesResponseType<string>(Status404NotFound, "text/plain")]
+    [ProducesResponseType(Status412PreconditionFailed)]
+    public async Task<Results<Accepted<QueuedJob>, NotFound<string>, StatusCodeHttpResult>> RefreshCover(string SeriesId,
+        [FromServices] API.JobRuntime.SeriesJobs seriesJobs)
+    {
+        if (await context.Series.Include(m => m.SourceIds)
+                .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
+            return TypedResults.NotFound(nameof(SeriesId));
+
+        if ((manga.SourceIds.FirstOrDefault(id => id.UseForDownload) ?? manga.SourceIds.FirstOrDefault()) is not { } source)
+            return TypedResults.StatusCode(Status412PreconditionFailed);
+
+        var job = await seriesJobs.EnqueueCoverRefreshAsync(source, HttpContext.RequestAborted);
+        return TypedResults.Accepted($"/v2/JobQueue/{job.Key}", QueuedJob.From(job));
+    }
 
     /// <summary>
     /// Move <see cref="Series"/> to different <see cref="DTOs.FileLibrary"/>
@@ -240,7 +265,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType(Status412PreconditionFailed)]
     public async Task<Results<Ok, NotFound<string>, StatusCodeHttpResult>> SyncNow(string SeriesId,
-        [FromServices] API.JobRuntime.Interfaces.IJobStore jobStore, [FromServices] API.JobRuntime.Interfaces.IClock clock)
+        [FromServices] API.JobRuntime.SeriesJobs seriesJobs)
     {
         if (await context.Series.Include(m => m.SourceIds)
                 .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
@@ -253,7 +278,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
             return TypedResults.StatusCode(Status412PreconditionFailed);
 
         foreach (var source in sources)
-            await API.JobRuntime.SeriesJobs.EnqueueCoverAndSync(jobStore, clock, source, settings.DownloadLanguage, HttpContext.RequestAborted);
+            await seriesJobs.EnqueueCoverAndSyncAsync(source, HttpContext.RequestAborted);
         return TypedResults.Ok();
     }
 
@@ -271,7 +296,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public async Task<Results<Ok<DTOs.SourceId<Series>>, BadRequest<string>, NotFound<string>>> RematchSource(
         string SeriesId, string SourceIdKey, [FromBody] Requests.RematchSourceRecord requestData,
-        [FromServices] API.JobRuntime.Interfaces.IJobStore jobStore, [FromServices] API.JobRuntime.Interfaces.IClock clock)
+        [FromServices] API.JobRuntime.SeriesJobs seriesJobs)
     {
         if (string.IsNullOrWhiteSpace(requestData.IdOnConnectorSite))
             return TypedResults.BadRequest("idOnConnectorSite must not be empty.");
@@ -290,7 +315,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         if (await context.Sync(HttpContext.RequestAborted, GetType(), "Rematch source") is { success: false } result)
             return TypedResults.NotFound(result.exceptionMessage);
 
-        await API.JobRuntime.SeriesJobs.EnqueueCoverAndSync(jobStore, clock, replacement, settings.DownloadLanguage, HttpContext.RequestAborted);
+        await seriesJobs.EnqueueCoverAndSyncAsync(replacement, HttpContext.RequestAborted);
 
         return TypedResults.Ok(DTOs.SourceId<Series>.From(replacement));
     }
@@ -312,7 +337,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status412PreconditionFailed,  "text/plain")]
     [ProducesResponseType<string>(Status428PreconditionRequired,  "text/plain")]
     [ProducesResponseType<string>(Status500InternalServerError,  "text/plain")]
-    public async Task<Results<Ok, NotFound<string>, StatusCodeHttpResult, InternalServerError<string>>> MarkAsRequested(string SeriesId, string SeriesSourceName, bool IsRequested, [FromServices] API.JobRuntime.Interfaces.IJobStore jobStore, [FromServices] API.JobRuntime.Interfaces.IClock clock)
+    public async Task<Results<Ok, NotFound<string>, StatusCodeHttpResult, InternalServerError<string>>> MarkAsRequested(string SeriesId, string SeriesSourceName, bool IsRequested, [FromServices] API.JobRuntime.SeriesJobs seriesJobs)
     {
         if (await context.Series
                 .Include(m => m.Chapters)
@@ -347,7 +372,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         if(await context.Sync(HttpContext.RequestAborted, GetType(), "Update download from SeriesSource.") is { success: false } result)
             return TypedResults.InternalServerError(result.exceptionMessage);
 
-        await API.JobRuntime.SeriesJobs.EnqueueCoverAndSync(jobStore, clock, mcId, settings.DownloadLanguage, HttpContext.RequestAborted);
+        await seriesJobs.EnqueueCoverAndSyncAsync(mcId, HttpContext.RequestAborted);
 
         return TypedResults.Ok();
     }
@@ -400,7 +425,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
             IEnumerable<string> tags = m.SeriesTags.Select(t => t.Tag);
             IEnumerable<Link> links = m.Links.Select(l => new Link(l.Key, l.LinkProvider, l.LinkUrl));
             IEnumerable<AltTitle> altTitles = m.AltTitles.Select(a => new AltTitle(a.Language, a.Title));
-            return new Series(m.Key, m.Name, m.Description, m.ReleaseStatus, ids, m.IgnoreChaptersBefore, m.Year, m.OriginalLanguage, authors, tags, links, altTitles, m.LibraryId);
+            return new Series(m.Key, m.Name, m.Description, m.ReleaseStatus, ids, m.IgnoreChaptersBefore, m.Year, m.OriginalLanguage, authors, tags, links, altTitles, m.LibraryId, m.CoverUrl, m.CoverFileNameInCache);
         }).ToList());
     }
     

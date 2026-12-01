@@ -1,5 +1,7 @@
 using API.JobRuntime;
+using API.JobRuntime.Interfaces;
 using API.Schema.JobsContext;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace API.Tests.Unit.JobRuntime;
@@ -36,6 +38,34 @@ public class JobStoreTests
         // onto it (a new job only spawns after the user retries or dismisses it).
         Assert.Same(first, second);
         Assert.Single(await store.GetAllAsync());
+    }
+
+    public static TheoryData<Func<IJobStore>> Stores() =>
+    [
+        () => new InMemoryJobStore(),
+        () => new EfJobStore(new JobsContext(new DbContextOptionsBuilder<JobsContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options)),
+    ];
+
+    [Theory]
+    [MemberData(nameof(Stores))]
+    public async Task Enqueue_RetriesTheNeedsAttentionJob_WhenAsked(Func<IJobStore> newStore)
+    {
+        var store = newStore();
+        var first = await store.EnqueueAsync(NewJob(Now, dedupKey: "d"));
+        first.Status = JobStatus.NeedsAttention;
+        first.Attempts = 5;
+        first.Error = "boom";
+        await store.UpdateAsync(first);
+
+        var later = Now.AddMinutes(5);
+        var second = await store.EnqueueAsync(NewJob(later, dedupKey: "d"), retryIfNeedsAttention: true);
+
+        var job = Assert.Single(await store.GetAllAsync());
+        Assert.Equal(first.Key, second.Key);
+        Assert.Equal(JobStatus.Queued, job.Status);
+        Assert.Equal(0, job.Attempts);
+        Assert.Equal(later, job.ScheduledFor);
     }
 
     [Fact]

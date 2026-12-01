@@ -1,3 +1,5 @@
+using API.LibraryServers.Interfaces;
+using API.LibraryServers;
 ﻿using API.Controllers.Requests;
 using API.Schema.LibraryContext;
 using API.Schema.LibraryContext.LibraryConnectors;
@@ -16,7 +18,7 @@ namespace API.Controllers;
 [ApiVersion(2)]
 [ApiController]
 [Route("v{v:apiVersion}/[controller]")]
-public class LibraryConnectorController(LibraryContext context) : ControllerBase
+public class LibraryConnectorController(LibraryContext context, IEnumerable<ILibraryServerClient> clients) : ControllerBase
 {
     /// <summary>
     /// Gets all configured <see cref="DTOs.LibraryConnector"/>
@@ -53,7 +55,7 @@ public class LibraryConnectorController(LibraryContext context) : ControllerBase
     }
     
     /// <summary>
-    /// Creates a new <see cref="Kavita"/> <see cref="LibraryConnector"/> (<seealso cref="Schema.LibraryContext.LibraryConnectors.LibraryConnector"/>)
+    /// Creates a new Kavita <see cref="LibraryConnector"/> (<seealso cref="Schema.LibraryContext.LibraryConnectors.LibraryConnector"/>)
     /// </summary>
     /// <param name="requestData"></param>
     /// <response code="201"></response>
@@ -66,18 +68,18 @@ public class LibraryConnectorController(LibraryContext context) : ControllerBase
     public async Task<Results<Created<string>, UnauthorizedHttpResult, InternalServerError<string>>> CreateKavita ([FromBody]CreateKavitaRecord requestData)
     {
         EntityEntry<Schema.LibraryContext.LibraryConnectors.LibraryConnector> entityEntry
-            = await context.LibraryConnectors.AddAsync(new Kavita(requestData.Url, requestData.ApiKey), HttpContext.RequestAborted);
+            = await context.LibraryConnectors.AddAsync(new(LibraryType.Kavita, requestData.Url, requestData.ApiKey), HttpContext.RequestAborted);
 
-        if (!await entityEntry.Entity.Test(HttpContext.RequestAborted))
+        if (!await TestAsync(entityEntry.Entity))
             return TypedResults.Unauthorized();
 
-        if(await context.Sync(HttpContext.RequestAborted, GetType(), "Adding Komga Connector") is { success: false } result)
+        if(await context.Sync(HttpContext.RequestAborted, GetType(), "Adding Kavita Connector") is { success: false } result)
             return TypedResults.InternalServerError(result.exceptionMessage);
         return TypedResults.Created(string.Empty, entityEntry.Entity.Key);
     }
     
     /// <summary>
-    /// Creates a new <see cref="Komga"/> <see cref="LibraryConnector"/> (<seealso cref="Schema.LibraryContext.LibraryConnectors.LibraryConnector"/>)
+    /// Creates a new Komga <see cref="LibraryConnector"/> (<seealso cref="Schema.LibraryContext.LibraryConnectors.LibraryConnector"/>)
     /// </summary>
     /// <param name="requestData"></param>
     /// <response code="201"></response>
@@ -90,9 +92,9 @@ public class LibraryConnectorController(LibraryContext context) : ControllerBase
     public async Task<Results<Created<string>, UnauthorizedHttpResult ,InternalServerError<string>>> CreateKomga ([FromBody]CreateKomgaRecord requestData)
     {
         EntityEntry<Schema.LibraryContext.LibraryConnectors.LibraryConnector> entityEntry
-            = await context.LibraryConnectors.AddAsync(new Komga(requestData.Url, requestData.ApiKey), HttpContext.RequestAborted);
+            = await context.LibraryConnectors.AddAsync(new(LibraryType.Komga, requestData.Url, requestData.ApiKey), HttpContext.RequestAborted);
         
-        if (!await entityEntry.Entity.Test(HttpContext.RequestAborted))
+        if (!await TestAsync(entityEntry.Entity))
             return TypedResults.Unauthorized();
 
         if(await context.Sync(HttpContext.RequestAborted, GetType(), "Adding Komga Connector") is { success: false } result)
@@ -120,4 +122,7 @@ public class LibraryConnectorController(LibraryContext context) : ControllerBase
             return TypedResults.InternalServerError(result.exceptionMessage);
         return TypedResults.Ok();
     }
+
+    private Task<bool> TestAsync(Schema.LibraryContext.LibraryConnectors.LibraryConnector connector) =>
+        clients.Single(c => c.Type == connector.LibraryType).TestAsync(connector, HttpContext.RequestAborted);
 }

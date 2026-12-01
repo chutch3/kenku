@@ -97,6 +97,7 @@ builder.Services
     .AddKenkuServices()
     .AddJobRuntime(settings)
     .AddReconcilers()
+    .AddSchedules()
     .AddTorrentAcquisitionPath(settings, log);
 
 builder.Services.AddSingleton<RateLimitHandler>();

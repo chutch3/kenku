@@ -31,7 +31,8 @@ const config = useRuntimeConfig();
 // cache survives. Search results aren't cached yet, so they hotlink the source first.
 const coverSources = computed(() => {
     const m = props.series as Series;
-    const cacheUrl = `${config.public.openFetch.api.baseURL}v2/Series/${props.series.key}/Cover/Medium`;
+    const version = props.series.coverFileName ? `?v=${encodeURIComponent(props.series.coverFileName)}` : '';
+    const cacheUrl = `${config.public.openFetch.api.baseURL}v2/Series/${props.series.key}/Cover/Medium${version}`;
     const sourceUrl = m.coverUrl && m.coverUrl.length > 0 ? m.coverUrl : null;
     return (props.series.fileLibraryId ? [cacheUrl, sourceUrl] : [sourceUrl, cacheUrl]).filter((s): s is string => !!s);
 });

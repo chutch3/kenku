@@ -93,7 +93,7 @@ public class EfJobStoreConcurrencyTests : IAsyncLifetime
         Assert.Empty(await seriesCtx.Database.GetPendingMigrationsAsync());
     }
 
-    private sealed class CountingHandler(Action onExecute) : IJobHandler
+    private sealed class CountingHandler(Action onExecute) : ITestJobHandler
     {
         public string JobType => "CountingJob";
         public Task ExecuteAsync(JobEntity job, CancellationToken ct) { onExecute(); return Task.CompletedTask; }

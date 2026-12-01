@@ -46,12 +46,11 @@ public class MaintenanceControllerTests
         var (mangaCtx, actionsCtx) = CreateContexts();
         var store = new InMemoryJobStore();
 
-        await CreateController(mangaCtx, actionsCtx).RefreshDiscoveryFeeds(store, new FakeClock());
-        await CreateController(mangaCtx, actionsCtx).RefreshDiscoveryFeeds(store, new FakeClock());
+        await CreateController(mangaCtx, actionsCtx).RefreshDiscoveryFeeds(new ScheduledJobs(store, new FakeClock()));
+        await CreateController(mangaCtx, actionsCtx).RefreshDiscoveryFeeds(new ScheduledJobs(store, new FakeClock()));
 
         var job = Assert.Single(await store.GetAllAsync());
         Assert.Equal(RefreshDiscoveryFeedHandler.Type, job.Type);
-        Assert.Equal(DiscoveryFeedReconciler.DedupKey, job.DedupKey);
     }
 
     [Fact]
@@ -132,8 +131,7 @@ public class MaintenanceControllerTests
         await mangaCtx.SaveChangesAsync();
 
         var controller = CreateController(mangaCtx, actionsCtx);
-        var result = await controller.ResetAndResolveVolumes(
-            new InMemoryJobStore(), new KenkuSettings(), new SystemClock(), []);
+        var result = await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, new InMemoryJobStore(), new KenkuSettings(), [], new SystemClock()));
 
         Assert.IsType<Ok>(result.Result);
         var chapters = await mangaCtx.Chapters.ToListAsync();
@@ -155,8 +153,7 @@ public class MaintenanceControllerTests
 
         var jobStore = new InMemoryJobStore();
         var controller = CreateController(mangaCtx, actionsCtx);
-        var result = await controller.ResetAndResolveVolumes(
-            jobStore, new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.Disabled }, new SystemClock(), []);
+        var result = await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, jobStore, new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.Disabled }, [], new SystemClock()));
 
         Assert.IsType<Ok>(result.Result);
         Assert.All(await mangaCtx.Chapters.ToListAsync(), c => Assert.Null(c.VolumeNumber));
@@ -179,8 +176,7 @@ public class MaintenanceControllerTests
         await mangaCtx.SaveChangesAsync();
 
         var controller = CreateController(mangaCtx, actionsCtx);
-        await controller.ResetAndResolveVolumes(
-            new InMemoryJobStore(), new KenkuSettings(), new SystemClock(), []);
+        await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, new InMemoryJobStore(), new KenkuSettings(), [], new SystemClock()));
 
         var chapters = await mangaCtx.Chapters.ToListAsync();
         Assert.All(chapters, c => Assert.Null(c.VolumeNumber));
@@ -214,7 +210,7 @@ public class MaintenanceControllerTests
 
         var jobStore = new InMemoryJobStore();
         var controller = CreateController(mangaCtx, actionsCtx);
-        var result = await controller.ResetAndResolveVolumes(jobStore, new KenkuSettings(), new SystemClock(), []);
+        var result = await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, jobStore, new KenkuSettings(), [], new SystemClock()));
 
         Assert.IsType<Ok>(result.Result);
         Assert.Single(await jobStore.GetAllAsync());

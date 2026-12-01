@@ -19,6 +19,7 @@ interface QueuedJob {
     finishedAt: string | null;
     progress: string | null;
     payload: string;
+    priority: number;
 }
 
 function job(overrides: Partial<QueuedJob>): QueuedJob {
@@ -27,7 +28,7 @@ function job(overrides: Partial<QueuedJob>): QueuedJob {
         resourceKey: 'series-1', error: null,
         createdAt: '2026-06-06T00:00:00Z', scheduledFor: '2026-06-06T00:00:00Z',
         startedAt: null, finishedAt: null, progress: null,
-        payload: '{"ChapterKey":"src-1"}',
+        payload: '{"ChapterKey":"src-1"}', priority: 0,
         ...overrides,
     };
 }
@@ -79,8 +80,7 @@ describe('QueueList', () => {
 
         await vi.waitFor(() => {
             expect(wrapper.text()).toContain('Sync chapters');
-            expect(wrapper.text()).toContain('Berserk');
-            expect(wrapper.text()).toContain('22 chapters');
+            expect(wrapper.text()).toContain('Berserk — connector reported 22 chapters (3 new)');
         });
     });
 
@@ -133,29 +133,27 @@ describe('QueueList', () => {
         expect(wrapper.text()).toContain('1.5s');
     });
 
-    it('caps the list to the most recent jobs and notes the total', async () => {
+    it('caps finished history to the most recent and notes the total', async () => {
         const many = Array.from({ length: 120 }, (_, i) => job({ key: `k${i}`, status: 'Succeeded' }));
         registerEndpoint('/v2/JobQueue', () => many);
 
         const wrapper = await mountSuspended(QueueList);
 
-        expect(wrapper.findAll('li')).toHaveLength(100);
-        expect(wrapper.text()).toContain('120');
+        expect(wrapper.text()).toContain('Showing 100 of 120 finished jobs');
     });
 
-    it('keeps queue order stable by enqueue time, regardless of status or activity', async () => {
+    it('groups rows under status headers in run order, so a same-time batch is not interleaved', async () => {
+        const batch = '2026-06-06T00:01:00Z';
         registerEndpoint('/v2/JobQueue', () => [
-            job({ key: 'oldest', status: 'NeedsAttention', error: 'boom', createdAt: '2026-06-06T00:00:00Z' }),
-            job({ key: 'middle', status: 'Running', createdAt: '2026-06-06T00:01:00Z', startedAt: '2026-06-06T00:06:00Z' }),
-            job({ key: 'newest', status: 'Succeeded', createdAt: '2026-06-06T00:02:00Z', finishedAt: '2026-06-06T00:05:00Z' }),
+            job({ key: 'done', status: 'Succeeded', createdAt: batch, finishedAt: '2026-06-06T00:05:00Z' }),
+            job({ key: 'next', status: 'Queued', createdAt: batch }),
+            job({ key: 'run', status: 'Running', createdAt: batch, startedAt: '2026-06-06T00:06:00Z' }),
+            job({ key: 'stuck', status: 'NeedsAttention', error: 'boom', createdAt: '2026-06-01T00:00:00Z' }),
         ]);
 
         const wrapper = await mountSuspended(QueueList);
 
-        // Newest enqueued first; an attention or recently-active job changes in place, it doesn't jump.
-        const rows = wrapper.findAll('li').map((li) => li.text());
-        expect(rows.findIndex((t) => t.includes('Succeeded'))).toBeLessThan(rows.findIndex((t) => t.includes('Running')));
-        expect(rows.findIndex((t) => t.includes('Running'))).toBeLessThan(rows.findIndex((t) => t.includes('NeedsAttention')));
+        expect(wrapper.findAll('h3').map((h) => h.text())).toEqual(['Needs attention · 1', 'Running · 1', 'Up next · 1', 'Recent · 1']);
     });
 
     it('exposes the row as a keyboard-operable button that toggles on Enter', async () => {
@@ -191,17 +189,12 @@ describe('QueueList', () => {
         expect(fullError!.classes()).not.toContain('truncate');
     });
 
-    it('counts appended old attention rows in the footer, not just the recent window', async () => {
-        const recent = Array.from({ length: 115 }, (_, i) =>
-            job({ key: `r${i}`, status: 'Succeeded', createdAt: '2026-06-06T01:00:00Z' }));
-        const oldAttention = Array.from({ length: 5 }, (_, i) =>
-            job({ key: `a${i}`, status: 'NeedsAttention', error: 'boom', createdAt: '2026-06-01T00:00:00Z' }));
-        registerEndpoint('/v2/JobQueue', () => [...recent, ...oldAttention]);
+    it('notes queued jobs beyond the up-next cap', async () => {
+        registerEndpoint('/v2/JobQueue', () => Array.from({ length: 60 }, (_, i) => job({ key: `q${i}` })));
 
         const wrapper = await mountSuspended(QueueList);
 
-        expect(wrapper.findAll('li')).toHaveLength(105);
-        expect(wrapper.text()).toContain('Showing 105 of 120');
+        expect(wrapper.text()).toContain('+10 more queued');
     });
 
     it('shows an empty state when the queue is empty', async () => {

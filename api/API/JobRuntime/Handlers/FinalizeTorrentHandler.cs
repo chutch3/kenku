@@ -6,7 +6,6 @@ using API.Schema.ActionsContext;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -15,14 +14,12 @@ public record FinalizeTorrentPayload(string SourceIdKey, string SavePath);
 
 /// <summary>
 /// Finalises one completed torrent via <see cref="TorrentFinalizationService"/> — replacing the
-/// per-completion half of TorrentCompletionWorker. Resolves its own scoped contexts (§4.1); the download
-/// client is only ever resolved here, so non-torrent deployments (which never enqueue this job) are
-/// unaffected by it being registered.
+/// per-completion half of TorrentCompletionWorker. Registered only on the torrent path, where the download
+/// client it needs exists.
 /// </summary>
-public class FinalizeTorrentHandler(IServiceScopeFactory scopeFactory) : IJobHandler
+public class FinalizeTorrentHandler(TorrentFinalizationService torrentFinalizationService, SeriesContext seriesContext, ActionsContext actionsContext, IDownloadClient downloadClient, KenkuSettings settings) : IJobHandler
 {
     public const string Type = "FinalizeTorrent";
-    public string JobType => Type;
 
     public static string PayloadFor(string sourceIdKey, string savePath) =>
         JsonSerializer.Serialize(new FinalizeTorrentPayload(sourceIdKey, savePath));
@@ -31,14 +28,11 @@ public class FinalizeTorrentHandler(IServiceScopeFactory scopeFactory) : IJobHan
     {
         FinalizeTorrentPayload payload = JsonSerializer.Deserialize<FinalizeTorrentPayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
-
-        using IServiceScope scope = scopeFactory.CreateScope();
-        var provider = scope.ServiceProvider;
-        await provider.GetRequiredService<TorrentFinalizationService>().FinalizeAsync(
-            provider.GetRequiredService<SeriesContext>(),
-            provider.GetRequiredService<ActionsContext>(),
-            provider.GetRequiredService<IDownloadClient>(),
-            provider.GetRequiredService<KenkuSettings>(),
+        await torrentFinalizationService.FinalizeAsync(
+            seriesContext,
+            actionsContext,
+            downloadClient,
+            settings,
             payload.SourceIdKey, payload.SavePath, ct);
     }
 }

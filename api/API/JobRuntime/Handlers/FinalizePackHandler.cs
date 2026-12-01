@@ -5,7 +5,6 @@ using API.Schema.ActionsContext;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -17,10 +16,9 @@ public record FinalizePackPayload(string Tag, string SeriesKey, string SavePath)
 /// out to every chapter of the series they cover — the pack counterpart of
 /// <see cref="FinalizeTorrentHandler"/>.
 /// </summary>
-public class FinalizePackHandler(IServiceScopeFactory scopeFactory) : IJobHandler
+public class FinalizePackHandler(TorrentFinalizationService torrentFinalizationService, SeriesContext seriesContext, ActionsContext actionsContext, IDownloadClient downloadClient, KenkuSettings settings) : IJobHandler
 {
     public const string Type = "FinalizePack";
-    public string JobType => Type;
 
     public static string PayloadFor(string tag, string seriesKey, string savePath) =>
         JsonSerializer.Serialize(new FinalizePackPayload(tag, seriesKey, savePath));
@@ -29,14 +27,11 @@ public class FinalizePackHandler(IServiceScopeFactory scopeFactory) : IJobHandle
     {
         FinalizePackPayload payload = JsonSerializer.Deserialize<FinalizePackPayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
-
-        using IServiceScope scope = scopeFactory.CreateScope();
-        var provider = scope.ServiceProvider;
-        await provider.GetRequiredService<TorrentFinalizationService>().FinalizePackAsync(
-            provider.GetRequiredService<SeriesContext>(),
-            provider.GetRequiredService<ActionsContext>(),
-            provider.GetRequiredService<IDownloadClient>(),
-            provider.GetRequiredService<KenkuSettings>(),
+        await torrentFinalizationService.FinalizePackAsync(
+            seriesContext,
+            actionsContext,
+            downloadClient,
+            settings,
             payload.Tag, payload.SeriesKey, payload.SavePath, ct);
     }
 }

@@ -40,7 +40,7 @@ public class CleanupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_RemovesOrphanedCbzFile()
+    public async Task CleanupOrphanedFiles_RemovesOrphanedCbzFile()
     {
         // Setup library
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -70,7 +70,7 @@ public class CleanupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenFileMovedToSubdirectory_RemovesOrphanedOriginalFile()
+    public async Task CleanupOrphanedFiles_WhenFileMovedToSubdirectory_RemovesOrphanedOriginalFile()
     {
         // Setup library
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -103,7 +103,7 @@ public class CleanupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenLibraryHasFilesButNothingTracked_SkipsDeletion()
+    public async Task CleanupOrphanedFiles_WhenLibraryHasFilesButNothingTracked_SkipsDeletion()
     {
         // A library full of archives with ZERO tracked chapters is the classic "library path wrong /
         // series not imported / DB reset" case — the worker must refuse to wipe it without force.
@@ -125,7 +125,7 @@ public class CleanupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenForced_DeletesUntrackedLibraryFiles()
+    public async Task CleanupOrphanedFiles_WhenForced_DeletesUntrackedLibraryFiles()
     {
         var library = new FileLibrary(_testRoot, "Untracked Library");
         _mangaContext.FileLibraries.Add(library);
@@ -137,6 +137,28 @@ public class CleanupServiceTests : IDisposable
         await new CleanupService().CleanupOrphanedFilesAsync(_mangaContext, dryRun: false, force: true, CancellationToken.None);
 
         Assert.False(File.Exists(orphan), "force=true should override the guard and delete orphans.");
+    }
+
+    [Fact]
+    public async Task CleanupOrphanedFiles_KeepsVolumeBundle()
+    {
+        var library = new FileLibrary(_testRoot, "Test Library");
+        _mangaContext.FileLibraries.Add(library);
+        var manga = new Series("Bundled Series", "Desc", "http://example.com/cover.jpg", SeriesReleaseStatus.Continuing, [], [], [], [], library);
+        _mangaContext.Series.Add(manga);
+        _mangaContext.VolumeMetadata.Add(new VolumeMetadata(manga, 1) { ArchiveFileName = "Vol 1.cbz" });
+        await _mangaContext.SaveChangesAsync();
+
+        string bundle = Path.Combine(_testRoot, manga.DirectoryName, "Vol 1.cbz");
+        Directory.CreateDirectory(Path.GetDirectoryName(bundle)!);
+        File.WriteAllText(bundle, "bundle content");
+        string orphan = Path.Combine(_testRoot, manga.DirectoryName, "orphaned.cbz");
+        File.WriteAllText(orphan, "orphaned content");
+
+        await new CleanupService().CleanupOrphanedFilesAsync(_mangaContext, dryRun: false, force: true, CancellationToken.None);
+
+        Assert.True(File.Exists(bundle));
+        Assert.False(File.Exists(orphan));
     }
 
 

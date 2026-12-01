@@ -49,7 +49,7 @@ public class JobFairnessEndToEndTests : IAsyncLifetime
 
     /// <summary>Records each started job's resource and blocks until released — so jobs stay in-flight
     /// while we observe what the dispatcher claims next.</summary>
-    private sealed class GateHandler : IJobHandler
+    private sealed class GateHandler : ITestJobHandler
     {
         private readonly TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public readonly ConcurrentQueue<string> StartedResources = new();

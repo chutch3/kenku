@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using API.HttpRequesters;
 using API.HttpRequesters.Interfaces;
@@ -17,6 +18,8 @@ public static class CoverImageCache
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(CoverImageCache));
 
+    /// <summary>Downloads the cover and caches it under a name that includes a hash of the image, so a different
+    /// image always gets a different name (and cover URL) and browsers never show a stale copy.</summary>
     public static async Task<string?> SaveAsync(KenkuSettings settings, IHttpRequester http, SourceId<Series> seriesId, int retries = 3)
     {
         if (retries < 0)
@@ -25,21 +28,18 @@ public static class CoverImageCache
         Regex urlRex = new(@"https?:\/\/((?:[a-zA-Z0-9-]+\.)+[a-zA-Z0-9]+)\/(?:.+\/)*(.+\.([a-zA-Z]+))");
         //https?:\/\/[a-zA-Z0-9-]+\.([a-zA-Z0-9-]+\.[a-zA-Z0-9]+)\/(?:.+\/)*(.+\.([a-zA-Z]+)) for only second level domains
         Match match = urlRex.Match(seriesId.Obj.CoverUrl);
-        // Clean ONCE up front so the file written to disk and the value returned are always identical.
-        string filename = $"{match.Groups[1].Value}-{seriesId.ObjId}.{seriesId.SeriesSourceName}.{match.Groups[3].Value}".CleanNameForWindows();
-        string saveImagePath = Path.Join(settings.CoverImageCacheOriginal, filename);
-
-        if (File.Exists(saveImagePath))
-            return filename;
-
         using HttpResponseMessage coverResult = await http.MakeRequest(seriesId.Obj.CoverUrl, RequestType.SeriesCover, $"https://{match.Groups[1].Value}");
         if ((int)coverResult.StatusCode < 200 || (int)coverResult.StatusCode >= 300)
             return await SaveAsync(settings, http, seriesId, retries - 1);
 
+        using MemoryStream ms = new();
+        await (await coverResult.Content.ReadAsStreamAsync()).CopyToAsync(ms);
+        string hash = Convert.ToHexStringLower(SHA256.HashData(ms.ToArray()))[..12];
+        string filename = $"{match.Groups[1].Value}-{seriesId.ObjId}.{seriesId.SeriesSourceName}.{hash}.{match.Groups[3].Value}".CleanNameForWindows();
+        string saveImagePath = Path.Join(settings.CoverImageCacheOriginal, filename);
+
         try
         {
-            using MemoryStream ms = new();
-            await (await coverResult.Content.ReadAsStreamAsync()).CopyToAsync(ms);
             ms.Position = 0;
             Directory.CreateDirectory(settings.CoverImageCacheOriginal);
             File.WriteAllBytes(saveImagePath, ms.ToArray());

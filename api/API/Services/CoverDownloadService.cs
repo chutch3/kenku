@@ -19,14 +19,16 @@ public enum CoverOutcome
 
 /// <summary>
 /// Downloads and caches the cover image for a series source and records a CoverDownloadedActionRecord —
-/// the logic formerly in DownloadCoverFromSourceWorker. Idempotent: SaveCoverImageToCache no-ops when the
-/// file is already cached.
+/// the logic formerly in DownloadCoverFromSourceWorker. Idempotent: a cover already in the cache is not
+/// fetched again unless the download is a refresh.
 /// </summary>
-public class CoverDownloadService(IEnumerable<SeriesSource> connectors)
+public class CoverDownloadService(IEnumerable<SeriesSource> connectors, KenkuSettings settings)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(CoverDownloadService));
 
-    public async Task<CoverOutcome> DownloadAsync(SeriesContext seriesContext, ActionsContext actionsContext, string sourceIdKey, CancellationToken ct)
+    /// <param name="refresh">Re-resolve the cover from the source first, and replace the cached copy.</param>
+    public async Task<CoverOutcome> DownloadAsync(SeriesContext seriesContext, ActionsContext actionsContext, string sourceIdKey, CancellationToken ct,
+        bool refresh = false)
     {
         if (await seriesContext.SeriesSourceIds
                 .Include(id => id.Obj)
@@ -34,6 +36,28 @@ public class CoverDownloadService(IEnumerable<SeriesSource> connectors)
         {
             Log.Error($"Could not get SourceId {sourceIdKey}.");
             return CoverOutcome.SourceMissing;
+        }
+
+        SeriesSource? seriesSource = connectors.FirstOrDefault(c =>
+            c.Name.Equals(mangaConnectorId.SeriesSourceName, StringComparison.InvariantCultureIgnoreCase));
+        if (seriesSource is null)
+        {
+            Log.Error($"Could not get SeriesSource for {mangaConnectorId.SeriesSourceName}.");
+            return CoverOutcome.SourceMissing;
+        }
+
+        if (refresh)
+        {
+            // A failed lookup still re-downloads the stored URL; SetCover never replaces a user-chosen cover.
+            try
+            {
+                if (await seriesSource.GetSeriesFromId(mangaConnectorId.IdOnConnectorSite) is ({ } fresh, _))
+                    mangaConnectorId.Obj.SetCover(fresh.CoverUrl, CoverSource.Connector);
+            }
+            catch (Exception e)
+            {
+                Log.WarnFormat("Could not re-resolve the cover for {0}: {1}", mangaConnectorId.Obj.Name, e.Message);
+            }
         }
 
         // Indexer/torrent-sourced series arrive with no cover URL; there is nothing to fetch and the
@@ -44,13 +68,9 @@ public class CoverDownloadService(IEnumerable<SeriesSource> connectors)
             return CoverOutcome.NoCoverUrl;
         }
 
-        SeriesSource? seriesSource = connectors.FirstOrDefault(c =>
-            c.Name.Equals(mangaConnectorId.SeriesSourceName, StringComparison.InvariantCultureIgnoreCase));
-        if (seriesSource is null)
-        {
-            Log.Error($"Could not get SeriesSource for {mangaConnectorId.SeriesSourceName}.");
-            return CoverOutcome.SourceMissing;
-        }
+        if (!refresh && mangaConnectorId.Obj.CoverFileNameInCache is { } cached
+            && File.Exists(Path.Join(settings.CoverImageCacheOriginal, cached)))
+            return CoverOutcome.Cached;
 
         string? coverFileName = await seriesSource.SaveCoverImageToCache(mangaConnectorId);
         if (coverFileName is null)

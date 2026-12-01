@@ -102,6 +102,15 @@
                 <UTooltip text="Sync chapters & cover now">
                     <UButton variant="soft" color="secondary" icon="i-lucide-cloud-download" loading-auto aria-label="Sync now" @click="syncNow" />
                 </UTooltip>
+                <UTooltip text="Refresh cover from the source">
+                    <UButton
+                        variant="soft"
+                        color="secondary"
+                        icon="i-lucide-image-down"
+                        :loading="cover.refreshing.value"
+                        aria-label="Refresh cover"
+                        @click="cover.refresh" />
+                </UTooltip>
                 <UButton variant="soft" color="warning" icon="i-lucide-trash" aria-label="Delete series" @click="deleteOpen = true" />
                 <UTooltip text="Reload" :kbds="['meta', 'R']">
                     <UButton variant="soft" color="secondary" icon="i-lucide-refresh-ccw" :loading="refreshingData" aria-label="Reload" @click="refreshData()" />
@@ -120,6 +129,7 @@ const seriesId = route.params.seriesId as string;
 const toast = useToast();
 
 const { series, rollup, kind, refreshingData, refreshData, refreshRollups, setRequestedFrom, syncNow } = useSeriesDetail(seriesId);
+const cover = useCoverRefresh(seriesId, { onRefreshed: () => refreshData(true) });
 
 const sortedSources = computed(() =>
     [...(series.value?.sourceIds ?? [])].sort((a, b) => a.seriesSourceName.localeCompare(b.seriesSourceName)));

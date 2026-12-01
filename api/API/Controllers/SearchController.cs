@@ -165,8 +165,7 @@ public class SearchController(
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
     public async Task<Results<Ok<MinimalSeries>, NotFound<string>, InternalServerError<string>>> GetSeriesFromUrl(
-        [FromQuery] string url, [FromServices] API.JobRuntime.Interfaces.IJobStore jobStore,
-        [FromServices] API.JobRuntime.Interfaces.IClock clock, [FromServices] KenkuSettings settings)
+        [FromQuery] string url, [FromServices] API.JobRuntime.SeriesJobs seriesJobs)
     {
         url = url.Trim('"', '\'', ' '); // Trim extraneous values
         if (connectors.FirstOrDefault(c => c.Name.Equals("Global", StringComparison.InvariantCultureIgnoreCase)) is not { } connector)
@@ -184,7 +183,7 @@ public class SearchController(
         // Kick off cover download job
         // Cover + an immediate chapter sync, so a newly-added series is populated now instead of
         // waiting for the periodic reconciler tick (which left freshly-added series showing zero chapters).
-        await API.JobRuntime.SeriesJobs.EnqueueCoverAndSync(jobStore, clock, added.id, settings.DownloadLanguage, HttpContext.RequestAborted);
+        await seriesJobs.EnqueueCoverAndSyncAsync(added.id, HttpContext.RequestAborted);
 
         IEnumerable<DTOs.SourceId<DTOs.Series>> ids = added.manga.SourceIds.Select(id =>
             DTOs.SourceId<DTOs.Series>.From(id));

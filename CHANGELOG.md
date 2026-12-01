@@ -2,6 +2,135 @@
 
 <!-- version list -->
 
+## v0.39.3 (2026-12-01)
+
+### Bug Fixes
+
+- Treat volume bundles as tracked in orphaned-file cleanup
+  ([#131](https://github.com/chutch3/kenku/pull/131),
+  [`2a1d70c`](https://github.com/chutch3/kenku/commit/2a1d70cd7236579b5ff6fa47ba3af5540d3fda04))
+
+### Refactoring
+
+- Inject ChapterFilePlacementService into its reconciler
+  ([`dd7a9be`](https://github.com/chutch3/kenku/commit/dd7a9be650d37dbdc253e0cea624ea6bc46e9415))
+
+- Inject job handler dependencies through the constructor
+  ([`805ed14`](https://github.com/chutch3/kenku/commit/805ed149a5f34b5d4a398f86c8e99b41f9227af7))
+
+- Inject SeriesJobs as a scoped service
+  ([`3e22a6e`](https://github.com/chutch3/kenku/commit/3e22a6ecacc5cdda68608cbae957927c0e6f5eb1))
+
+- Require injected dependencies instead of constructing fallbacks
+  ([`a346bb9`](https://github.com/chutch3/kenku/commit/a346bb949113ad60734c3333a8ab07030853ec21))
+
+- Run every reconciler through AddReconciler
+  ([`2cfd813`](https://github.com/chutch3/kenku/commit/2cfd81316fc1362d3cbb11d068eaaf2f44370104))
+
+- Run timer-only jobs as schedules on one PeriodicTaskRunner
+  ([`6e518f0`](https://github.com/chutch3/kenku/commit/6e518f0952678ed77d1f3e17591dcf03d7eaef9f))
+
+- Send notifications through a NotificationSender service
+  ([`6d56557`](https://github.com/chutch3/kenku/commit/6d56557e507138c6b563c1d457df88f279b6ea0f))
+
+- Talk to Kavita and Komga through library server clients
+  ([`6f0b692`](https://github.com/chutch3/kenku/commit/6f0b6922797a6a2312f68224018f29f30fb44e62))
+
+### Testing
+
+- Name orphaned-file cleanup tests after the method under test
+  ([#131](https://github.com/chutch3/kenku/pull/131),
+  [`2a1d70c`](https://github.com/chutch3/kenku/commit/2a1d70cd7236579b5ff6fa47ba3af5540d3fda04))
+
+
+## v0.39.2 (2026-11-30)
+
+### Bug Fixes
+
+- Version cover URLs by their content-hashed file name
+  ([`f83c54c`](https://github.com/chutch3/kenku/commit/f83c54cd1c7c39b0de2308b45edad40fd1a3fc64))
+
+
+## v0.39.1 (2026-11-30)
+
+### Bug Fixes
+
+- Make browsers revalidate cached series covers
+  ([`6249145`](https://github.com/chutch3/kenku/commit/624914534e8ff2a7727bc8659bc2b6853fa0aaf0))
+
+
+## v0.39.0 (2026-11-30)
+
+### Bug Fixes
+
+- Fetch a series cover once instead of refreshing it on every sync
+  ([`853a9c5`](https://github.com/chutch3/kenku/commit/853a9c54af9edd947fbb71ec28618c078765e6e8))
+
+- Read the ComicHubFree series cover from the cover image, not og:image
+  ([`e016e4f`](https://github.com/chutch3/kenku/commit/e016e4f4a2d20a264b3bace0ed78381b9097a028))
+
+### Chores
+
+- Bump @iconify-json/lucide from 1.2.152 to 1.2.154 in /web/website
+  ([`5519f0a`](https://github.com/chutch3/kenku/commit/5519f0a15edfeef545492eccc54add20c6ab7ae5))
+
+- Bump @playwright/test from 1.60.0 to 1.65.1 in /web/website
+  ([`75f1790`](https://github.com/chutch3/kenku/commit/75f1790122568b7a742acab16f7d0c6d6e2064e6))
+
+- Bump ASP.NET Core and EF Core packages to 10.0.15
+  ([`1853314`](https://github.com/chutch3/kenku/commit/18533148851ffc1b2c02bb11a37a48eba54a61e3))
+
+- Bump log4net from 3.5.0 to 3.6.0
+  ([`977dc34`](https://github.com/chutch3/kenku/commit/977dc3424b6d489e004fcdcac87e4b0ba7228ffa))
+
+### Features
+
+- Add a refresh-cover action for a single series
+  ([`99e695b`](https://github.com/chutch3/kenku/commit/99e695b8419127c33c1387b48d6e9be505116a7c))
+
+
+## v0.38.2 (2026-11-29)
+
+### Bug Fixes
+
+- Group the activity queue by status in run order
+  ([#106](https://github.com/chutch3/kenku/pull/106),
+  [`61e4630`](https://github.com/chutch3/kenku/commit/61e46305543813bfef9e6632924db0685db01e3b))
+
+- Retry NeedsAttention jobs as a fresh run through one shared path
+  ([#104](https://github.com/chutch3/kenku/pull/104),
+  [`4cb6f6e`](https://github.com/chutch3/kenku/commit/4cb6f6ec7ed6b38a22ff8f72e5e535ceffcf5ba2))
+
+- Retry parked jobs as a fresh run through one shared path
+  ([#104](https://github.com/chutch3/kenku/pull/104),
+  [`4cb6f6e`](https://github.com/chutch3/kenku/commit/4cb6f6ec7ed6b38a22ff8f72e5e535ceffcf5ba2))
+
+- Space the job progress text from the series name
+  ([#105](https://github.com/chutch3/kenku/pull/105),
+  [`bff2347`](https://github.com/chutch3/kenku/commit/bff23470d663baadb0abef9395dc1c1f7e1e1412))
+
+- Stamp retired zombie download jobs as finished ([#104](https://github.com/chutch3/kenku/pull/104),
+  [`4cb6f6e`](https://github.com/chutch3/kenku/commit/4cb6f6ec7ed6b38a22ff8f72e5e535ceffcf5ba2))
+
+### Refactoring
+
+- Rename re-arm to retry in job tests ([#104](https://github.com/chutch3/kenku/pull/104),
+  [`4cb6f6e`](https://github.com/chutch3/kenku/commit/4cb6f6ec7ed6b38a22ff8f72e5e535ceffcf5ba2))
+
+- Replace OnParked with a retryIfNeedsAttention flag and trim comments
+  ([#104](https://github.com/chutch3/kenku/pull/104),
+  [`4cb6f6e`](https://github.com/chutch3/kenku/commit/4cb6f6ec7ed6b38a22ff8f72e5e535ceffcf5ba2))
+
+- Trim comments in the activity queue change ([#106](https://github.com/chutch3/kenku/pull/106),
+  [`61e4630`](https://github.com/chutch3/kenku/commit/61e46305543813bfef9e6632924db0685db01e3b))
+
+### Testing
+
+- Move pure-function tests from component to unit
+  ([#102](https://github.com/chutch3/kenku/pull/102),
+  [`21e3cb2`](https://github.com/chutch3/kenku/commit/21e3cb2032a59dd2458ebd16209aaa8a05f530d1))
+
+
 ## v0.38.1 (2026-11-13)
 
 ### Bug Fixes

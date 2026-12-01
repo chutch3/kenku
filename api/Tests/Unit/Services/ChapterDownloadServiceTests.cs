@@ -53,13 +53,13 @@ public class ChapterDownloadServiceTests
         using var scope = sp.CreateScope();
         var p = scope.ServiceProvider;
         var service = new ChapterDownloadService(settings, [connector], p.GetRequiredService<IJobStore>(),
-            p.GetRequiredService<IClock>(), [], new LibraryLayoutResolver(), dispatcher);
+            p.GetRequiredService<IClock>(), [new ImageListAcquirer(settings)], new LibraryLayoutResolver(), dispatcher);
         await service.DownloadAsync(p.GetRequiredService<SeriesContext>(),
             p.GetRequiredService<API.Schema.ActionsContext.ActionsContext>(), chapterKey, CancellationToken.None);
     }
 
     [Fact]
-    public async Task DoWorkInternal_DisposesSourceImageStream_AfterProcessing()
+    public async Task DownloadAsync_DisposesSourceImageStream_AfterProcessing()
     {
         string tempRoot = Path.Combine(Path.GetTempPath(), "kenku-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempRoot);
@@ -126,7 +126,7 @@ public class ChapterDownloadServiceTests
     }
 
     [Fact]
-    public async Task DoWorkInternal_OnFailure_DoesNotMarkAsDownloaded()
+    public async Task DownloadAsync_OnFailure_DoesNotMarkAsDownloaded()
     {
         // 1. Setup - Create a real DB but mock the Connector
         var options = new DbContextOptionsBuilder<SeriesContext>()
@@ -178,7 +178,7 @@ public class ChapterDownloadServiceTests
     }
 
     [Fact]
-    public async Task DoWorkInternal_VolumeFolderLayout_WritesChapterIntoVolumeSubfolder()
+    public async Task DownloadAsync_VolumeFolderLayout_WritesChapterIntoVolumeSubfolder()
     {
         string tempRoot = Path.Combine(Path.GetTempPath(), "kenku-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempRoot);
@@ -239,7 +239,7 @@ public class ChapterDownloadServiceTests
     }
 
     [Fact]
-    public async Task DoWorkInternal_VolumeCBZ_WhenClosedVolumeCompletes_QueuesBundleWorker()
+    public async Task DownloadAsync_VolumeCBZ_WhenClosedVolumeCompletes_QueuesBundleWorker()
     {
         string tempRoot = Path.Combine(Path.GetTempPath(), "kenku-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempRoot);
@@ -306,7 +306,7 @@ public class ChapterDownloadServiceTests
     // navigations to come from the query's Includes (not in-memory references), so a missing Include
     // surfaces as a null navigation here exactly as it does under Postgres.
     [Fact]
-    public async Task DoWorkInternal_LoadsSeriesSourceIds_WritesCoverAndReachesBundleStep()
+    public async Task DownloadAsync_LoadsSeriesSourceIds_WritesCoverAndReachesBundleStep()
     {
         string tempRoot = Path.Combine(Path.GetTempPath(), "kenku-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempRoot);
@@ -413,6 +413,22 @@ public class ChapterDownloadServiceTests
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IJobStore, InMemoryJobStore>();
         return (services.BuildServiceProvider(), context, connectorId, connector, settings);
+    }
+
+    [Fact]
+    public async Task DownloadAsync_FailsClearly_WhenNoAcquirerHandlesTheSourcesKind()
+    {
+        var (provider, context, connectorId, connector, settings) =
+            BuildAcquirerFixture(new AcquireResult.Deferred(), "DownloadNoAcquirer");
+        using var scope = provider.CreateScope();
+        var p = scope.ServiceProvider;
+        var service = new ChapterDownloadService(settings, [connector.Object], p.GetRequiredService<IJobStore>(),
+            p.GetRequiredService<IClock>(), [], new LibraryLayoutResolver());
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.DownloadAsync(context,
+            p.GetRequiredService<API.Schema.ActionsContext.ActionsContext>(), connectorId.Key, CancellationToken.None));
+
+        Assert.Contains(nameof(AcquisitionKind.ImageList), error.Message);
     }
 
     [Fact]

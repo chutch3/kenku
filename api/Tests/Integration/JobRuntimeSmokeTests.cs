@@ -5,8 +5,11 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using API.Controllers.DTOs;
 using API.JobRuntime;
+using API.JobRuntime.Handlers;
+using API.JobRuntime.Reconcilers;
 using API.Schema.JobsContext;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using WireMock.Server;
 using Xunit;
 using JobEntity = API.Schema.JobsContext.Job;
@@ -20,7 +23,7 @@ namespace API.Tests.Integration;
 /// </summary>
 public class JobRuntimeSmokeTests : IAsyncLifetime
 {
-    private sealed class SmokeHandler : IJobHandler
+    private sealed class SmokeHandler : ITestJobHandler
     {
         public string JobType => "smoke";
         public Task ExecuteAsync(JobEntity job, CancellationToken ct) => Task.CompletedTask;
@@ -55,6 +58,25 @@ public class JobRuntimeSmokeTests : IAsyncLifetime
         var o = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         o.Converters.Add(new JsonStringEnumConverter());
         return o;
+    }
+
+    [Fact]
+    public async Task TheBootedApp_RunsEveryReconcilerAndSchedule_AndEachTickWorks()
+    {
+        List<PeriodicTask> tasks = _app.Services.GetServices<PeriodicTask>().ToList();
+        string[] names = tasks.Select(t => t.Name).ToArray();
+
+        Assert.Contains(nameof(DownloadReconciler), names);
+        Assert.Contains(nameof(MissingCoverReconciler), names);
+        Assert.Contains("schedule:discovery-feed", names);
+        Assert.Contains(names, n => n.StartsWith("schedule:cleanup:"));
+        Assert.Equal(names.Length, names.Distinct().Count());
+        Assert.Single(_app.Services.GetServices<IHostedService>().OfType<PeriodicTaskRunner>());
+        foreach (PeriodicTask task in tasks)
+        {
+            using IServiceScope scope = _app.Services.CreateScope();
+            await task.Tick(scope.ServiceProvider, default);
+        }
     }
 
     [Fact]

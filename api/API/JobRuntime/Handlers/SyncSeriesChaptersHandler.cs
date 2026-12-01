@@ -4,7 +4,6 @@ using API.Schema.ActionsContext;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -13,12 +12,11 @@ public record SyncSeriesChaptersPayload(string SourceIdKey, string Language);
 
 /// <summary>
 /// Syncs one series' chapter list from its connector via <see cref="SeriesChapterSyncService"/> — replacing
-/// the RetrieveChaptersFromSource worker. Resolves its own scoped contexts (§4.1).
+/// the RetrieveChaptersFromSource worker.
 /// </summary>
-public class SyncSeriesChaptersHandler(IServiceScopeFactory scopeFactory) : IJobHandler
+public class SyncSeriesChaptersHandler(SeriesChapterSyncService seriesChapterSyncService, SeriesContext seriesContext, ActionsContext actionsContext) : IJobHandler
 {
     public const string Type = "SyncSeriesChapters";
-    public string JobType => Type;
 
     public static string PayloadFor(string sourceIdKey, string language) =>
         JsonSerializer.Serialize(new SyncSeriesChaptersPayload(sourceIdKey, language));
@@ -27,13 +25,9 @@ public class SyncSeriesChaptersHandler(IServiceScopeFactory scopeFactory) : IJob
     {
         SyncSeriesChaptersPayload payload = JsonSerializer.Deserialize<SyncSeriesChaptersPayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
-
-        using IServiceScope scope = scopeFactory.CreateScope();
-        var provider = scope.ServiceProvider;
-        var service = provider.GetRequiredService<SeriesChapterSyncService>();
-        (int reported, int added) = await service.SyncAsync(
-            provider.GetRequiredService<SeriesContext>(),
-            provider.GetRequiredService<ActionsContext>(),
+        (int reported, int added) = await seriesChapterSyncService.SyncAsync(
+            seriesContext,
+            actionsContext,
             payload.SourceIdKey, payload.Language, ct);
         job.Progress = $"connector reported {reported} chapters ({added} new)";
     }

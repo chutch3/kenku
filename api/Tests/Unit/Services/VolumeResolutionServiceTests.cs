@@ -129,7 +129,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenExactLookupFails_FallsBackToColorHeuristic()
+    public async Task Resolve_WhenExactLookupFails_FallsBackToColorHeuristic()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -152,7 +152,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenFirstChapterNotColor_AbortsHeuristic()
+    public async Task Resolve_WhenFirstChapterNotColor_AbortsHeuristic()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -175,7 +175,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenStrategyExactOnly_DoesNotRunHeuristic()
+    public async Task Resolve_WhenStrategyExactOnly_DoesNotRunHeuristic()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -195,7 +195,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenFileMissing_SkipsGracefullyAndEvaluatesNext()
+    public async Task Resolve_WhenFileMissing_SkipsGracefullyAndEvaluatesNext()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -218,7 +218,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenMangaHasExistingVolumes_HeuristicStartsFromMaxVolume()
+    public async Task Resolve_WhenMangaHasExistingVolumes_HeuristicStartsFromMaxVolume()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         string dbName = Guid.NewGuid().ToString();
@@ -249,7 +249,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenMangaDexReturnsFullMap_AllChaptersGetVolumes()
+    public async Task Resolve_WhenMangaDexReturnsFullMap_AllChaptersGetVolumes()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -271,7 +271,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenMangaDexReturnsPartialMap_UnmappedChaptersRemainNull()
+    public async Task Resolve_WhenMangaDexReturnsPartialMap_UnmappedChaptersRemainNull()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -295,7 +295,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenMangaDexReturnsEmptyMap_FallsBackToHeuristic()
+    public async Task Resolve_WhenMangaDexReturnsEmptyMap_FallsBackToHeuristic()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -318,7 +318,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenConsecutiveColorChapters_AbortsHeuristic()
+    public async Task Resolve_WhenConsecutiveColorChapters_AbortsHeuristic()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -341,7 +341,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenGrayscaleContinuationAfterExistingVolume_AssignedToCurrentVolume()
+    public async Task Resolve_WhenGrayscaleContinuationAfterExistingVolume_AssignedToCurrentVolume()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         string dbName = Guid.NewGuid().ToString();
@@ -393,7 +393,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenZipHasNoImages_SkipsChapterAndTreatsNextAsFirst()
+    public async Task Resolve_WhenZipHasNoImages_SkipsChapterAndTreatsNextAsFirst()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -417,7 +417,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenExactOnlyAndMangaDexReturnsEmpty_ChaptersRemainNull()
+    public async Task Resolve_WhenExactOnlyAndMangaDexReturnsEmpty_ChaptersRemainNull()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -437,7 +437,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenCorruptZipAfterVolumeEstablished_AssignsCurrentVolume()
+    public async Task Resolve_WhenCorruptZipAfterVolumeEstablished_AssignsCurrentVolume()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -460,7 +460,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenChapterNotDownloaded_ColorHeuristicSkipsIt()
+    public async Task Resolve_WhenChapterNotDownloaded_ColorHeuristicSkipsIt()
     {
         // The color heuristic reads the downloaded .cbz, so it can't place a chapter that isn't
         // downloaded. With no exact source to cover it, the chapter stays unresolved.
@@ -478,7 +478,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_AssignsExactVolume_ToChapterNotYetDownloaded()
+    public async Task Resolve_AssignsExactVolume_ToChapterNotYetDownloaded()
     {
         // Exact sources map chapter number -> volume and need no files, so resolution must assign
         // volumes even to chapters that aren't downloaded yet — the full volume layout should be
@@ -501,7 +501,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WithMultipleMangaInQueue_EachProcessedIndependently()
+    public async Task Resolve_WithMultipleMangaInQueue_EachProcessedIndependently()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -527,7 +527,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenCoverNamedCoverJpg_ColorCoverDetected()
+    public async Task Resolve_WhenCoverNamedCoverJpg_ColorCoverDetected()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -551,7 +551,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenMangaDexThrowsException_FallsBackToColorHeuristic()
+    public async Task Resolve_WhenMangaDexThrowsException_FallsBackToColorHeuristic()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -576,7 +576,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenMangaDexMapHasNoMatchingChapters_FallsBackToHeuristic()
+    public async Task Resolve_WhenMangaDexMapHasNoMatchingChapters_FallsBackToHeuristic()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -608,7 +608,7 @@ public class VolumeResolutionServiceTests : IDisposable
     // ─── MetadataConfidence tests ────────────────────────────────────────────
 
     [Fact]
-    public async Task DoWork_WhenStatusConfirmed_AssignsExactConfidenceToChapters()
+    public async Task Resolve_WhenStatusConfirmed_AssignsExactConfidenceToChapters()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -634,7 +634,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenHeuristicUsed_AssignsHeuristicConfidenceToChapters()
+    public async Task Resolve_WhenHeuristicUsed_AssignsHeuristicConfidenceToChapters()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactThenGuess };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -665,7 +665,7 @@ public class VolumeResolutionServiceTests : IDisposable
     // ─── Auto-match tests ────────────────────────────────────────────────────
 
     [Fact]
-    public async Task DoWork_WhenNoMatchButHasAniListLink_ReMatchesByIdOverHigherScoringDecoy()
+    public async Task Resolve_WhenNoMatchButHasAniListLink_ReMatchesByIdOverHigherScoringDecoy()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -698,7 +698,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenStatusUnlinked_AttemptsAutoMatch_AndSetsAutoMatchedOnStrongCandidate()
+    public async Task Resolve_WhenStatusUnlinked_AttemptsAutoMatch_AndSetsAutoMatchedOnStrongCandidate()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -735,7 +735,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenAutoMatchScoreBelowThreshold_SetsNoMatch()
+    public async Task Resolve_WhenAutoMatchScoreBelowThreshold_SetsNoMatch()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -765,7 +765,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_AutoMatch_DoesNotOverwriteManualAssignment()
+    public async Task Resolve_AutoMatch_DoesNotOverwriteManualAssignment()
     {
         // Regression: the auto-match volume application must respect the manual floor. If the matched
         // aggregate happens to cover a manually-pinned chapter, the manual assignment must survive.
@@ -800,7 +800,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenAutoMatchAmbiguous_SetsAmbiguous()
+    public async Task Resolve_WhenAutoMatchAmbiguous_SetsAmbiguous()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -830,7 +830,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenAutoMatchSucceedsButVolumeFetchFails_RollsBackToUnlinked()
+    public async Task Resolve_WhenAutoMatchSucceedsButVolumeFetchFails_RollsBackToUnlinked()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
         var library = new FileLibrary(_testRoot, "Test Library");
@@ -862,7 +862,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenSoleCandidateHasNoChapterCount_AutoMatchesOnTitle()
+    public async Task Resolve_WhenSoleCandidateHasNoChapterCount_AutoMatchesOnTitle()
     {
         // MangaDex leaves lastChapter empty for ongoing series (e.g. Dandadan), so the candidate's
         // ChapterCount is 0. A perfect, sole title match must still auto-match — not fall to NoMatch.
@@ -894,7 +894,7 @@ public class VolumeResolutionServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_WhenHeuristicVolumeExceedsPlausibleSize_LeavesChaptersUnassigned()
+    public async Task Resolve_WhenHeuristicVolumeExceedsPlausibleSize_LeavesChaptersUnassigned()
     {
         // A single color cover followed by a long run of black-and-white covers (the Dandadan vol-17
         // failure) must NOT dump every chapter into one giant volume. The heuristic should abort and

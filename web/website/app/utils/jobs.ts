@@ -41,6 +41,8 @@ export const jobDuration = (job: QueuedJob, now: number): string => {
 
 export const jobWhen = (job: QueuedJob, now: number): string => {
     if (job.status === 'Running') return 'running';
+    const scheduled = ms(job.scheduledFor);
+    if (job.status === 'Queued' && scheduled !== undefined && scheduled > now) return `due in ${formatDuration(scheduled - now)}`;
     const finished = ms(job.finishedAt);
     if (finished !== undefined) return formatRelative(finished, now);
     const created = ms(job.createdAt);
@@ -68,17 +70,33 @@ export const canChooseDownload = (job: QueuedJob) =>
 export const chapterChoiceKey = (job: QueuedJob): string | undefined =>
     (JSON.parse(job.payload ?? '{}') as { ChapterKey?: string }).ChapterKey;
 
-/** Stable queue order: newest enqueued first; createdAt never changes, so rows hold their place. */
-export const sortJobs = (jobs: QueuedJob[]): QueuedJob[] =>
-    [...jobs].sort((a, b) => (ms(b.createdAt) ?? 0) - (ms(a.createdAt) ?? 0) || a.key.localeCompare(b.key));
+export type JobGroupId = 'attention' | 'running' | 'queued' | 'recent';
+export interface JobGroup { id: JobGroupId; jobs: QueuedJob[]; total: number }
 
-/** Cap the rendered list, but keep older NeedsAttention rows actionable by appending them. */
-export const displayedJobs = (jobs: QueuedJob[], limit = 100): QueuedJob[] => {
-    const sorted = sortJobs(jobs);
-    const recent = sorted.slice(0, limit);
-    const olderAttention = sorted.slice(limit).filter((j) => j.status === 'NeedsAttention');
-    return [...recent, ...olderAttention];
+const time = (iso?: string | null) => ms(iso) ?? 0;
+const byKey = (a: QueuedJob, b: QueuedJob) => a.key.localeCompare(b.key);
+
+type Order = (a: QueuedJob, b: QueuedJob) => number;
+
+/** Mirrors JobReadySelection's claim order; jobs not yet due follow, soonest first. */
+const upNextOrder = (now: number): Order => (a, b) => {
+    const waitA = Math.max(time(a.scheduledFor) - now, 0);
+    const waitB = Math.max(time(b.scheduledFor) - now, 0);
+    return waitA - waitB || b.priority - a.priority || time(a.createdAt) - time(b.createdAt) || byKey(a, b);
 };
+
+const GROUPS: { id: JobGroupId; statuses: JobStatus[]; order: (now: number) => Order; limit?: number }[] = [
+    { id: 'attention', statuses: ['NeedsAttention'], order: () => (a, b) => time(b.finishedAt ?? b.createdAt) - time(a.finishedAt ?? a.createdAt) || byKey(a, b) },
+    { id: 'running', statuses: ['Running'], order: () => (a, b) => time(a.startedAt) - time(b.startedAt) || byKey(a, b) },
+    { id: 'queued', statuses: ['Queued'], order: upNextOrder, limit: 50 },
+    { id: 'recent', statuses: ['Succeeded', 'Failed', 'Cancelled'], order: () => (a, b) => time(b.finishedAt) - time(a.finishedAt) || byKey(a, b), limit: 100 },
+];
+
+export const groupJobs = (jobs: QueuedJob[], now: number): JobGroup[] =>
+    GROUPS.flatMap(({ id, statuses, order, limit }) => {
+        const members = jobs.filter((j) => statuses.includes(j.status)).sort(order(now));
+        return members.length ? [{ id, jobs: members.slice(0, limit), total: members.length }] : [];
+    });
 
 export const activeJobCount = (jobs: QueuedJob[]) =>
     jobs.filter((j) => j.status === 'Running' || j.status === 'Queued').length;

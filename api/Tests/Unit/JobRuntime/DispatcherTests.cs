@@ -1,41 +1,51 @@
 using API.JobRuntime.Interfaces;
 using API.JobRuntime;
 using API.Schema.JobsContext;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace API.Tests.Unit.JobRuntime;
 
 public class DispatcherTests
 {
-    private sealed class RecordingHandler(string jobType, List<string> log) : IJobHandler
+    private abstract class TestHandler(string jobType) : ITestJobHandler
     {
         public string JobType => jobType;
-        public Task ExecuteAsync(Job job, CancellationToken ct)
+        public abstract Task ExecuteAsync(Job job, CancellationToken ct);
+    }
+
+    private static Dispatcher NewDispatcher(InMemoryJobStore store, FakeClock clock, BackoffPolicy? backoff = null,
+        RunningJobRegistry? running = null, params TestHandler[] handlers) =>
+        new(store, new HandlerRegistry(handlers.Select(h => new JobHandlerRegistration(h.JobType, _ => h))),
+            new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), clock,
+            running ?? new RunningJobRegistry(), backoff);
+
+    private sealed class RecordingHandler(string jobType, List<string> log) : TestHandler(jobType)
+    {
+        public override Task ExecuteAsync(Job job, CancellationToken ct)
         {
             log.Add(job.Key);
             return Task.CompletedTask;
         }
     }
 
-    private sealed class AlwaysFailsHandler(string jobType) : IJobHandler
+    private sealed class AlwaysFailsHandler(string jobType) : TestHandler(jobType)
     {
-        public string JobType => jobType;
-        public Task ExecuteAsync(Job job, CancellationToken ct) => throw new InvalidOperationException("nope");
+        public override Task ExecuteAsync(Job job, CancellationToken ct) => throw new InvalidOperationException("nope");
     }
 
-    private sealed class NeedsChoiceHandler(string jobType) : IJobHandler
+    private sealed class NeedsChoiceHandler(string jobType) : TestHandler(jobType)
     {
-        public string JobType => jobType;
-        public Task ExecuteAsync(Job job, CancellationToken ct) =>
+        public override Task ExecuteAsync(Job job, CancellationToken ct) =>
             throw new JobChoiceRequiredException("the post offers 2 downloads — choose one");
     }
 
     private static (Dispatcher dispatcher, InMemoryJobStore store, FakeClock clock) Build(
-        IEnumerable<IJobHandler> handlers, BackoffPolicy? backoff = null)
+        IEnumerable<TestHandler> handlers, BackoffPolicy? backoff = null)
     {
         var store = new InMemoryJobStore();
         var clock = new FakeClock();
-        var dispatcher = new Dispatcher(store, new HandlerRegistry(handlers), clock, backoff);
+        var dispatcher = NewDispatcher(store, clock, backoff, handlers: handlers.ToArray());
         return (dispatcher, store, clock);
     }
 
@@ -154,7 +164,7 @@ public class DispatcherTests
         var store = new InMemoryJobStore();
         var clock = new FakeClock();
         var handler = new CancelObservingHandler("cancelme");
-        var dispatcher = new Dispatcher(store, new HandlerRegistry([handler]), clock);
+        var dispatcher = NewDispatcher(store, clock, handlers: handler);
         var job = await store.EnqueueAsync(new Job("cancelme", "{}", clock.UtcNow));
 
         using var cts = new CancellationTokenSource();
@@ -165,10 +175,9 @@ public class DispatcherTests
         Assert.Null(job.LeasedUntil);
     }
 
-    private sealed class CancelObservingHandler(string jobType) : IJobHandler
+    private sealed class CancelObservingHandler(string jobType) : TestHandler(jobType)
     {
-        public string JobType => jobType;
-        public Task ExecuteAsync(Job job, CancellationToken ct)
+        public override Task ExecuteAsync(Job job, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
             return Task.CompletedTask;
@@ -183,7 +192,7 @@ public class DispatcherTests
         var running = new RunningJobRegistry();
         var started = new TaskCompletionSource();
         var handler = new BlockingHandler("block", started);
-        var dispatcher = new Dispatcher(store, new HandlerRegistry([handler]), clock, running: running);
+        var dispatcher = NewDispatcher(store, clock, running: running, handlers: handler);
         var job = await store.EnqueueAsync(new Job("block", "{}", clock.UtcNow));
 
         Task<bool> run = dispatcher.RunOnceAsync();
@@ -195,10 +204,9 @@ public class DispatcherTests
         Assert.Null(job.LeasedUntil);
     }
 
-    private sealed class BlockingHandler(string jobType, TaskCompletionSource started) : IJobHandler
+    private sealed class BlockingHandler(string jobType, TaskCompletionSource started) : TestHandler(jobType)
     {
-        public string JobType => jobType;
-        public async Task ExecuteAsync(Job job, CancellationToken ct)
+        public override async Task ExecuteAsync(Job job, CancellationToken ct)
         {
             started.SetResult();
             await Task.Delay(Timeout.Infinite, ct);
@@ -243,5 +251,37 @@ public class DispatcherTests
         {
             logger.RemoveAppender(appender);
         }
+    }
+
+    private sealed class ScopeMarker;
+
+    private sealed class ScopeRecordingHandler(ScopeMarker marker, List<ScopeMarker> seen) : IJobHandler
+    {
+        public Task ExecuteAsync(Job job, CancellationToken ct)
+        {
+            seen.Add(marker);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task EachJob_GetsItsHandlerFromAFreshScope()
+    {
+        List<ScopeMarker> seen = [];
+        ServiceCollection services = new();
+        services.AddScoped<ScopeMarker>();
+        await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+        var store = new InMemoryJobStore();
+        var clock = new FakeClock();
+        var dispatcher = new Dispatcher(store,
+            new HandlerRegistry([new JobHandlerRegistration("scoped", sp => new ScopeRecordingHandler(sp.GetRequiredService<ScopeMarker>(), seen))]),
+            provider.GetRequiredService<IServiceScopeFactory>(), clock, running: new RunningJobRegistry());
+        await store.EnqueueAsync(new Job("scoped", "{}", clock.UtcNow));
+        await store.EnqueueAsync(new Job("scoped", "{}", clock.UtcNow));
+
+        await dispatcher.RunOnceAsync();
+        await dispatcher.RunOnceAsync();
+
+        Assert.Equal(2, seen.Distinct().Count());
     }
 }

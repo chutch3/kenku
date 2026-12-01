@@ -1830,7 +1830,7 @@
         "tags": [
           "LibraryConnector"
         ],
-        "summary": "Creates a new API.Schema.LibraryContext.LibraryConnectors.KavitaAPI.Controllers.DTOs.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
+        "summary": "Creates a new Kavita API.Controllers.DTOs.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
         "requestBody": {
           "description": "",
           "content": {
@@ -1905,7 +1905,7 @@
         "tags": [
           "LibraryConnector"
         ],
-        "summary": "Creates a new API.Schema.LibraryContext.LibraryConnectors.KomgaAPI.Controllers.DTOs.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
+        "summary": "Creates a new Komga API.Controllers.DTOs.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
         "requestBody": {
           "description": "",
           "content": {
@@ -2070,7 +2070,7 @@
         "tags": [
           "Maintenance"
         ],
-        "summary": "Enqueues the discovery feed refresh immediately (normally hourly via\nAPI.JobRuntime.Reconcilers.DiscoveryFeedReconciler) — lets an empty or stale feed rail be diagnosed live.",
+        "summary": "Enqueues the discovery feed refresh immediately (normally hourly, on its schedule) — lets an empty or\nstale feed rail be diagnosed live. Coalesces with a scheduled run that is already queued.",
         "responses": {
           "200": {
             "description": "Refresh job enqueued"
@@ -3686,6 +3686,7 @@
           "Series"
         ],
         "summary": "Returns Cover of API.Controllers.DTOs.Series with SeriesId",
+        "description": "Sent with `Cache-Control: no-cache`: a refreshed cover keeps its URL, so browsers must\n            revalidate, and an unchanged one costs a 304.",
         "parameters": [
           {
             "name": "SeriesId",
@@ -3753,6 +3754,66 @@
           },
           "503": {
             "description": "Retry later, downloading cover"
+          }
+        }
+      }
+    },
+    "/v2/Series/{SeriesId}/Cover/Refresh": {
+      "post": {
+        "tags": [
+          "Series"
+        ],
+        "summary": "Queues a refresh of API.Controllers.DTOs.SeriesSeriesId's cover: re-resolves it from the\nseries' source and replaces the cached copy. A cover you chose yourself is re-downloaded, not replaced.",
+        "parameters": [
+          {
+            "name": "SeriesId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "The queued job; watch it at the Location header",
+            "content": {
+              "application/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueuedJob"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "API.Controllers.DTOs.Series with SeriesId not found",
+            "content": {
+              "text/plain; x-version=2.0": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The series has no source to refresh the cover from",
+            "content": {
+              "text/plain; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -7383,6 +7444,11 @@
             "description": "External cover image URL from the connector",
             "nullable": true
           },
+          "coverFileName": {
+            "type": "string",
+            "description": "Name of the cached cover file; it changes whenever the cached image does, so it versions the cover URL",
+            "nullable": true
+          },
           "fileLibraryId": {
             "type": "string",
             "description": "Id of the Library the Series gets downloaded to",
@@ -7588,6 +7654,7 @@
           "key",
           "maxAttempts",
           "payload",
+          "priority",
           "scheduledFor",
           "status",
           "type"
@@ -7651,6 +7718,11 @@
             "type": "string",
             "description": "Latest progress message from a running job.",
             "nullable": true
+          },
+          "priority": {
+            "type": "integer",
+            "description": "Higher runs first.",
+            "format": "int32"
           },
           "key": {
             "maxLength": 64,
@@ -7831,6 +7903,11 @@
           "coverUrl": {
             "type": "string",
             "description": "External cover image URL from the connector",
+            "nullable": true
+          },
+          "coverFileName": {
+            "type": "string",
+            "description": "Name of the cached cover file; it changes whenever the cached image does, so it versions the cover URL",
             "nullable": true
           },
           "fileLibraryId": {

@@ -17,7 +17,7 @@ namespace API.Tests.Integration;
 /// <summary>
 /// Outside-in coverage for the runtime's safety/control guarantees through the booted app (real
 /// dispatcher + EF job store + JobQueue API): AF2c (bounded retry → NeedsAttention, stops re-queuing),
-/// AF6c (retry re-arms), AF6d (cancel a Queued or a Running job → Cancelled, no post-cancel side effect).
+/// AF6c (retry runs it afresh), AF6d (cancel a Queued or a Running job → Cancelled, no post-cancel side effect).
 /// </summary>
 public class JobLifecycleEndToEndTests : IAsyncLifetime
 {
@@ -50,7 +50,7 @@ public class JobLifecycleEndToEndTests : IAsyncLifetime
     }
 
     /// <summary>Always fails — drives the bounded-retry path to NeedsAttention.</summary>
-    private sealed class BoomHandler : IJobHandler
+    private sealed class BoomHandler : ITestJobHandler
     {
         public string JobType => "boom";
         public Task ExecuteAsync(JobEntity job, CancellationToken ct) =>
@@ -59,7 +59,7 @@ public class JobLifecycleEndToEndTests : IAsyncLifetime
 
     /// <summary>Signals when it starts, then blocks on the token. <see cref="CompletedNormally"/> is only
     /// set if the wait is NOT cancelled — so a cancelled run leaves it false (no post-cancel side effect).</summary>
-    private sealed class BlockingHandler : IJobHandler
+    private sealed class BlockingHandler : ITestJobHandler
     {
         public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public volatile bool CompletedNormally;
@@ -98,7 +98,7 @@ public class JobLifecycleEndToEndTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task FailingJob_ReachesNeedsAttention_StopsRequeuing_ThenRetryReArms()
+    public async Task FailingJob_ReachesNeedsAttention_StopsRequeuing_ThenRetryRunsItAfresh()
     {
         using var client = _app.CreateClient();
         var job = await Enqueue(client, "boom");
@@ -118,17 +118,21 @@ public class JobLifecycleEndToEndTests : IAsyncLifetime
         Assert.Equal(failed.MaxAttempts, failed.Attempts);   // bounded — exactly MaxAttempts tries
         Assert.Equal(failed.MaxAttempts, runs);              // and no more
         Assert.NotNull(failed.Error);
+        Assert.NotNull(failed.StartedAt);
+        Assert.NotNull(failed.FinishedAt);
 
         // Stops re-queuing: a NeedsAttention job is not claimable, no matter how far time advances.
         _clock.Advance(TimeSpan.FromDays(1));
         Assert.False(await RunOnce());
 
-        // AF6c: retry re-arms it (Queued, attempts reset).
+        // AF6c: retry.
         var retried = await client.PostAsync($"/v2/JobQueue/{job.Key}/Retry", null);
         Assert.Equal(HttpStatusCode.OK, retried.StatusCode);
-        var reArmed = await Get(client, job.Key);
-        Assert.Equal(JobStatus.Queued, reArmed.Status);
-        Assert.Equal(0, reArmed.Attempts);
+        var fresh = await Get(client, job.Key);
+        Assert.Equal(JobStatus.Queued, fresh.Status);
+        Assert.Equal(0, fresh.Attempts);
+        Assert.Null(fresh.StartedAt);
+        Assert.Null(fresh.FinishedAt);
         Assert.True(await RunOnce()); // claimable again
     }
 

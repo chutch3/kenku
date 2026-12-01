@@ -115,7 +115,8 @@ public class ChromiumHeadlessBrowserTests : IDisposable
             document.querySelector('#state').textContent = document.cookie + '|' + navigator.userAgent;
             </script></body></html>
             """));
-        await using ChromiumHeadlessBrowser browser = new(new KenkuSettings { UserAgent = "Kenku-test" });
+        KenkuSettings settings = new() { UserAgent = "Kenku-test" };
+        await using ChromiumHeadlessBrowser browser = new(settings, new ChallengeSolverClient(settings));
         await browser.ImportSessionAsync("solved", "Solver-test",
             [new PuppeteerSharp.CookieParam { Name = "passed", Value = "yes", Domain = "127.0.0.1", Path = "/" }]);
 
@@ -154,7 +155,7 @@ public class ChromiumHeadlessBrowserTests : IDisposable
             localStorage.setItem('n', n);
             document.body.insertAdjacentHTML('beforeend', `<p id="count">${n}</p>`);
             """);
-        await using var browser = new ChromiumHeadlessBrowser(new KenkuSettings());
+        await using var browser = new ChromiumHeadlessBrowser(new KenkuSettings(), new ChallengeSolverClient(new KenkuSettings()));
 
         string first = await browser.RenderHtmlAsync(url, waitForSelector: "#count");
         string second = await browser.RenderHtmlAsync(url, waitForSelector: "#count");
@@ -169,7 +170,7 @@ public class ChromiumHeadlessBrowserTests : IDisposable
         string url = _pages.Page("late.html", """
             setTimeout(() => document.body.insertAdjacentHTML('beforeend', '<p id="late">ready</p>'), 1500);
             """);
-        await using var browser = new ChromiumHeadlessBrowser(new KenkuSettings());
+        await using var browser = new ChromiumHeadlessBrowser(new KenkuSettings(), new ChallengeSolverClient(new KenkuSettings()));
 
         string html = await browser.RenderHtmlAsync(url, waitForSelector: "#late");
 
@@ -180,7 +181,7 @@ public class ChromiumHeadlessBrowserTests : IDisposable
     public async Task DrivePageAsync_GivesTheScriptWorkingPagePrimitives()
     {
         string url = _pages.VirtualizedStrip(pageCount: 6);
-        await using var browser = new ChromiumHeadlessBrowser(new KenkuSettings());
+        await using var browser = new ChromiumHeadlessBrowser(new KenkuSettings(), new ChallengeSolverClient(new KenkuSettings()));
 
         var (appeared, firstMounted, documentAtEnd, stripSteps) = await browser.DrivePageAsync(url, async page =>
         {
@@ -216,7 +217,7 @@ public class ChromiumHeadlessBrowserTests : IDisposable
         repo.Configured = true;
         try
         {
-            await using var browser = new ChromiumHeadlessBrowser(new KenkuSettings());
+            await using var browser = new ChromiumHeadlessBrowser(new KenkuSettings(), new ChallengeSolverClient(new KenkuSettings()));
 
             await browser.RenderHtmlAsync(server.Url("/"), waitForSelector: "#done");
 
@@ -238,7 +239,7 @@ public class ChromiumHeadlessBrowserTests : IDisposable
         // Renders naming a session carry that session's cookies; every other render stays isolated.
         using var server = LocalHttpServer.Start(_ =>
             (200, "text/html", """<html><body><script>document.body.insertAdjacentHTML('beforeend', '<p id="c">' + (document.cookie || 'none') + '</p>')</script></body></html>"""));
-        await using var browser = new ChromiumHeadlessBrowser(new KenkuSettings());
+        await using var browser = new ChromiumHeadlessBrowser(new KenkuSettings(), new ChallengeSolverClient(new KenkuSettings()));
 
         await browser.ImportSessionAsync("site", "Kenku/2.0 (Unix; x64)",
             [new PuppeteerSharp.CookieParam { Name = "passed", Value = "yes", Url = server.Url("/") }]);

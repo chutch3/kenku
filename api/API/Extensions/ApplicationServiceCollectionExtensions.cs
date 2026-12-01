@@ -1,3 +1,5 @@
+using API.LibraryServers.Interfaces;
+using API.LibraryServers;
 using API.Notifications.Interfaces;
 using API.Services.Interfaces;
 using API.Acquirers.Interfaces;
@@ -20,6 +22,7 @@ using API.Schema.SeriesContext.MetadataFetchers;
 using API.Schema.SeriesContext.MetadataFetchers.Interfaces;
 using API.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 
 namespace API.Extensions;
@@ -122,6 +125,9 @@ public static class ApplicationServiceCollectionExtensions
     public static IServiceCollection AddKenkuServices(this IServiceCollection services)
     {
         services.AddSingleton<INotificationDispatcher, DbNotificationDispatcher>();
+        services.AddHttpClient<NotificationSender>(c => c.SetUserAgent(KenkuSettings.DefaultUserAgent));
+        services.AddHttpClient<ILibraryServerClient, KavitaClient>();
+        services.AddHttpClient<ILibraryServerClient, KomgaClient>();
         services.AddSingleton<IChapterThumbnailService, ChapterThumbnailService>();
         services.AddSingleton<ILibraryLayoutResolver, LibraryLayoutResolver>();
         services.AddScoped<ChapterDownloadService>();
@@ -149,33 +155,42 @@ public static class ApplicationServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>Registers <typeparamref name="THandler"/> as the scoped handler for <paramref name="jobType"/>.</summary>
+    public static IServiceCollection AddJobHandler<THandler>(this IServiceCollection services, string jobType)
+        where THandler : class, IJobHandler
+    {
+        services.AddScoped<THandler>();
+        services.AddSingleton(new JobHandlerRegistration(jobType, sp => sp.GetRequiredService<THandler>()));
+        return services;
+    }
+
     /// <summary>The job runtime: clock, registries, every handler, the EF store, dispatcher and worker pool.</summary>
     public static IServiceCollection AddJobRuntime(this IServiceCollection services, KenkuSettings settings)
     {
         services.AddSingleton<IClock, SystemClock>();
-        services.AddSingleton(sp => new HandlerRegistry(sp.GetServices<IJobHandler>()));
+        services.AddSingleton<HandlerRegistry>();
         services.AddSingleton<RunningJobRegistry>();
-        services.AddSingleton<IJobHandler, ReconcileVolumeBundleHandler>();
-        services.AddSingleton<IJobHandler, ResolveSeriesVolumesHandler>();
-        services.AddSingleton<IJobHandler, DownloadChapterHandler>();
-        services.AddSingleton<IJobHandler, RefreshLibrariesHandler>();
-        services.AddSingleton<IJobHandler, SyncSeriesChaptersHandler>();
-        services.AddSingleton<IJobHandler, CleanupHandler>();
-        services.AddSingleton<IJobHandler, RefreshExternalMetadataHandler>();
-        services.AddSingleton<IJobHandler, SendNotificationsHandler>();
-        services.AddSingleton<IJobHandler, PlaceChapterFileHandler>();
-        services.AddSingleton<IJobHandler, DownloadCoverHandler>();
-        services.AddSingleton<IJobHandler, FinalizeTorrentHandler>();
-        services.AddSingleton<IJobHandler, FinalizePackHandler>();
-        services.AddSingleton<IJobHandler, VerifyDownloadStateHandler>();
-        services.AddSingleton<IJobHandler, MoveDataHandler>();
-        services.AddSingleton<IJobHandler, RefreshDiscoveryFeedHandler>();
+        services.AddJobHandler<ReconcileVolumeBundleHandler>(ReconcileVolumeBundleHandler.Type);
+        services.AddJobHandler<ResolveSeriesVolumesHandler>(ResolveSeriesVolumesHandler.Type);
+        services.AddJobHandler<DownloadChapterHandler>(DownloadChapterHandler.Type);
+        services.AddJobHandler<RefreshLibrariesHandler>(RefreshLibrariesHandler.Type);
+        services.AddJobHandler<SyncSeriesChaptersHandler>(SyncSeriesChaptersHandler.Type);
+        services.AddJobHandler<CleanupHandler>(CleanupHandler.Type);
+        services.AddJobHandler<RefreshExternalMetadataHandler>(RefreshExternalMetadataHandler.Type);
+        services.AddJobHandler<SendNotificationsHandler>(SendNotificationsHandler.Type);
+        services.AddJobHandler<PlaceChapterFileHandler>(PlaceChapterFileHandler.Type);
+        services.AddJobHandler<DownloadCoverHandler>(DownloadCoverHandler.Type);
+        services.AddJobHandler<VerifyDownloadStateHandler>(VerifyDownloadStateHandler.Type);
+        services.AddJobHandler<MoveDataHandler>(MoveDataHandler.Type);
+        services.AddJobHandler<RefreshDiscoveryFeedHandler>(RefreshDiscoveryFeedHandler.Type);
         services.AddScoped<IJobStore, EfJobStore>();
+        services.AddScoped<SeriesJobs>();
         // Overall download concurrency is bounded by MaxConcurrentDownloads (per-host rate limiting is
         // separate, in RateLimitHandler); per-series fairness comes from the dispatcher's per-resource cap.
         services.AddScoped(sp => new Dispatcher(
             sp.GetRequiredService<IJobStore>(),
             sp.GetRequiredService<HandlerRegistry>(),
+            sp.GetRequiredService<IServiceScopeFactory>(),
             sp.GetRequiredService<IClock>(),
             globalCap: Math.Max(1, settings.MaxConcurrentDownloads),
             running: sp.GetRequiredService<RunningJobRegistry>()));
@@ -183,20 +198,55 @@ public static class ApplicationServiceCollectionExtensions
         return services;
     }
 
+    public static IServiceCollection AddReconciler<TReconciler>(this IServiceCollection services, TimeSpan interval)
+        where TReconciler : class, IReconciler
+    {
+        services.AddScoped<TReconciler>();
+        return services.AddPeriodicTask(typeof(TReconciler).Name, interval,
+            (scope, ct) => scope.GetRequiredService<TReconciler>().ReconcileAsync(ct));
+    }
+
+    public static IServiceCollection AddSchedule(this IServiceCollection services, string name, TimeSpan interval,
+        Func<ScheduledJobs, CancellationToken, Task> enqueue)
+    {
+        services.TryAddScoped<ScheduledJobs>();
+        return services.AddPeriodicTask($"schedule:{name}", interval,
+            (scope, ct) => enqueue(scope.GetRequiredService<ScheduledJobs>(), ct));
+    }
+
+    /// <summary>The jobs that run on a timer, with no state to compare first.</summary>
+    public static IServiceCollection AddSchedules(this IServiceCollection services)
+    {
+        services.AddSchedule("discovery-feed", TimeSpan.FromHours(1), (jobs, ct) => jobs.RefreshDiscoveryFeedAsync(ct));
+
+        foreach (CleanupKind kind in Enum.GetValues<CleanupKind>())
+            services.AddSchedule($"cleanup:{kind}", TimeSpan.FromHours(1), (jobs, ct) => jobs.CleanupAsync(kind, ct));
+
+        if (Constants.UpdateChaptersDownloadedBeforeStarting)
+            services.AddSchedule("verify-download-state", TimeSpan.FromDays(1), (jobs, ct) => jobs.VerifyDownloadStateAsync(ct));
+
+        return services;
+    }
+
+    private static IServiceCollection AddPeriodicTask(this IServiceCollection services, string name, TimeSpan interval,
+        Func<IServiceProvider, CancellationToken, Task> tick)
+    {
+        services.AddSingleton(new PeriodicTask(name, interval, tick));
+        services.AddHostedService<PeriodicTaskRunner>();
+        return services;
+    }
+
     /// <summary>The hosted reconcilers — the level-triggered backstops that turn drift into jobs.</summary>
     public static IServiceCollection AddReconcilers(this IServiceCollection services)
     {
-        services.AddHostedService<VolumeBundleReconciler>();
-        services.AddHostedService<VolumeResolutionReconciler>();
-        services.AddHostedService<DownloadReconciler>();
-        services.AddHostedService<SeriesChapterSyncReconciler>();
-        services.AddHostedService<CleanupReconciler>();
-        services.AddHostedService<MetadataRefreshReconciler>();
-        services.AddHostedService<NotificationReconciler>();
-        services.AddHostedService<ChapterFilePlacementReconciler>();
-        services.AddHostedService<CoverRefreshReconciler>();
-        services.AddHostedService<DownloadStateReconciler>();
-        services.AddHostedService<DiscoveryFeedReconciler>();
+        services.AddReconciler<VolumeBundleReconciler>(TimeSpan.FromMinutes(5));
+        services.AddReconciler<VolumeResolutionReconciler>(TimeSpan.FromDays(1));
+        services.AddReconciler<DownloadReconciler>(TimeSpan.FromSeconds(10));
+        services.AddReconciler<SeriesChapterSyncReconciler>(Constants.CheckForNewChaptersInterval);
+        services.AddReconciler<MetadataRefreshReconciler>(TimeSpan.FromHours(12));
+        services.AddReconciler<NotificationReconciler>(Constants.NotificationSendInterval);
+        services.AddReconciler<ChapterFilePlacementReconciler>(TimeSpan.FromMinutes(5));
+        services.AddReconciler<MissingCoverReconciler>(TimeSpan.FromHours(6));
         return services;
     }
 }

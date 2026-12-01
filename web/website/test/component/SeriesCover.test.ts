@@ -38,4 +38,10 @@ describe('SeriesCover', () => {
 
         expect(wrapper.find('img').attributes('src')).toBe('https://temp.example/rotted.webp');
     });
+
+    it("versions the cached cover's URL with its file name, so a new image is never served from a stale browser cache", async () => {
+        const wrapper = await mountSuspended(SeriesCover, { props: { series: { ...series('lib1'), coverFileName: 'h.s1.Src.0a1b2c.jpg' } } });
+
+        expect(wrapper.find('img').attributes('src')).toMatch(/\/Cover\/Medium\?v=h\.s1\.Src\.0a1b2c\.jpg$/);
+    });
 });

@@ -7,8 +7,6 @@ using API.Connectors;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Reconcilers;
 
@@ -18,25 +16,15 @@ namespace API.JobRuntime.Reconcilers;
 /// TorrentCompletionWorker; deduped per source so a still-pending finalise isn't re-queued. Registered
 /// only when a download client is configured.
 /// </summary>
-public class TorrentCompletionReconciler(IServiceScopeFactory scopeFactory, IClock clock,
-    IConfiguration configuration, IDownloadClient downloadClient, IEnumerable<SeriesSource> connectors)
-    : Reconciler(scopeFactory, configuration)
+public class TorrentCompletionReconciler(SeriesContext series, IDownloadClient downloadClient,
+    IEnumerable<SeriesSource> connectors, IJobStore store, IClock clock) : IReconciler
 {
-    protected override TimeSpan Interval => TimeSpan.FromSeconds(30);
-
     public static string DedupKey(string sourceIdKey) => $"finalize-torrent:{sourceIdKey}";
 
-    protected override Task TickAsync(IServiceProvider scope, CancellationToken ct) =>
-        ScanAndEnqueueAsync(
-            scope.GetRequiredService<SeriesContext>(),
-            downloadClient, connectors,
-            scope.GetRequiredService<IJobStore>(),
-            clock.UtcNow, ct);
-
     /// <summary>Enqueues a finalise job for each completed torrent-kind chapter, deduped per source.</summary>
-    public static async Task<int> ScanAndEnqueueAsync(SeriesContext series, IDownloadClient downloadClient,
-        IEnumerable<SeriesSource> connectors, IJobStore store, DateTime now, CancellationToken ct)
+    public async Task<int> ReconcileAsync(CancellationToken ct)
     {
+        DateTime now = clock.UtcNow;
         var torrentSourceNames = connectors
             .Where(c => c.Kind == AcquisitionKind.Torrent)
             .Select(c => c.Name)

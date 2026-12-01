@@ -21,25 +21,25 @@
         </PackageReference>
         <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
         <PackageReference Include="JikanDotNet" Version="2.10.1" />
-        <PackageReference Include="LinkDotNet.BuildInformation" Version="2.2.0" />
+        <PackageReference Include="LinkDotNet.BuildInformation" Version="2.3.0" />
 
-        <PackageReference Include="log4net" Version="3.5.0" />
+        <PackageReference Include="log4net" Version="3.6.0" />
 
-        <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.2" />
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.8" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.8" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.8">
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.15" />
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
 
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-        <PackageReference Include="Npgsql" Version="10.0.3" />
+        <PackageReference Include="Npgsql" Version="10.0.4" />
 
-        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.2" />
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
 
         <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
-        <PackageReference Include="Soenneker.Utils.String.NeedlemanWunsch" Version="4.0.983" />
+        <PackageReference Include="Soenneker.Utils.String.NeedlemanWunsch" Version="4.0.1012" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.0" />
         <PackageReference Include="Swashbuckle.AspNetCore.Newtonsoft" Version="10.1.0" />
         <PackageReference Include="PuppeteerSharp" Version="25.15.0" />

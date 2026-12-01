@@ -63,4 +63,18 @@ public class Job : Identifiable
         ScheduledFor = createdAt;
         Status = JobStatus.Queued;
     }
+
+    /// <summary>Requeues a NeedsAttention job as a fresh run. Unlike the dispatcher's backoff requeue, nothing from the failed
+    /// run carries over.</summary>
+    public void Retry(DateTime scheduledFor)
+    {
+        Status = JobStatus.Queued;
+        Attempts = 0;
+        ScheduledFor = scheduledFor;
+        Error = null;
+        FailureKind = JobFailureKind.None;
+        StartedAt = null;
+        FinishedAt = null;
+        Progress = null;
+    }
 }

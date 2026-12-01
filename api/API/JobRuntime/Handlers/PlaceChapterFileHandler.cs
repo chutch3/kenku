@@ -3,7 +3,6 @@ using System.Text.Json;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Handlers;
 
@@ -16,12 +15,11 @@ public record PlaceChapterFilePayload(string ChapterKey, string? TargetFileName 
 
 /// <summary>
 /// Moves one chapter's archive to its layout-correct path via <see cref="ChapterFilePlacementService"/> —
-/// replacing the RenameChapterFile worker. Resolves its own scoped <see cref="SeriesContext"/> (§4.1).
+/// replacing the RenameChapterFile worker.
 /// </summary>
-public class PlaceChapterFileHandler(IServiceScopeFactory scopeFactory) : IJobHandler
+public class PlaceChapterFileHandler(ChapterFilePlacementService chapterFilePlacementService, SeriesContext seriesContext) : IJobHandler
 {
     public const string Type = "PlaceChapterFile";
-    public string JobType => Type;
 
     public static string PayloadFor(string chapterKey, string? targetFileName = null) =>
         JsonSerializer.Serialize(new PlaceChapterFilePayload(chapterKey, targetFileName));
@@ -30,10 +28,6 @@ public class PlaceChapterFileHandler(IServiceScopeFactory scopeFactory) : IJobHa
     {
         PlaceChapterFilePayload payload = JsonSerializer.Deserialize<PlaceChapterFilePayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
-
-        using IServiceScope scope = scopeFactory.CreateScope();
-        var provider = scope.ServiceProvider;
-        var service = provider.GetRequiredService<ChapterFilePlacementService>();
-        await service.PlaceAsync(provider.GetRequiredService<SeriesContext>(), payload.ChapterKey, payload.TargetFileName, ct);
+        await chapterFilePlacementService.PlaceAsync(seriesContext, payload.ChapterKey, payload.TargetFileName, ct);
     }
 }

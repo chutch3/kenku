@@ -3,8 +3,6 @@ using API.JobRuntime.Handlers;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace API.JobRuntime.Reconcilers;
 
@@ -14,29 +12,17 @@ namespace API.JobRuntime.Reconcilers;
 /// the dispatcher's per-resource cap (keyed on the metadata host) provides the parallelism the old worker
 /// got from its pool, and the job dedup key keeps ticks from piling up.
 /// </summary>
-public class VolumeResolutionReconciler(
-    IServiceScopeFactory scopeFactory, IClock clock, KenkuSettings settings, IConfiguration configuration)
-    : Reconciler(scopeFactory, configuration)
+public class VolumeResolutionReconciler(SeriesContext series, IJobStore store, KenkuSettings settings,
+    IEnumerable<Connectors.SeriesSource> connectors, IClock clock) : IReconciler
 {
-    protected override TimeSpan Interval => TimeSpan.FromDays(1);
-
     public const string ResourceKey = "mangadex";
     public static string DedupKey(string seriesKey) => $"resolve-volumes:{seriesKey}";
-
-    protected override Task TickAsync(IServiceProvider scope, CancellationToken ct) =>
-        ScanAndEnqueueAsync(
-            scope.GetRequiredService<SeriesContext>(),
-            scope.GetRequiredService<IJobStore>(),
-            settings,
-            scope.GetRequiredService<IEnumerable<Connectors.SeriesSource>>(),
-            clock.UtcNow, ct);
 
     /// <summary>
     /// Enqueues a resolve job per series with an unresolved chapter. No-op when resolution is disabled.
     /// Comic-content series are skipped — volume mapping is a manga concept.
     /// </summary>
-    public static async Task<int> ScanAndEnqueueAsync(SeriesContext series, IJobStore store, KenkuSettings settings,
-        IEnumerable<Connectors.SeriesSource> connectors, DateTime now, CancellationToken ct)
+    public async Task<int> ReconcileAsync(CancellationToken ct)
     {
         if (settings.VolumeResolutionStrategy == VolumeResolutionStrategy.Disabled)
             return 0;
@@ -58,7 +44,7 @@ public class VolumeResolutionReconciler(
 
         foreach (string seriesId in mangaIds)
             await store.EnqueueAsync(new Job(ResolveSeriesVolumesHandler.Type,
-                ResolveSeriesVolumesHandler.PayloadFor(seriesId), now,
+                ResolveSeriesVolumesHandler.PayloadFor(seriesId), clock.UtcNow,
                 resourceKey: ResourceKey, dedupKey: DedupKey(seriesId)), ct);
 
         return mangaIds.Count;
