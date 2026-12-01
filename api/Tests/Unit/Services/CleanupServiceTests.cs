@@ -139,5 +139,27 @@ public class CleanupServiceTests : IDisposable
         Assert.False(File.Exists(orphan), "force=true should override the guard and delete orphans.");
     }
 
+    [Fact]
+    public async Task DoWork_KeepsBundledVolumeArchive()
+    {
+        var library = new FileLibrary(_testRoot, "Test Library");
+        _mangaContext.FileLibraries.Add(library);
+        var manga = new Series("Bundled Series", "Desc", "http://example.com/cover.jpg", SeriesReleaseStatus.Continuing, [], [], [], [], library);
+        _mangaContext.Series.Add(manga);
+        _mangaContext.VolumeMetadata.Add(new VolumeMetadata(manga, 1) { ArchiveFileName = "Vol 1.cbz" });
+        await _mangaContext.SaveChangesAsync();
+
+        string bundle = Path.Combine(_testRoot, manga.DirectoryName, "Vol 1.cbz");
+        Directory.CreateDirectory(Path.GetDirectoryName(bundle)!);
+        File.WriteAllText(bundle, "bundle content");
+        string orphan = Path.Combine(_testRoot, manga.DirectoryName, "orphaned.cbz");
+        File.WriteAllText(orphan, "orphaned content");
+
+        await new CleanupService().CleanupOrphanedFilesAsync(_mangaContext, dryRun: false, force: true, CancellationToken.None);
+
+        Assert.True(File.Exists(bundle));
+        Assert.False(File.Exists(orphan));
+    }
+
 
 }
