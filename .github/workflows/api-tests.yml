@@ -17,9 +17,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Start Postgres
-        run: docker compose -f docker-compose.test.yml up -d --wait
-
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -36,13 +33,22 @@ jobs:
         id: chrome
         uses: browser-actions/setup-chrome@v2
 
-      - name: Run tests with report
+      - name: Run unit tests
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
-        run: dotnet test ./Tests/Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=TestResults.trx"
+        run: dotnet test ./Tests.Unit/Tests.Unit.csproj --configuration Release --no-build --logger "trx;LogFileName=Unit.trx"
+
+      - name: Start Postgres
+        run: docker compose -f docker-compose.test.yml up -d --wait
+
+      - name: Run integration tests
+        run: dotnet test ./Tests.Integration/Tests.Integration.csproj --configuration Release --no-build --logger "trx;LogFileName=Integration.trx"
 
       - name: Upload test results
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
           name: TestResults
-          path: ./api/Tests/TestResults/TestResults.trx
+          path: |
+            ./api/Tests.Unit/TestResults/Unit.trx
+            ./api/Tests.Integration/TestResults/Integration.trx

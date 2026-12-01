@@ -1,7 +1,7 @@
 using API.JobRuntime.Interfaces;
 using API.JobRuntime;
 
-namespace API.Tests.Unit.JobRuntime;
+namespace API.Tests;
 
 /// <summary>A controllable <see cref="IClock"/> for dispatcher tests — time only moves when advanced.</summary>
 public sealed class FakeClock(DateTime? start = null) : IClock
