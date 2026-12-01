@@ -59,7 +59,7 @@ public class ChapterDownloadServiceTests
     }
 
     [Fact]
-    public async Task DoWorkInternal_DisposesSourceImageStream_AfterProcessing()
+    public async Task DownloadAsync_DisposesSourceImageStream_AfterProcessing()
     {
         string tempRoot = Path.Combine(Path.GetTempPath(), "kenku-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempRoot);
@@ -126,7 +126,7 @@ public class ChapterDownloadServiceTests
     }
 
     [Fact]
-    public async Task DoWorkInternal_OnFailure_DoesNotMarkAsDownloaded()
+    public async Task DownloadAsync_OnFailure_DoesNotMarkAsDownloaded()
     {
         // 1. Setup - Create a real DB but mock the Connector
         var options = new DbContextOptionsBuilder<SeriesContext>()
@@ -178,7 +178,7 @@ public class ChapterDownloadServiceTests
     }
 
     [Fact]
-    public async Task DoWorkInternal_VolumeFolderLayout_WritesChapterIntoVolumeSubfolder()
+    public async Task DownloadAsync_VolumeFolderLayout_WritesChapterIntoVolumeSubfolder()
     {
         string tempRoot = Path.Combine(Path.GetTempPath(), "kenku-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempRoot);
@@ -239,7 +239,7 @@ public class ChapterDownloadServiceTests
     }
 
     [Fact]
-    public async Task DoWorkInternal_VolumeCBZ_WhenClosedVolumeCompletes_QueuesBundleWorker()
+    public async Task DownloadAsync_VolumeCBZ_WhenClosedVolumeCompletes_QueuesBundleWorker()
     {
         string tempRoot = Path.Combine(Path.GetTempPath(), "kenku-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempRoot);
@@ -306,7 +306,7 @@ public class ChapterDownloadServiceTests
     // navigations to come from the query's Includes (not in-memory references), so a missing Include
     // surfaces as a null navigation here exactly as it does under Postgres.
     [Fact]
-    public async Task DoWorkInternal_LoadsSeriesSourceIds_WritesCoverAndReachesBundleStep()
+    public async Task DownloadAsync_LoadsSeriesSourceIds_WritesCoverAndReachesBundleStep()
     {
         string tempRoot = Path.Combine(Path.GetTempPath(), "kenku-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempRoot);

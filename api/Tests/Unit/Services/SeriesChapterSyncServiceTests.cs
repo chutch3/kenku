@@ -78,7 +78,7 @@ public class SeriesChapterSyncServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DoWork_UpdatesExistingChapterWithMissingVolume()
+    public async Task Sync_UpdatesExistingChapterWithMissingVolume()
     {
         var manga = new Series("Test Series", "Desc", "url", SeriesReleaseStatus.Continuing, [], [], [], []);
         _mangaContext.Series.Add(manga);
