@@ -29,6 +29,7 @@
         <PackageVersion Include="Swashbuckle.AspNetCore" Version="10.1.0" />
         <PackageVersion Include="Swashbuckle.AspNetCore.Newtonsoft" Version="10.1.0" />
         <PackageVersion Include="System.Drawing.Common" Version="10.0.2" />
+        <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
         <PackageVersion Include="WireMock.Net" Version="2.9.0" />
         <PackageVersion Include="coverlet.collector" Version="6.0.4" />
         <PackageVersion Include="log4net" Version="3.6.0" />
