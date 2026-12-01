@@ -42,7 +42,7 @@ ARG GIT_SHA=""
 # the version comes from the VERSION build-arg instead.
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
     VERSION="${VERSION:-0.0.0}" && \
-    dotnet publish /src/API/API.csproj -c Release --property:OutputPath=/publish -p:GitVersion=false -p:Version="$VERSION" -p:SourceRevisionId="$GIT_SHA" -maxcpucount:1 --no-cache
+    dotnet publish /src/API/API.csproj -c Release --property:OutputPath=/publish -p:GitVersion=false -p:DisableOpenApiGeneration=true -p:Version="$VERSION" -p:SourceRevisionId="$GIT_SHA" -maxcpucount:1 --no-cache
 
 # ---- Stage 4: final runtime ----
 FROM base AS runtime
