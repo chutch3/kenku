@@ -1,10 +1,9 @@
-using API.HttpRequesters.Interfaces;
+using API.HttpRequesters;
 using System.Net;
 using System.Text;
 using API;
-using API.Acquirers.Interfaces;
+using API.Acquirers;
 using API.Connectors;
-using API.HttpRequesters;
 using API.Schema.SeriesContext;
 using Moq;
 using Xunit;

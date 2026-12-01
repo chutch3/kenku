@@ -1,4 +1,4 @@
-using API.Indexers.Interfaces;
+using API.Indexers;
 using log4net;
 
 namespace API.Indexers;

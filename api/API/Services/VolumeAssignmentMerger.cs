@@ -1,4 +1,4 @@
-using API.Services.Interfaces;
+using API.Services;
 using API.Schema.SeriesContext;
 
 namespace API.Services;

@@ -1,4 +1,3 @@
-using API.Indexers.Interfaces;
 using API.Indexers;
 using Xunit;
 

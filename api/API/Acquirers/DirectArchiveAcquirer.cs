@@ -1,9 +1,8 @@
-using API.Acquirers.Interfaces;
+using API.Acquirers;
 using API.Connectors;
 using API.Schema.SeriesContext;
 using log4net;
 using API.HttpRequesters;
-using API.HttpRequesters.Interfaces;
 
 namespace API.Acquirers;
 

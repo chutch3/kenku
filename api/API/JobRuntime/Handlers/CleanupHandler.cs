@@ -1,4 +1,4 @@
-using API.JobRuntime.Interfaces;
+using API.JobRuntime;
 using System.Text.Json;
 using API.Connectors;
 using API.Schema.JobsContext;
@@ -15,7 +15,7 @@ public record CleanupPayload(CleanupKind Kind, bool DryRun = false, bool Force =
 /// Parameterized cleanup job: runs one <see cref="CleanupKind"/> via <see cref="CleanupService"/> — replacing
 /// the RemoveOldNotifications / CleanupSeriesCovers / CleanupSourceIdsWithoutSource workers.
 /// </summary>
-public class CleanupHandler(CleanupService cleanupService, NotificationsContext notificationsContext, SeriesContext seriesContext, KenkuSettings settings, IEnumerable<SeriesSource> connectors, JobsContext jobsContext, Interfaces.IClock clock) : IJobHandler
+public class CleanupHandler(CleanupService cleanupService, NotificationsContext notificationsContext, SeriesContext seriesContext, KenkuSettings settings, IEnumerable<SeriesSource> connectors, JobsContext jobsContext, IClock clock) : IJobHandler
 {
     public const string Type = "Cleanup";
 

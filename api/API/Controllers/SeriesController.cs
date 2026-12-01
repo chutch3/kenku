@@ -134,7 +134,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType(Status200OK)]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public async Task<Results<Ok, NotFound<string>>> MergeIntoSeries (string SeriesIdFrom, string SeriesIdInto,
-        [FromServices] API.JobRuntime.Interfaces.IJobStore jobStore, [FromServices] API.JobRuntime.Interfaces.IClock clock)
+        [FromServices] API.JobRuntime.IJobStore jobStore, [FromServices] API.JobRuntime.IClock clock)
     {
         if (await context.SeriesIncludeAll().FirstOrDefaultAsync(m => m.Key == SeriesIdFrom, HttpContext.RequestAborted) is not { } from)
             return TypedResults.NotFound(nameof(SeriesIdFrom));

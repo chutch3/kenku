@@ -1,4 +1,4 @@
-using API.HttpRequesters.Interfaces;
+using API.HttpRequesters;
 using log4net;
 using PuppeteerSharp;
 

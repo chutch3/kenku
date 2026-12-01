@@ -1,4 +1,4 @@
-namespace API.JobRuntime.Interfaces;
+namespace API.JobRuntime;
 
 /// <summary>Abstracts "now" so the dispatcher's scheduling, backoff, and lease expiry are testable
 /// under a fake clock (see DF1–DF7).</summary>

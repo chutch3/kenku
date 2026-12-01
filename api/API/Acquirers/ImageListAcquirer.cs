@@ -1,4 +1,4 @@
-using API.Acquirers.Interfaces;
+using API.Acquirers;
 using System.IO.Compression;
 using System.Text;
 using API.Connectors;

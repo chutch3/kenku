@@ -1,8 +1,7 @@
-using API.DownloadClients.Interfaces;
+using API.DownloadClients;
 using System.IO.Compression;
 using API;
 using API.Acquirers;
-using API.DownloadClients;
 using API.Connectors;
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;

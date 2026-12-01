@@ -1,7 +1,6 @@
-using API.HttpRequesters.Interfaces;
+using API.HttpRequesters;
 using System.Net;
 using System.Text;
-using API.HttpRequesters;
 using API.Schema.SeriesContext;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,4 +1,4 @@
-namespace API.Schema.SeriesContext.MetadataFetchers.Interfaces;
+namespace API.Schema.SeriesContext.MetadataFetchers;
 
 /// <summary>
 /// Owned abstraction over the Metron (metron.cloud) comic metadata API. Lets the Metron

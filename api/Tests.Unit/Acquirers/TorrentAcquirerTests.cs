@@ -1,13 +1,10 @@
 using API.Tests;
-using API.Acquirers.Interfaces;
-using API.DownloadClients.Interfaces;
-using API.Indexers.Interfaces;
-using API;
 using API.Acquirers;
+using API.DownloadClients;
 using API.Indexers;
+using API;
 using API.Connectors;
 using API.Schema.SeriesContext;
-using API.DownloadClients;
 using Moq;
 using Xunit;
 

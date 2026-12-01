@@ -1,7 +1,7 @@
 using API.Connectors;
 using API.Schema.SeriesContext;
 
-namespace API.Acquirers.Interfaces;
+namespace API.Acquirers;
 
 /// <summary>
 /// Produces the .cbz archive for a chapter at a specified path on disk. Implementations encapsulate

@@ -1,7 +1,6 @@
 using API.Extensions;
 using API.JobRuntime;
 using API.JobRuntime.Handlers;
-using API.JobRuntime.Interfaces;
 using API.Services;
 using API.Tests.Unit.JobRuntime;
 using Microsoft.Extensions.DependencyInjection;

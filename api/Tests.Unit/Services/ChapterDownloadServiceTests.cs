@@ -1,17 +1,14 @@
 using API.Tests;
-using API.Acquirers.Interfaces;
 using API.Acquirers;
-using API.JobRuntime.Interfaces;
+using API.JobRuntime;
 using API.JobRuntime.Reconcilers;
 using System.Text.Json;
-using API.JobRuntime;
 using API.JobRuntime.Handlers;
 using API.Connectors;
 using API.HttpRequesters;
 using API.Schema.SeriesContext;
 using API.Services;
 using API.MetadataResolvers;
-using API.MetadataResolvers.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -48,7 +45,7 @@ public class ChapterDownloadServiceTests
     }
 
     private static async Task RunDownload(IServiceProvider sp, KenkuSettings settings, SeriesSource connector, string chapterKey,
-        API.Notifications.Interfaces.INotificationDispatcher? dispatcher = null)
+        API.Notifications.INotificationDispatcher? dispatcher = null)
     {
         using var scope = sp.CreateScope();
         var p = scope.ServiceProvider;
@@ -110,7 +107,7 @@ public class ChapterDownloadServiceTests
             var serviceProvider = services.BuildServiceProvider();
 
 
-            var dispatcher = new Mock<API.Notifications.Interfaces.INotificationDispatcher>();
+            var dispatcher = new Mock<API.Notifications.INotificationDispatcher>();
             await RunDownload(serviceProvider, settings, mockConnector.Object, connectorId.Key, dispatcher.Object);
 
             var updated = await context.Chapters.FirstAsync(c => c.Key == chapter.Key);

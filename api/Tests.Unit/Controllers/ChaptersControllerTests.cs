@@ -1,6 +1,5 @@
-using API.Services.Interfaces;
+using API.Services;
 using API.Acquirers;
-using API.Acquirers.Interfaces;
 using API.Controllers;
 using API.Controllers.Responses;
 using API.JobRuntime.Handlers;
@@ -42,7 +41,7 @@ public class ChaptersControllerTests: IDisposable
         var testSettings = settings ?? new API.KenkuSettings { AppData = Path.GetTempPath() };
 
         connectors ??= Enumerable.Empty<API.Connectors.SeriesSource>();
-        var mockThumbnailService = new Mock<API.Services.Interfaces.IChapterThumbnailService>();
+        var mockThumbnailService = new Mock<API.Services.IChapterThumbnailService>();
 
         var controller = new ChaptersController(ctx, testSettings, connectors, mockThumbnailService.Object);
         controller.ControllerContext = new ControllerContext

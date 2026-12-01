@@ -1,11 +1,9 @@
 using API.Tests;
 using System.Net;
 using API;
-using API.Acquirers.Interfaces;
 using API.Acquirers;
 using API.Connectors;
 using API.HttpRequesters;
-using API.HttpRequesters.Interfaces;
 using API.Schema.SeriesContext;
 using Xunit;
 

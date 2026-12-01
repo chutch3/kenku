@@ -1,6 +1,5 @@
-using API.DownloadClients.Interfaces;
-using API;
 using API.DownloadClients;
+using API;
 using Xunit;
 
 namespace API.Tests.Unit.DownloadClients;

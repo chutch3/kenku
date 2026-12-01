@@ -1,6 +1,6 @@
 using API.Schema.SeriesContext;
 
-namespace API.Services.Interfaces;
+namespace API.Services;
 
 /// <summary>
 /// A single source of volume information (MangaDex, a scraped chapter list, the color heuristic, …).

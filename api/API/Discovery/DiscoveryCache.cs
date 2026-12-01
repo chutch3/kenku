@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using API.JobRuntime.Interfaces;
+using API.JobRuntime;
 using log4net;
 
 namespace API.Discovery;

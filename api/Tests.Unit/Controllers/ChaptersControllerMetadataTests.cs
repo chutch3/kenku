@@ -1,4 +1,4 @@
-using API.Services.Interfaces;
+using API.Services;
 using API.Controllers;
 using API.Controllers.DTOs;
 using API.Controllers.Requests;
@@ -29,7 +29,7 @@ public class ChaptersControllerMetadataTests
     {
         var testSettings = new API.KenkuSettings { AppData = Path.GetTempPath() };
         var connectors = Enumerable.Empty<API.Connectors.SeriesSource>();
-        var mockThumbnailService = new Mock<API.Services.Interfaces.IChapterThumbnailService>();
+        var mockThumbnailService = new Mock<API.Services.IChapterThumbnailService>();
         var controller = new ChaptersController(ctx, testSettings, connectors, mockThumbnailService.Object);
         controller.ControllerContext = new ControllerContext
         {

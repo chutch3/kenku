@@ -1,4 +1,3 @@
-using API.DownloadClients.Interfaces;
 using API.DownloadClients;
 using API.Indexers;
 using API.Schema.ActionsContext;

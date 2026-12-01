@@ -1,4 +1,4 @@
-using API.JobRuntime.Interfaces;
+using API.JobRuntime;
 using API.Notifications;
 using API.Schema.JobsContext;
 using API.Schema.NotificationsContext;

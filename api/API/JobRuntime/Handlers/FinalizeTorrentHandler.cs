@@ -1,7 +1,6 @@
-using API.DownloadClients.Interfaces;
-using API.JobRuntime.Interfaces;
-using System.Text.Json;
 using API.DownloadClients;
+using API.JobRuntime;
+using System.Text.Json;
 using API.Schema.ActionsContext;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;

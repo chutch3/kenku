@@ -1,4 +1,4 @@
-using API.DownloadClients.Interfaces;
+using API.DownloadClients;
 
 namespace API.Controllers.Responses;
 

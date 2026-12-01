@@ -1,4 +1,4 @@
-using API.HttpRequesters.Interfaces;
+using API.HttpRequesters;
 using API.Services;
 using System.Net;
 using log4net;

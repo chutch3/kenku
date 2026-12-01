@@ -1,6 +1,5 @@
 using API.Tests;
 using System.IO.Compression;
-using API.Acquirers.Interfaces;
 using API.Acquirers;
 using API.Connectors;
 using API.Schema.SeriesContext;

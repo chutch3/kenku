@@ -1,4 +1,4 @@
-using API.Indexers.Interfaces;
+using API.Indexers;
 namespace API.Indexers;
 
 /// <summary>A manually-configured Torznab/Newznab indexer (name + endpoint + key + categories).</summary>

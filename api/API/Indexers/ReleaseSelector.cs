@@ -1,4 +1,4 @@
-using API.Indexers.Interfaces;
+using API.Indexers;
 namespace API.Indexers;
 
 /// <summary>

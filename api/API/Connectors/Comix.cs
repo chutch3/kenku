@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 using System.Web;
 using API.Acquirers;
 using API.HttpRequesters;
-using API.HttpRequesters.Interfaces;
 using API.Schema.SeriesContext;
 using HtmlAgilityPack;
 

@@ -1,4 +1,4 @@
-﻿namespace API.HttpRequesters.Interfaces;
+﻿namespace API.HttpRequesters;
 
 public interface IHttpRequester
 {

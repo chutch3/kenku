@@ -1,12 +1,10 @@
-using API.Services.Interfaces;
+using API.Services;
 using System.Collections.Concurrent;
 using System.IO.Compression;
 using API;
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
-using API.Services;
 using API.MetadataResolvers;
-using API.MetadataResolvers.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;

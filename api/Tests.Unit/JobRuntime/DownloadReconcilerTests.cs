@@ -1,11 +1,10 @@
 using API.Tests;
-using API.DownloadClients.Interfaces;
+using API.DownloadClients;
 using API.JobRuntime.Reconcilers;
 using API.Acquirers;
 using API.JobRuntime;
 using API.JobRuntime.Handlers;
 using API.Connectors;
-using API.DownloadClients;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using Microsoft.EntityFrameworkCore;

@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using API.JobRuntime.Interfaces;
+using API.JobRuntime;
 using API.Schema.JobsContext;
 using log4net;
 

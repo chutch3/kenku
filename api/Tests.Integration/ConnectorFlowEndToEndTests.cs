@@ -1,10 +1,8 @@
 using API.Tests;
-using API.JobRuntime.Interfaces;
+using API.JobRuntime;
 using System.Net;
 using API.Connectors;
 using API.HttpRequesters;
-using API.HttpRequesters.Interfaces;
-using API.JobRuntime;
 using API.JobRuntime.Handlers;
 using API.Schema.SeriesContext;
 using Microsoft.EntityFrameworkCore;

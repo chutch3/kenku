@@ -1,9 +1,8 @@
-using API.Services.Interfaces;
+using API.Services;
 using System.IO.Compression;
 using API;
 using API.Controllers;
 using API.Schema.SeriesContext;
-using API.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

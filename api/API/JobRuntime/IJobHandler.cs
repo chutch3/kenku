@@ -1,6 +1,6 @@
 using API.Schema.JobsContext;
 
-namespace API.JobRuntime.Interfaces;
+namespace API.JobRuntime;
 
 /// <summary>
 /// The domain logic for one job type. Handlers are pure units of work: they read the job's typed payload,

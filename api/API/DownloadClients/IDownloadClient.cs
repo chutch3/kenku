@@ -1,4 +1,4 @@
-namespace API.DownloadClients.Interfaces;
+namespace API.DownloadClients;
 
 /// <summary>
 /// Owned abstraction over an external download client (qBittorrent, Deluge, etc.). Kenku uses

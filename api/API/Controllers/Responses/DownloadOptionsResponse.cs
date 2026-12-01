@@ -1,4 +1,4 @@
-using API.Acquirers.Interfaces;
+using API.Acquirers;
 
 namespace API.Controllers.Responses;
 

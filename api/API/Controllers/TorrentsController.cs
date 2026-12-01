@@ -1,5 +1,5 @@
 using API.Controllers.Responses;
-using API.DownloadClients.Interfaces;
+using API.DownloadClients;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

@@ -1,6 +1,6 @@
 using API.Schema.SeriesContext;
 
-namespace API.Acquirers.Interfaces;
+namespace API.Acquirers;
 
 /// <summary>
 /// Implemented by DirectArchive connectors whose chapters carry a viewer/post URL instead of the

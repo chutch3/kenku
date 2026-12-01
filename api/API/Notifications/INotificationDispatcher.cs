@@ -1,4 +1,4 @@
-namespace API.Notifications.Interfaces;
+namespace API.Notifications;
 
 /// <summary>
 /// Owned abstraction for emitting a user-visible notification. Decouples notification fan-out from

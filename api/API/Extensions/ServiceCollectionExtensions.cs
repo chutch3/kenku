@@ -1,11 +1,8 @@
-using API.Acquirers.Interfaces;
-using API.DownloadClients.Interfaces;
-using API.Indexers.Interfaces;
 using API.Acquirers;
+using API.DownloadClients;
 using API.Indexers;
 using API.Connectors;
 using API.HttpRequesters;
-using API.DownloadClients;
 using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -33,7 +30,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddTorrentAcquisitionPath(this IServiceCollection services, KenkuSettings settings, ILog log)
     {
         // IClock is normally registered by the job runtime; TryAdd so this path also composes standalone.
-        services.TryAddSingleton<API.JobRuntime.Interfaces.IClock, API.JobRuntime.SystemClock>();
+        services.TryAddSingleton<API.JobRuntime.IClock, API.JobRuntime.SystemClock>();
         // IndexerCooldown is consumed by the Settings endpoint regardless of the torrent feature, so it
         // must be registered even when torrents are off — otherwise GET /v2/Settings 500s on its default.
         services.AddSingleton<IndexerCooldown>();
@@ -68,7 +65,7 @@ public static class ServiceCollectionExtensions
         // appear in search + chapter discovery; its Kind=Torrent routes chapters through the acquirer.
         services.AddSingleton<SeriesSource>(sp =>
             new IndexerBackedSeriesSource(sp.GetRequiredService<IIndexerClient>(), settings,
-                sp.GetRequiredService<API.HttpRequesters.Interfaces.IHttpRequester>()));
+                sp.GetRequiredService<API.HttpRequesters.IHttpRequester>()));
 
         // ---- Acquisition path (gated on a configured download client) ----
 

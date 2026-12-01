@@ -1,6 +1,5 @@
-using API.HttpRequesters.Interfaces;
-using System.Net;
 using API.HttpRequesters;
+using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using WireMock.Server;
 using Xunit;

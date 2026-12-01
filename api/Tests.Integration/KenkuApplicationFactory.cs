@@ -1,4 +1,3 @@
-using API.HttpRequesters.Interfaces;
 using API.HttpRequesters;
 using API.Schema.ActionsContext;
 using API.Schema.LibraryContext;
@@ -6,7 +5,6 @@ using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext;
 using API.Services;
 using API.MetadataResolvers;
-using API.MetadataResolvers.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -62,8 +60,8 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
 
     /// <summary>Optional clock override so a test can control backoff/lease/scheduling windows without real
     /// waits — the time "edge", swapped like the DB and network edges. When set, replaces the singleton
-    /// <see cref="API.JobRuntime.Interfaces.IClock"/> the dispatcher resolves.</summary>
-    public API.JobRuntime.Interfaces.IClock? Clock { get; init; }
+    /// <see cref="API.JobRuntime.IClock"/> the dispatcher resolves.</summary>
+    public API.JobRuntime.IClock? Clock { get; init; }
 
     /// <summary>Optional dispatcher concurrency caps, so fairness/concurrency behaviour is deterministic
     /// rather than derived from the host's CPU count. When set, the production-registered
@@ -135,7 +133,7 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
 
             if (Clock is not null)
             {
-                services.RemoveAll<API.JobRuntime.Interfaces.IClock>();
+                services.RemoveAll<API.JobRuntime.IClock>();
                 services.AddSingleton(Clock);
             }
 
@@ -143,10 +141,10 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
             {
                 services.RemoveAll<API.JobRuntime.Dispatcher>();
                 services.AddScoped(sp => new API.JobRuntime.Dispatcher(
-                    sp.GetRequiredService<API.JobRuntime.Interfaces.IJobStore>(),
+                    sp.GetRequiredService<API.JobRuntime.IJobStore>(),
                     sp.GetRequiredService<API.JobRuntime.HandlerRegistry>(),
                     sp.GetRequiredService<IServiceScopeFactory>(),
-                    sp.GetRequiredService<API.JobRuntime.Interfaces.IClock>(),
+                    sp.GetRequiredService<API.JobRuntime.IClock>(),
                     globalCap: caps.GlobalCap, perResourceCap: caps.PerResourceCap,
                     running: sp.GetRequiredService<API.JobRuntime.RunningJobRegistry>()));
             }

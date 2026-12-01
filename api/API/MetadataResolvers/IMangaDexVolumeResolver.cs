@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using API.Schema.SeriesContext;
 
-namespace API.MetadataResolvers.Interfaces;
+namespace API.MetadataResolvers;
 
 public interface IMangaDexVolumeResolver
 {

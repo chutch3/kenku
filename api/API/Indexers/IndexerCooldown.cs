@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using API.JobRuntime.Interfaces;
+using API.JobRuntime;
 
 namespace API.Indexers;
 

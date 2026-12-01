@@ -1,6 +1,6 @@
 using API.Schema.LibraryContext.LibraryConnectors;
 
-namespace API.LibraryServers.Interfaces;
+namespace API.LibraryServers;
 
 /// <summary>Talks to one kind of external library server (<see cref="Type"/>) for a configured <see cref="LibraryConnector"/>.</summary>
 public interface ILibraryServerClient

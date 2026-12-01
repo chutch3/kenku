@@ -1,6 +1,6 @@
 using API.Schema.JobsContext;
 
-namespace API.JobRuntime.Interfaces;
+namespace API.JobRuntime;
 
 /// <summary>
 /// Persistence seam for the job queue. An in-memory implementation backs the dispatcher's unit tests

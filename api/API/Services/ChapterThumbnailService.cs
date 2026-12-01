@@ -1,4 +1,4 @@
-using API.Services.Interfaces;
+using API.Services;
 using System.IO.Compression;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;

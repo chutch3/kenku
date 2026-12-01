@@ -7,7 +7,6 @@ using API.Tests.Unit.JobRuntime;
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
 using API.MetadataResolvers;
-using API.MetadataResolvers.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;

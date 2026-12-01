@@ -1,8 +1,8 @@
-using API.HttpRequesters.Interfaces;
+using API.HttpRequesters;
 using API;
 using API.Connectors;
 using API.Controllers;
-using API.Indexers.Interfaces;
+using API.Indexers;
 using Moq;
 using Xunit;
 

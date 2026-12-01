@@ -1,4 +1,4 @@
-using API.DownloadClients.Interfaces;
+using API.DownloadClients;
 using System.Text.Json;
 using log4net;
 

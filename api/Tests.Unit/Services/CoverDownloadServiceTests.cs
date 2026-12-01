@@ -1,8 +1,7 @@
 using API.Tests;
-using API.HttpRequesters.Interfaces;
+using API.HttpRequesters;
 using System.Net;
 using API;
-using API.HttpRequesters;
 using API.Connectors;
 using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;

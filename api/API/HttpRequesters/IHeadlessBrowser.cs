@@ -1,4 +1,4 @@
-namespace API.HttpRequesters.Interfaces;
+namespace API.HttpRequesters;
 
 /// <summary>
 /// Owns the shared headless-browser lifecycle, page pooling, and request policy. Connectors that need

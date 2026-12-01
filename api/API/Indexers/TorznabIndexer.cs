@@ -1,4 +1,4 @@
-using API.Indexers.Interfaces;
+using API.Indexers;
 using System.Xml.Linq;
 using log4net;
 

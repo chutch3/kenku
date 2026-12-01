@@ -1,4 +1,4 @@
-namespace API.HttpRequesters.Interfaces;
+namespace API.HttpRequesters;
 
 /// <summary>
 /// The page-driving primitives a connector's script gets inside <see cref="IHeadlessBrowser.DrivePageAsync{T}"/>.

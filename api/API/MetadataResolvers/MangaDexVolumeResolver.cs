@@ -1,4 +1,4 @@
-using API.MetadataResolvers.Interfaces;
+using API.MetadataResolvers;
 using API.Services;
 using System;
 using System.Collections.Generic;

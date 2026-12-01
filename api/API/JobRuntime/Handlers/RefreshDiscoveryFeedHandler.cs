@@ -1,5 +1,5 @@
 using API.Discovery;
-using API.JobRuntime.Interfaces;
+using API.JobRuntime;
 using API.Schema.DiscoveryContext;
 using API.Schema.JobsContext;
 using log4net;

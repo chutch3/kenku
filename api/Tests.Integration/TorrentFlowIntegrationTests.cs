@@ -1,13 +1,10 @@
-using API.Acquirers.Interfaces;
-using API.DownloadClients.Interfaces;
-using API.Indexers.Interfaces;
-using API;
 using API.Acquirers;
-using API.Extensions;
+using API.DownloadClients;
 using API.Indexers;
+using API;
+using API.Extensions;
 using API.Connectors;
 using API.HttpRequesters;
-using API.DownloadClients;
 using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

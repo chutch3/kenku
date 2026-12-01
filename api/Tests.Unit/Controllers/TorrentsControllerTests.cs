@@ -1,7 +1,6 @@
 using API.Controllers;
 using API.Controllers.Responses;
 using API.DownloadClients;
-using API.DownloadClients.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;

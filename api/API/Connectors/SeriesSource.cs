@@ -1,9 +1,8 @@
-using API.HttpRequesters.Interfaces;
+using API.HttpRequesters;
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.RegularExpressions;
 using API.Acquirers;
-using API.HttpRequesters;
 using API.Schema.SeriesContext;
 using HtmlAgilityPack;
 using log4net;

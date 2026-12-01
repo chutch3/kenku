@@ -1,4 +1,4 @@
-namespace API.Services.Interfaces;
+namespace API.Services;
 
 /// <summary>
 /// Raw result from AniList search, before scoring.

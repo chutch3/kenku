@@ -1,9 +1,8 @@
-using API.Indexers.Interfaces;
+using API.Indexers;
 using System.Net;
 using API;
 using API.Acquirers;
 using API.HttpRequesters;
-using API.Indexers;
 using API.Connectors;
 using API.Schema.SeriesContext;
 using Moq;

@@ -1,4 +1,3 @@
-using API.JobRuntime.Interfaces;
 using API.JobRuntime;
 using API.Schema.JobsContext;
 using Microsoft.Extensions.DependencyInjection;

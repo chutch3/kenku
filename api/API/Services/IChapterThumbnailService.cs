@@ -1,4 +1,4 @@
-namespace API.Services.Interfaces;
+namespace API.Services;
 
 /// <summary>
 /// Generates and caches chapter preview thumbnails from CBZ archive files.

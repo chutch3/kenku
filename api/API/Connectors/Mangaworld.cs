@@ -1,10 +1,9 @@
-using API.HttpRequesters.Interfaces;
-using API.Services.Interfaces;
+using API.HttpRequesters;
+using API.Services;
 using System.Text.RegularExpressions;
 using System.Text;
 using System.Globalization;
 using System.Web;
-using API.HttpRequesters;
 using API.Schema.SeriesContext;
 using HtmlAgilityPack;
 

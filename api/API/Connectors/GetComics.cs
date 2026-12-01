@@ -1,9 +1,7 @@
-using API.HttpRequesters.Interfaces;
+using API.HttpRequesters;
 using System.Text.RegularExpressions;
 using System.Web;
 using API.Acquirers;
-using API.Acquirers.Interfaces;
-using API.HttpRequesters;
 using API.Indexers;
 using API.Schema.SeriesContext;
 using HtmlAgilityPack;

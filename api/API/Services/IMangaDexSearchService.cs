@@ -1,4 +1,4 @@
-namespace API.Services.Interfaces;
+namespace API.Services;
 
 /// <summary>
 /// Searches MangaDex for manga by title.

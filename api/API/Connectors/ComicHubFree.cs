@@ -1,9 +1,8 @@
-using API.HttpRequesters.Interfaces;
+using API.HttpRequesters;
 using System.Text.RegularExpressions;
 using System.Web;
 using API.Acquirers;
 using SixLabors.ImageSharp;
-using API.HttpRequesters;
 using API.Schema.SeriesContext;
 using HtmlAgilityPack;
 

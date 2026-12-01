@@ -1,4 +1,4 @@
-namespace API.JobRuntime.Interfaces;
+namespace API.JobRuntime;
 
 /// <summary>
 /// One reconciler pass: compares what should be true with what is, and enqueues jobs for the difference.
