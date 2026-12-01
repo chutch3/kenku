@@ -2,6 +2,120 @@
 
 <!-- version list -->
 
+## v0.39.4 (2026-12-01)
+
+### Bug Fixes
+
+- Install native build toolchain in the web image stage
+  ([#146](https://github.com/chutch3/kenku/pull/146),
+  [`53df09a`](https://github.com/chutch3/kenku/commit/53df09a6d5cc2fa2a6674114d1fd8c03354e5a55))
+
+### Chores
+
+- Bump @iconify-json/lucide from 1.2.154 to 1.2.160 in /web/website
+  ([#110](https://github.com/chutch3/kenku/pull/110),
+  [`01e12c7`](https://github.com/chutch3/kenku/commit/01e12c7e4194d761d026f12ef667b7ceca3e3c75))
+
+- Bump @nuxt/ui from 4.12.0 to 4.13.1 in /web/website
+  ([#109](https://github.com/chutch3/kenku/pull/109),
+  [`750b83e`](https://github.com/chutch3/kenku/commit/750b83e29bbb5a4e9d4af2567255249d19e89b40))
+
+- Bump happy-dom from 20.9.0 to 21.0.4 in /web/website
+  ([#96](https://github.com/chutch3/kenku/pull/96),
+  [`a896a73`](https://github.com/chutch3/kenku/commit/a896a736b64f61163b1c44ad607e54b1f45b4059))
+
+- Bump Npgsql in the test project to match the API
+  ([`ceb6183`](https://github.com/chutch3/kenku/commit/ceb61833ad88af1f0599bf3f0b7f3c6324390871))
+
+- Bump nuxt-open-fetch from 0.13.5 to 0.13.9 in /web/website
+  ([#108](https://github.com/chutch3/kenku/pull/108),
+  [`1d9ad3f`](https://github.com/chutch3/kenku/commit/1d9ad3f9a9bde39b118a2daf00de5c6ce3ef0a39))
+
+- Bump PuppeteerSharp from 25.15.0 to 25.19.0
+  ([`3dfe2d7`](https://github.com/chutch3/kenku/commit/3dfe2d70b7a002c9c14f274402bcfaeeba054a7c))
+
+- Bump swashbuckle from 10.1.0 to 10.3.1
+  ([`bebbcf3`](https://github.com/chutch3/kenku/commit/bebbcf35c1152adc085c4499176e68f68da8cc2a))
+
+- Bump system.drawing.common from 10.0.2 to 10.0.15
+  ([`5e69eaf`](https://github.com/chutch3/kenku/commit/5e69eafe0cc9a8ce4a0a6a3c1aea99935cd01163))
+
+- Bump vitest from 4.1.8 to 5.1.0 in /web/website ([#94](https://github.com/chutch3/kenku/pull/94),
+  [`81d20c1`](https://github.com/chutch3/kenku/commit/81d20c16c70c88bde874d113b9939339a470e5ee))
+
+- Bump xunit.runner.visualstudio from 3.1.5 to 4.0.1
+  ([`af1b93a`](https://github.com/chutch3/kenku/commit/af1b93a0c79c148da4e5374011d6590e604d71bf))
+
+- Centralize dotnet build config and package versions
+  ([#133](https://github.com/chutch3/kenku/pull/133),
+  [`3a0cfed`](https://github.com/chutch3/kenku/commit/3a0cfed7aba8e454a49abd5f80a2ee596e173bdf))
+
+- Group dependabot minor and patch updates ([#138](https://github.com/chutch3/kenku/pull/138),
+  [`cfcdeac`](https://github.com/chutch3/kenku/commit/cfcdeac2f4a8a850fffc35c0159500b857fb222f))
+
+- Ignore microsoft major bumps until the move to net11
+  ([#156](https://github.com/chutch3/kenku/pull/156),
+  [`1eb510c`](https://github.com/chutch3/kenku/commit/1eb510ce83ef6f5fe424fb47d1bc92929db3fb67))
+
+- Ignore npgsql major bumps until the move to net11
+  ([#161](https://github.com/chutch3/kenku/pull/161),
+  [`61a8964`](https://github.com/chutch3/kenku/commit/61a8964bfb729de6c448b8775c3f7258caec4287))
+
+- Ignore swashbuckle major bumps until the move to net11
+  ([#170](https://github.com/chutch3/kenku/pull/170),
+  [`842e799`](https://github.com/chutch3/kenku/commit/842e799e94fa20af92cb20d0631ec7c4c25c89f5))
+
+- Ignore system major bumps until the move to net11
+  ([#166](https://github.com/chutch3/kenku/pull/166),
+  [`d81557a`](https://github.com/chutch3/kenku/commit/d81557a7bd7671dfe2086631f51426212e95be00))
+
+- Migrate solution to slnx ([#136](https://github.com/chutch3/kenku/pull/136),
+  [`a4a10de`](https://github.com/chutch3/kenku/commit/a4a10de5aa76123e6cf2d6b43e7cb25cacf919d1))
+
+- Replace the startup banner art with kenku ([#154](https://github.com/chutch3/kenku/pull/154),
+  [`0394d8d`](https://github.com/chutch3/kenku/commit/0394d8da259baca93fd185e8b1ca1b8145c365d5))
+
+- Use an unscoped commit prefix for dependabot ([#160](https://github.com/chutch3/kenku/pull/160),
+  [`22eaf3d`](https://github.com/chutch3/kenku/commit/22eaf3dd7b35a61ecb9505a94e9f6defbb6996da))
+
+- **deps**: Bump the nuxt group across 1 directory with 4 updates
+  ([#147](https://github.com/chutch3/kenku/pull/147),
+  [`0a2a231`](https://github.com/chutch3/kenku/commit/0a2a231b1a252a657456ffcc3e6e103ed205bff5))
+
+- **deps-dev**: Bump the lint-and-types group across 1 directory with 3 updates
+  ([#149](https://github.com/chutch3/kenku/pull/149),
+  [`b3adea0`](https://github.com/chutch3/kenku/commit/b3adea09768c25033e3924c8c9efab06ca78327c))
+
+- **deps-dev**: Bump the testing group across 1 directory with 2 updates
+  ([#148](https://github.com/chutch3/kenku/pull/148),
+  [`bf15c56`](https://github.com/chutch3/kenku/commit/bf15c56209255c9396027e95cd9dec44643a76e6))
+
+### Continuous Integration
+
+- Drop comments from the spec check step ([#153](https://github.com/chutch3/kenku/pull/153),
+  [`c1761fd`](https://github.com/chutch3/kenku/commit/c1761fd2ca9fdafc2e1942a217d0d710eedc2a04))
+
+- Fail when the committed OpenAPI spec is stale ([#153](https://github.com/chutch3/kenku/pull/153),
+  [`c1761fd`](https://github.com/chutch3/kenku/commit/c1761fd2ca9fdafc2e1942a217d0d710eedc2a04))
+
+- Skip startup tasks and image-build spec generation
+  ([#155](https://github.com/chutch3/kenku/pull/155),
+  [`f60d76f`](https://github.com/chutch3/kenku/commit/f60d76f544763b8e8067f31f5848a8a6aabd6af1))
+
+### Refactoring
+
+- Split tests into unit and integration projects ([#151](https://github.com/chutch3/kenku/pull/151),
+  [`240e562`](https://github.com/chutch3/kenku/commit/240e56208e77e4cff568549028ed07194920ab7a))
+
+### Testing
+
+- Name service tests after the method under test ([#132](https://github.com/chutch3/kenku/pull/132),
+  [`2837855`](https://github.com/chutch3/kenku/commit/2837855479a56d44fd4bda83583b2045d40f184a))
+
+- Start integration Postgres with Testcontainers ([#152](https://github.com/chutch3/kenku/pull/152),
+  [`d56c597`](https://github.com/chutch3/kenku/commit/d56c597102998f28310df0a112ec05d017c30a4e))
+
+
 ## v0.39.3 (2026-12-01)
 
 ### Bug Fixes
