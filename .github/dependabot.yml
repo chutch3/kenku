@@ -5,12 +5,16 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    commit-message:
+      prefix: "chore"
 
   # .NET backend
   - package-ecosystem: "nuget"
     directory: "/api"
     schedule:
       interval: "weekly"
+    commit-message:
+      prefix: "chore"
     groups:
       # Majors stay separate PRs; minor/patch bumps of one family land together.
       microsoft:
@@ -31,6 +35,9 @@ updates:
     directory: "/web/website"
     schedule:
       interval: "weekly"
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
     groups:
       nuxt:
         patterns: ["nuxt", "nuxt-*", "@nuxt/*", "@nuxtjs/*", "tailwindcss", "@tailwindcss/*", "@iconify-json/*"]
