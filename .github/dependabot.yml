@@ -11,12 +11,33 @@ updates:
     directory: "/api"
     schedule:
       interval: "weekly"
+    groups:
+      # Majors stay separate PRs; minor/patch bumps of one family land together.
+      microsoft:
+        patterns: ["Microsoft.*", "Npgsql*"]
+        update-types: ["minor", "patch"]
+      swashbuckle:
+        patterns: ["Swashbuckle.*"]
+        update-types: ["minor", "patch"]
+      testing:
+        patterns: ["xunit*", "Moq", "WireMock.Net", "coverlet.*"]
+        update-types: ["minor", "patch"]
 
   # Nuxt frontend
   - package-ecosystem: "npm"
     directory: "/web/website"
     schedule:
       interval: "weekly"
+    groups:
+      nuxt:
+        patterns: ["nuxt", "nuxt-*", "@nuxt/*", "@nuxtjs/*", "tailwindcss", "@tailwindcss/*", "@iconify-json/*"]
+        update-types: ["minor", "patch"]
+      testing:
+        patterns: ["vitest", "happy-dom", "@vue/test-utils", "@playwright/*"]
+        update-types: ["minor", "patch"]
+      lint-and-types:
+        patterns: ["eslint", "prettier", "typescript", "vue-tsc", "openapi-typescript", "postcss"]
+        update-types: ["minor", "patch"]
     ignore:
       # 13.x ships no prebuilt binary for the image's Alpine/Node build, so npm ci compiles it and fails.
       - dependency-name: "better-sqlite3"
