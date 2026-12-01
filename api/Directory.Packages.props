@@ -24,7 +24,7 @@
         <PackageVersion Include="Npgsql" Version="10.0.4" />
         <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
         <PackageVersion Include="PuppeteerSharp" Version="25.19.0" />
-        <PackageVersion Include="SixLabors.ImageSharp" Version="3.1.12" />
+        <PackageVersion Include="SixLabors.ImageSharp" Version="4.1.4" />
         <PackageVersion Include="Soenneker.Utils.String.NeedlemanWunsch" Version="4.0.1012" />
         <PackageVersion Include="Swashbuckle.AspNetCore" Version="10.3.1" />
         <PackageVersion Include="Swashbuckle.AspNetCore.Newtonsoft" Version="10.3.1" />
