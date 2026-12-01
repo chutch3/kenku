@@ -31,6 +31,7 @@ jobs:
       - name: Check the OpenAPI spec is up to date
         env:
           APP_DATA: ${{ runner.temp }}/kenku-appdata
+          Kenku__RunStartup: "false"
         run: |
           dotnet build ./API/API.csproj --configuration Release --no-restore -m:1
           git diff --exit-code -- API/openapi || { echo "::error::API_v2.json is stale; build the API locally and commit the regenerated spec"; exit 1; }
