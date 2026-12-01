@@ -9,6 +9,7 @@
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
         <PackageReference Include="Moq" />
         <PackageReference Include="Npgsql" />
+        <PackageReference Include="Testcontainers.PostgreSql" />
         <PackageReference Include="WireMock.Net" />
     </ItemGroup>
 

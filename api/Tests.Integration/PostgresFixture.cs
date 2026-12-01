@@ -1,17 +1,28 @@
 using Npgsql;
+using Testcontainers.PostgreSql;
 
 namespace API.Tests.Integration;
 
 /// <summary>
 /// Manages per-test Postgres database lifecycle. Each test creates an isolated database
-/// (kenku_test_&lt;guid&gt;) and drops it in teardown. Requires postgres running via docker-compose.test.yml.
-/// Set TEST_POSTGRES_CONNECTION_STRING to override the default localhost:5433 endpoint.
+/// (kenku_test_&lt;guid&gt;) and drops it in teardown. All tests in the run share one throwaway
+/// Postgres container, started on first use and removed by Testcontainers when the process exits.
+/// Set TEST_POSTGRES_CONNECTION_STRING to use an existing server instead of starting a container.
 /// </summary>
 public sealed class PostgresFixture : IAsyncLifetime
 {
-    public static readonly string AdminConnectionString =
-        Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION_STRING")
-        ?? "Host=localhost;Port=5433;Username=kenku;Password=kenku_test;Database=postgres";
+    private static readonly Lazy<Task<string>> Server = new(StartServerAsync);
+
+    private static async Task<string> StartServerAsync()
+    {
+        string? existing = Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION_STRING");
+        if (existing is not null)
+            return existing;
+
+        var container = new PostgreSqlBuilder("postgres:15-alpine").Build();
+        await container.StartAsync();
+        return container.GetConnectionString();
+    }
 
     public Task InitializeAsync() => Task.CompletedTask;
     public Task DisposeAsync() => Task.CompletedTask;
@@ -19,7 +30,7 @@ public sealed class PostgresFixture : IAsyncLifetime
     public async Task<string> CreateDatabaseAsync()
     {
         string name = $"kenku_test_{Guid.NewGuid():N}";
-        await using var conn = new NpgsqlConnection(AdminConnectionString);
+        await using var conn = new NpgsqlConnection(await Server.Value);
         await conn.OpenAsync();
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = $"CREATE DATABASE \"{name}\"";
@@ -29,7 +40,7 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     public async Task DropDatabaseAsync(string name)
     {
-        await using var conn = new NpgsqlConnection(AdminConnectionString);
+        await using var conn = new NpgsqlConnection(await Server.Value);
         await conn.OpenAsync();
         await using var kill = conn.CreateCommand();
         kill.CommandText = $"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{name}'";
@@ -41,7 +52,7 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     public string GetConnectionString(string dbName)
     {
-        var b = new NpgsqlConnectionStringBuilder(AdminConnectionString) { Database = dbName };
+        var b = new NpgsqlConnectionStringBuilder(Server.Value.Result) { Database = dbName };
         return b.ToString();
     }
 }

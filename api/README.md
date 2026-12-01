@@ -115,9 +115,10 @@ cd api
 dotnet restore                      # resolves the solution in this directory
 dotnet run --project API            # serves the API on :6531
 
-# Tests: unit tests need nothing; the integration suite needs Postgres on :5433 — the compose file provides it
+# Tests: unit tests need nothing; the integration suite starts its own throwaway Postgres
+# container (needs a local Docker daemon). To use an existing server instead, set
+# TEST_POSTGRES_CONNECTION_STRING to a superuser connection string.
 dotnet test Tests.Unit
-docker compose -f docker-compose.test.yml up -d
 dotnet test Tests.Integration
 ```
 

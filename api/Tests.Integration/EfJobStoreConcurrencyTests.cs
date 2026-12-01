@@ -14,7 +14,6 @@ public class PostgresCollectionDefinition { }
 /// <summary>
 /// Verifies that two concurrent Dispatcher instances claiming from the same Postgres database
 /// each get at most one job — no double-execution.
-/// Requires Postgres running via docker-compose.test.yml.
 /// </summary>
 [Collection("postgres")]
 public class EfJobStoreConcurrencyTests : IAsyncLifetime
