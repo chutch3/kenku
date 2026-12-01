@@ -24,7 +24,7 @@ RUN apk add --no-cache chromium krb5-libs
 # ---- Stage 3: build the API ----
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:$DOTNET-alpine AS build-env
 WORKDIR /src
-COPY api/Kenku.sln api/global.json api/Directory.Build.props api/Directory.Packages.props /src/
+COPY api/Kenku.slnx api/global.json api/Directory.Build.props api/Directory.Packages.props /src/
 COPY api/API/API.csproj /src/API/API.csproj
 RUN dotnet restore /src/API/API.csproj
 COPY api/ /src/

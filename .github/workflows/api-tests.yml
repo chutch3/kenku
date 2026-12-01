@@ -26,10 +26,10 @@ jobs:
           global-json-file: api/global.json
 
       - name: Restore dependencies
-        run: dotnet restore ./Kenku.sln
+        run: dotnet restore ./Kenku.slnx
 
       - name: Build the solution
-        run: dotnet build ./Kenku.sln --configuration Release --no-restore -p:DisableOpenApiGeneration=true -m:1
+        run: dotnet build ./Kenku.slnx --configuration Release --no-restore -p:DisableOpenApiGeneration=true -m:1
 
       # The headless-browser tests skip without a Chromium binary; give them one so CI runs them.
       - name: Set up Chrome
