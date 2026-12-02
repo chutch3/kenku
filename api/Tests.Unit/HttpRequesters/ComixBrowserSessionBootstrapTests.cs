@@ -1,5 +1,5 @@
 
-using API.Integrations.Sources;
+using API.Catalog.Sources;
 
 namespace API.Tests.Unit.HttpRequesters;
 

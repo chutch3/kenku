@@ -1,5 +1,5 @@
 using API;
-using API.Integrations.QBittorrent;
+using API.Downloads.QBittorrent;
 
 namespace API.Downloads;
 

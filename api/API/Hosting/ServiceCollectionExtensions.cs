@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using API;
 using API.Catalog.Sources;
 using API.Downloads;
-using API.Integrations.Sources;
 using API.Platform.Http;
 
 namespace API.Hosting;

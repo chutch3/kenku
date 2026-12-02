@@ -2,7 +2,7 @@ using System.Xml.Linq;
 using API.Discovery;
 using API.Platform.Http;
 
-namespace API.Integrations.Reddit;
+namespace API.Discovery.Reddit;
 
 /// <summary>Reddit's public Atom feeds. Reddit rate-limits aggressively (429), so callers cache and degrade.</summary>
 public class RedditFeedClient(HttpClient http) : IRedditFeedClient

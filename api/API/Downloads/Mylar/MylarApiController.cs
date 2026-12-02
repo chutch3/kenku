@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using API;
 using API.Platform.Auth;
 
-namespace API.Integrations.Mylar;
+namespace API.Downloads.Mylar;
 
 /// <summary>
 /// Emulates Mylar3's Prowlarr-facing application contract so Prowlarr can sync (push)

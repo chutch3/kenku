@@ -2,7 +2,7 @@ using System.Net;
 using System.Text;
 using API.Schema.SeriesContext;
 using API;
-using API.Integrations.Sources;
+using API.Catalog.Sources;
 using API.Platform.Http;
 using Moq;
 using Xunit;

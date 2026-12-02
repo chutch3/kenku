@@ -1,7 +1,7 @@
 using System.Net;
 using API.Schema.LibraryContext.LibraryConnectors;
 using API;
-using API.Integrations.Kavita;
+using API.Library.Kavita;
 using Xunit;
 
 namespace API.Tests.Unit.LibraryServers;

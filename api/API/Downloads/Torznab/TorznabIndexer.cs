@@ -2,7 +2,7 @@ using System.Xml.Linq;
 using log4net;
 using API.Downloads;
 
-namespace API.Integrations.Torznab;
+namespace API.Downloads.Torznab;
 
 /// <summary>
 /// A single Torznab/Newznab indexer. Works for any Torznab endpoint — a manually-added tracker,

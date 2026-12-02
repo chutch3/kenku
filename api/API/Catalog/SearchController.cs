@@ -5,7 +5,6 @@ using API;
 using API.Catalog.Dtos;
 using API.Catalog.Sources;
 using API.Downloads;
-using API.Integrations.Sources;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

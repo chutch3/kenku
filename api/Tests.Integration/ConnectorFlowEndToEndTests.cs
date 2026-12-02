@@ -4,7 +4,6 @@ using API.Schema.SeriesContext;
 using API;
 using API.Catalog;
 using API.Catalog.Sources;
-using API.Integrations.Sources;
 using API.Platform.Http;
 using API.Platform.Jobs;
 using Microsoft.EntityFrameworkCore;

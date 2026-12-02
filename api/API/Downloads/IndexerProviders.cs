@@ -1,5 +1,5 @@
 using API;
-using API.Integrations.Torznab;
+using API.Downloads.Torznab;
 
 namespace API.Downloads;
 

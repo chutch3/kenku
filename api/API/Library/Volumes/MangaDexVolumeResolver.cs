@@ -4,11 +4,10 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using API.Schema.SeriesContext;
-using API.Library.Volumes;
 using API.Platform.Http;
 using Newtonsoft.Json.Linq;
 
-namespace API.Integrations.Sources;
+namespace API.Library.Volumes;
 
 public class MangaDexVolumeResolver(HttpClient httpClient) : IMangaDexVolumeResolver
 {

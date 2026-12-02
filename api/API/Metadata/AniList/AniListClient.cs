@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using API.Discovery;
 using API.Metadata;
 
-namespace API.Integrations.AniList;
+namespace API.Metadata.AniList;
 
 /// <summary>
 /// AniList's public GraphQL endpoint — manga shelves, no API key. The edge client owns the HTTP;

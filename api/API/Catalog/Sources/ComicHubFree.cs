@@ -3,12 +3,11 @@ using System.Web;
 using SixLabors.ImageSharp;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Sources;
 using API.Downloads;
 using API.Platform.Http;
 using HtmlAgilityPack;
 
-namespace API.Integrations.Sources;
+namespace API.Catalog.Sources;
 
 /// <summary>
 /// ComicHubFree as a comic page-reader source: issues are chapters, each issue's pages are scraped

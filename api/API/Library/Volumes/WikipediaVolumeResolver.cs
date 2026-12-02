@@ -1,10 +1,9 @@
 using System.Text.RegularExpressions;
 using API.Schema.SeriesContext;
-using API.Library.Volumes;
 using API.Platform.Http;
 using Newtonsoft.Json.Linq;
 
-namespace API.Integrations.Wikipedia;
+namespace API.Library.Volumes;
 
 /// <summary>
 /// Resolves volumes from a Wikipedia "List of &lt;series&gt; chapters" article. These pages use the

@@ -4,7 +4,6 @@ using API.Schema.SeriesContext;
 using API;
 using API.Catalog.Sources;
 using API.Downloads;
-using API.Integrations.Sources;
 using API.Platform.Http;
 using Moq;
 using Xunit;

@@ -1,6 +1,6 @@
 using API.Schema.SeriesContext;
 using API;
-using API.Integrations.Wikipedia;
+using API.Library.Volumes;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;

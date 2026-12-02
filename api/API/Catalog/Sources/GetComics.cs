@@ -2,12 +2,11 @@ using System.Text.RegularExpressions;
 using System.Web;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Sources;
 using API.Downloads;
 using API.Platform.Http;
 using HtmlAgilityPack;
 
-namespace API.Integrations.Sources;
+namespace API.Catalog.Sources;
 
 /// <summary>
 /// GetComics.org as a direct-download comic source: the WordPress search is scraped, posts are

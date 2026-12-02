@@ -47,7 +47,7 @@ bool retVal = xyz?
 
 ### If you want to add a new source connector:
 
-1. Copy one of the existing connectors in `API/Integrations/Sources/`, or start from scratch and inherit from
+1. Copy one of the existing connectors in `API/Catalog/Sources/`, or start from scratch and inherit from
    `API.Catalog.Sources.SeriesSource` (override `SearchManga`, `GetMangaFromUrl`, `GetMangaFromId`,
    `GetChapters`, and `GetChapterImageUrls` for page-reader sources).
 2. Register it in `API/Hosting/ApplicationServiceCollectionExtensions.cs` as
@@ -74,18 +74,17 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 ### A broad overview of where is what:
 
 - `Program.cs`, `StartupTasks.cs` Application entry point and startup (migrations, seeding)
-- `Catalog/` Series, chapters and their endpoints; `Catalog/Sources/` holds the `SeriesSource` base class
-- `Library/` File libraries and library servers; `Library/Layout/` and `Library/Volumes/` for on-disk layout and volume handling
-- `Downloads/` Release search, selection and acquisition, download clients and torrent finalization
-- `Metadata/` External metadata matching and refresh
-- `Discovery/` Discover rails
+- `Catalog/` Series, chapters and their endpoints; `Catalog/Sources/` holds the `SeriesSource` base class and the source connectors
+- `Library/` File libraries and library servers (`Kavita/`, `Komga/`); `Layout/` and `Volumes/` for on-disk layout and volume handling
+- `Downloads/` Release search, selection and acquisition, download clients (`QBittorrent/`), indexers (`Torznab/`, `Mylar/`) and torrent finalization
+- `Metadata/` External metadata matching and refresh (`AniList/`)
+- `Discovery/` Discover rails (`Reddit/`)
 - `Notifications/`, `Maintenance/`, `Settings/` Notifications, cleanup and data moves, application settings
-- `Integrations/**` One folder per external system (MangaDex and the other source connectors under `Sources/`, AniList, Komga, Kavita, qBittorrent, Torznab, ...); nothing outside `Hosting/` depends on these
 - `Platform/` Shared infrastructure: `Jobs/` (job runtime), `Http/` (request strategies, challenge solving, rate limiting), `Auth/`
 - `Hosting/` Dependency-injection registration and Swagger configuration
 - `Schema/**`, `Migrations/**` Entity-Framework schema definitions and migrations
 
-Each feature folder keeps its controllers, `Dtos/`, request/response records, services, job handlers and reconcilers together.
+Each capability keeps its controllers, `Dtos/`, request/response records, services, job handlers and reconcilers together, with the clients for the external systems it talks to in a subfolder.
 
 ### How to test locally
 

@@ -2,7 +2,7 @@ using System.Net;
 using System.Text;
 using Xunit;
 using API.Downloads;
-using API.Integrations.QBittorrent;
+using API.Downloads.QBittorrent;
 
 namespace API.Tests.Unit.DownloadClients;
 

@@ -2,7 +2,7 @@ using System.Text.Json;
 using log4net;
 using API.Downloads;
 
-namespace API.Integrations.QBittorrent;
+namespace API.Downloads.QBittorrent;
 
 /// <summary>
 /// Talks to a qBittorrent instance via its Web API (v2). Login is session-cookie based and cached

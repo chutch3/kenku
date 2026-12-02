@@ -5,7 +5,6 @@ using API.Catalog;
 using API.Catalog.Dtos;
 using API.Catalog.Sources;
 using API.Downloads;
-using API.Integrations.Sources;
 using API.Platform;
 using API.Platform.Jobs;
 using Moq;

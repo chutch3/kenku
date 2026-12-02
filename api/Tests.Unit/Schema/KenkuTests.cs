@@ -4,7 +4,6 @@ using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext.MetadataFetchers;
 using API;
 using API.Catalog.Sources;
-using API.Integrations.Sources;
 using API.Platform.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

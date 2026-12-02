@@ -4,7 +4,6 @@ using API;
 using API.Catalog;
 using API.Catalog.Sources;
 using API.Downloads;
-using API.Integrations.Sources;
 using API.Platform.Http;
 
 namespace API.Tests.Unit.Connectors;

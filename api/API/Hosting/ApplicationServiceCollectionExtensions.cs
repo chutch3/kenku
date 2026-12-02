@@ -9,11 +9,9 @@ using API.Catalog;
 using API.Catalog.Sources;
 using API.Discovery;
 using API.Downloads;
-using API.Integrations.Kavita;
-using API.Integrations.Komga;
-using API.Integrations.Sources;
-using API.Integrations.Wikipedia;
 using API.Library;
+using API.Library.Kavita;
+using API.Library.Komga;
 using API.Library.Layout;
 using API.Library.Volumes;
 using API.Maintenance;
@@ -146,11 +144,11 @@ public static class ApplicationServiceCollectionExtensions
 
         // Discovery rails: edge clients own their HTTP; results cache for an hour per rail.
         services.AddSingleton<API.Discovery.DiscoveryCache>();
-        services.AddHttpClient<API.Metadata.IAniListClient, API.Integrations.AniList.AniListClient>();
+        services.AddHttpClient<API.Metadata.IAniListClient, API.Metadata.AniList.AniListClient>();
         // AniList's shelves as Discover rails — a standalone IDiscoveryRailProvider (AniList isn't a connector).
         services.AddSingleton<API.Discovery.IDiscoveryRailProvider, API.Discovery.AniListRailProvider>();
-        services.AddHttpClient<API.Discovery.IRedditFeedClient, API.Integrations.Reddit.RedditFeedClient>(
-            API.Integrations.Reddit.RedditFeedClient.ConfigureClient);
+        services.AddHttpClient<API.Discovery.IRedditFeedClient, API.Discovery.Reddit.RedditFeedClient>(
+            API.Discovery.Reddit.RedditFeedClient.ConfigureClient);
         services.AddSingleton<Kenku>();
         return services;
     }

@@ -1,6 +1,6 @@
 using System.Net;
 using API.Schema.LibraryContext.LibraryConnectors;
-using API.Integrations.Komga;
+using API.Library.Komga;
 using Xunit;
 
 namespace API.Tests.Unit.LibraryServers;

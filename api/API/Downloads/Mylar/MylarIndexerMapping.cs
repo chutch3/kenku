@@ -1,6 +1,6 @@
 using API;
 
-namespace API.Integrations.Mylar;
+namespace API.Downloads.Mylar;
 
 /// <summary>
 /// Translates between Kenku's <see cref="SyncedIndexerConfig"/> and the Mylar wire shape Prowlarr

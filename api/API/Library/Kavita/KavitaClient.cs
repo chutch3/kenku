@@ -7,7 +7,7 @@ using API.Platform;
 using log4net;
 using Newtonsoft.Json.Linq;
 
-namespace API.Integrations.Kavita;
+namespace API.Library.Kavita;
 
 /// <summary>Kavita: the connector's API key is exchanged for a JWT, sent as a bearer token on each call.</summary>
 public class KavitaClient(HttpClient http) : ILibraryServerClient

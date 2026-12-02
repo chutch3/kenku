@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using API.Integrations.Torznab;
+using API.Downloads.Torznab;
 using API.Platform;
 
 namespace API.Downloads;

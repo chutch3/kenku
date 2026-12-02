@@ -4,7 +4,7 @@ using API.Library;
 using log4net;
 using Newtonsoft.Json.Linq;
 
-namespace API.Integrations.Komga;
+namespace API.Library.Komga;
 
 /// <summary>Komga: the connector's API key is sent as <c>X-API-Key</c> on each call.</summary>
 public class KomgaClient(HttpClient http) : ILibraryServerClient

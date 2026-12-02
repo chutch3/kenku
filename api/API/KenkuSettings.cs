@@ -125,7 +125,7 @@ public class KenkuSettings
     /// <summary>
     /// Fallback comic category IDs for indexer searches, used ONLY for indexers that carry no
     /// categories of their own — an indexer's Prowlarr-synced / manually-configured categories take
-    /// precedence (see <see cref="API.Integrations.Torznab.TorznabIndexer"/>). Default 8000 is the Newznab
+    /// precedence (see <see cref="API.Downloads.Torznab.TorznabIndexer"/>). Default 8000 is the Newznab
     /// "Books" parent (the comics subcategory is 8030, and many trackers use their own IDs), so this
     /// is only a coarse last resort.
     /// </summary>

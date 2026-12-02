@@ -1,6 +1,6 @@
 using Xunit;
 using API.Discovery;
-using API.Integrations.Reddit;
+using API.Discovery.Reddit;
 
 namespace API.Tests.Unit.Discovery;
 
