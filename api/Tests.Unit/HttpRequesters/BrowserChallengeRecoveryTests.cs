@@ -1,4 +1,6 @@
-using API.HttpRequesters;
+
+using API;
+using API.Platform.Http;
 
 namespace API.Tests.Unit.HttpRequesters;
 

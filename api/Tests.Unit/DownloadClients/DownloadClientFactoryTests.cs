@@ -1,6 +1,7 @@
-using API.DownloadClients;
-using API;
 using Xunit;
+using API;
+using API.Downloads;
+using API.Integrations.QBittorrent;
 
 namespace API.Tests.Unit.DownloadClients;
 

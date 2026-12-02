@@ -1,8 +1,10 @@
-using API;
-using API.Controllers;
-using API.Controllers.DTOs;
-using API.JobRuntime;
 using API.Schema.SeriesContext;
+using API;
+using API.Catalog.Dtos;
+using API.Library.Volumes;
+using API.Library.Volumes.Dtos;
+using API.Platform;
+using API.Platform.Jobs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

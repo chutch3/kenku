@@ -1,12 +1,9 @@
-using API.Services;
-using API.Acquirers;
-using API.Controllers;
-using API.Controllers.Responses;
-using API.JobRuntime.Handlers;
-using API.Controllers.Requests;
-using API.Controllers.DTOs;
 using API.Schema.SeriesContext;
-using API.JobRuntime;
+using API.Catalog;
+using API.Catalog.Dtos;
+using API.Downloads;
+using API.Platform;
+using API.Platform.Jobs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -36,12 +33,12 @@ public class ChaptersControllerTests: IDisposable
     }
 
     private static ChaptersController CreateController(SeriesContext ctx, API.KenkuSettings? settings = null,
-        IEnumerable<API.Connectors.SeriesSource>? connectors = null)
+        IEnumerable<API.Catalog.Sources.SeriesSource>? connectors = null)
     {
         var testSettings = settings ?? new API.KenkuSettings { AppData = Path.GetTempPath() };
 
-        connectors ??= Enumerable.Empty<API.Connectors.SeriesSource>();
-        var mockThumbnailService = new Mock<API.Services.IChapterThumbnailService>();
+        connectors ??= Enumerable.Empty<API.Catalog.Sources.SeriesSource>();
+        var mockThumbnailService = new Mock<API.Catalog.IChapterThumbnailService>();
 
         var controller = new ChaptersController(ctx, testSettings, connectors, mockThumbnailService.Object);
         controller.ControllerContext = new ControllerContext
@@ -103,7 +100,7 @@ public class ChaptersControllerTests: IDisposable
 
         Assert.IsType<Ok>(result.Result);
         var job = Assert.Single(await store.GetAllAsync());
-        Assert.Equal(API.JobRuntime.Handlers.DownloadChapterHandler.Type, job.Type);
+        Assert.Equal(API.Downloads.DownloadChapterHandler.Type, job.Type);
         Assert.Contains("\"Force\":true", job.Payload);
     }
 
@@ -141,7 +138,7 @@ public class ChaptersControllerTests: IDisposable
 
         var result = await CreateController(ctx).GetChapters(manga.Key, null, 1, 10);
 
-        var ok = Assert.IsType<Ok<PagedResponse<API.Controllers.DTOs.Chapter>>>(result.Result);
+        var ok = Assert.IsType<Ok<PagedResponse<API.Catalog.Dtos.Chapter>>>(result.Result);
         var dtoChapter = Assert.Single(ok.Value.Data);
         var dtoSource = Assert.Single(dtoChapter.SourceIds);
         Assert.Equal("Cool Scans", dtoSource.ScanGroup);
@@ -163,7 +160,7 @@ public class ChaptersControllerTests: IDisposable
 
         var result = await CreateController(ctx).GetChapters(manga.Key, null, 1, 10);
 
-        var ok = Assert.IsType<Ok<PagedResponse<API.Controllers.DTOs.Chapter>>>(result.Result);
+        var ok = Assert.IsType<Ok<PagedResponse<API.Catalog.Dtos.Chapter>>>(result.Result);
         Assert.Equal(3, Assert.Single(ok.Value.Data).MissingPageCount);
     }
 
@@ -284,7 +281,7 @@ public class ChaptersControllerTests: IDisposable
         var filter = new ChapterFilterRecord(true, null, null, null);
         var response = await CreateController(ctx).GetChapters(manga.Key, filter, page: 1, pageSize: 10);
 
-        var okResult = Assert.IsType<Ok<PagedResponse<API.Controllers.DTOs.Chapter>>>(response.Result);
+        var okResult = Assert.IsType<Ok<PagedResponse<API.Catalog.Dtos.Chapter>>>(response.Result);
         var pagedData = okResult.Value;
 
         Assert.NotNull(pagedData);
@@ -305,7 +302,7 @@ public class ChaptersControllerTests: IDisposable
         }
         await ctx.SaveChangesAsync();
         var response = await CreateController(ctx).GetChapters(manga.Key, null, page: 1, pageSize: 10);
-        var okResult = Assert.IsType<Ok<API.Controllers.DTOs.PagedResponse<API.Controllers.DTOs.Chapter>>>(response.Result);
+        var okResult = Assert.IsType<Ok<API.Catalog.Dtos.PagedResponse<API.Catalog.Dtos.Chapter>>>(response.Result);
         var pagedData = okResult.Value;
 
         Assert.NotNull(pagedData);
@@ -325,7 +322,7 @@ public class ChaptersControllerTests: IDisposable
 
         var result = await CreateController(ctx).GetChapter(chapter.Key);
 
-        var okResult = Assert.IsType<Ok<API.Controllers.DTOs.Chapter>>(result.Result);
+        var okResult = Assert.IsType<Ok<API.Catalog.Dtos.Chapter>>(result.Result);
 
         Assert.NotNull(okResult.Value);
         Assert.Equal(chapter.Key, okResult.Value.Key);
@@ -403,7 +400,7 @@ public class ChaptersControllerTests: IDisposable
     }
 
     private sealed class ChoiceResolvingSource(API.KenkuSettings settings, ArchiveResolution resolution)
-        : API.Connectors.SeriesSource("FakeArchive", ["en"], ["fake.test"], "icon", settings), IArchiveUrlResolver
+        : API.Catalog.Sources.SeriesSource("FakeArchive", ["en"], ["fake.test"], "icon", settings), IArchiveUrlResolver
     {
         public override AcquisitionKind Kind => AcquisitionKind.DirectArchive;
         public Task<ArchiveResolution> ResolveArchiveUrl(API.Schema.SeriesContext.SourceId<API.Schema.SeriesContext.Chapter> chapter, CancellationToken ct) =>

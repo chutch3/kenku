@@ -1,11 +1,8 @@
-using API.DownloadClients;
-using API.JobRuntime.Reconcilers;
-using API;
-using API.Acquirers;
-using API.JobRuntime;
-using API.JobRuntime.Handlers;
-using API.Connectors;
 using API.Schema.SeriesContext;
+using API;
+using API.Catalog.Sources;
+using API.Downloads;
+using API.Platform.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;

@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using API;
+using API.Schema;
 using static System.IO.UnixFileMode;
 
 namespace API.Schema.SeriesContext;

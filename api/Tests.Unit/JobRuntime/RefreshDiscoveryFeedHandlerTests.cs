@@ -1,6 +1,6 @@
-using API.Discovery;
-using API.JobRuntime.Handlers;
 using API.Schema.DiscoveryContext;
+using API;
+using API.Discovery;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;

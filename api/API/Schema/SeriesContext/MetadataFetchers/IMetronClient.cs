@@ -1,3 +1,5 @@
+using API.Schema.SeriesContext;
+
 namespace API.Schema.SeriesContext.MetadataFetchers;
 
 /// <summary>

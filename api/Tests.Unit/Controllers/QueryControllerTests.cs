@@ -1,8 +1,8 @@
-using API.Controllers;
 using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext;
+using API.Catalog;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

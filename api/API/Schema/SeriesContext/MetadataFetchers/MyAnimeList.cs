@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using JikanDotNet;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using API.Schema.SeriesContext;
 
 namespace API.Schema.SeriesContext.MetadataFetchers;
 

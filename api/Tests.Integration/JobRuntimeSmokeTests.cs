@@ -1,12 +1,12 @@
-using API.JobRuntime;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using API.Controllers.DTOs;
-using API.JobRuntime.Handlers;
-using API.JobRuntime.Reconcilers;
 using API.Schema.JobsContext;
+using API.Catalog;
+using API.Downloads;
+using API.Platform.Jobs;
+using API.Platform.Jobs.Dtos;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using WireMock.Server;

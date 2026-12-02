@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using API.Schema.SeriesContext.MetadataFetchers;
+using API;
 using Xunit;
 
 namespace API.Tests.Unit.Schema.MetadataFetchers;

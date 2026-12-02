@@ -1,6 +1,6 @@
-using API.JobRuntime.Handlers;
 using API.Schema.JobsContext;
-using API.Services;
+using API;
+using API.Maintenance;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -92,7 +92,7 @@ public class JobRetentionTests : IAsyncLifetime
         var services = new ServiceCollection();
         services.AddScoped(_ => NewContext());
         services.AddScoped<CleanupService>();
-        services.AddSingleton<API.JobRuntime.IClock>(new FakeClock(now));
+        services.AddSingleton<API.Platform.IClock>(new FakeClock(now));
         services.AddSingleton(new KenkuSettings { CompletedJobRetentionDays = 1 });
         services.AddDbContext<API.Schema.SeriesContext.SeriesContext>(o => o.UseInMemoryDatabase(Guid.NewGuid().ToString()));
         services.AddDbContext<API.Schema.NotificationsContext.NotificationsContext>(o => o.UseInMemoryDatabase(Guid.NewGuid().ToString()));

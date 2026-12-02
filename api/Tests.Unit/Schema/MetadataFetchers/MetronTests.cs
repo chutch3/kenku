@@ -1,5 +1,4 @@
 using API.Schema.SeriesContext.MetadataFetchers;
-using API;
 using API.Schema.SeriesContext;
 using Microsoft.EntityFrameworkCore;
 using Moq;

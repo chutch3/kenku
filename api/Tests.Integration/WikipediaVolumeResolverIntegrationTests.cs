@@ -1,8 +1,6 @@
-using API.Services;
-using API.JobRuntime;
-using API.JobRuntime.Reconcilers;
 using API.Schema.SeriesContext;
-using API.MetadataResolvers;
+using API;
+using API.Integrations.Wikipedia;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;

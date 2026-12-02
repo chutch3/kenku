@@ -1,5 +1,5 @@
-using API.JobRuntime;
 using API.Schema.JobsContext;
+using API.Platform.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

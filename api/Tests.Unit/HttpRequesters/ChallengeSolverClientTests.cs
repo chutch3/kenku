@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
-using API.HttpRequesters;
+using API;
+using API.Platform.Http;
 
 namespace API.Tests.Unit.HttpRequesters;
 

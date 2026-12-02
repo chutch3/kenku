@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http;
 using API.Schema.SeriesContext;
-using API.MetadataResolvers;
+using API.Integrations.Sources;
 using Xunit;
 
 namespace API.Tests.Unit.MetadataResolvers;

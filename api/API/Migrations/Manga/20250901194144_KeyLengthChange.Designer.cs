@@ -341,14 +341,14 @@ namespace API.Migrations.Manga
                     b.HasDiscriminator().HasValue("ComickIo");
                 });
 
-            modelBuilder.Entity("API.Connectors.Global", b =>
+            modelBuilder.Entity("API.Integrations.Sources.Global", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 
                     b.HasDiscriminator().HasValue("Global");
                 });
 
-            modelBuilder.Entity("API.Connectors.MangaDex", b =>
+            modelBuilder.Entity("API.Integrations.Sources.MangaDex", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 

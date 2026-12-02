@@ -1,8 +1,7 @@
-using API.Services;
 using System.IO.Compression;
-using API;
-using API.Controllers;
 using API.Schema.SeriesContext;
+using API;
+using API.Catalog;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -51,7 +50,7 @@ public class ChapterPreviewTests : IDisposable
 
     private ChaptersController CreateController(SeriesContext ctx, IChapterThumbnailService? thumbnailService = null)
     {
-        var connectors = Enumerable.Empty<API.Connectors.SeriesSource>();
+        var connectors = Enumerable.Empty<API.Catalog.Sources.SeriesSource>();
         thumbnailService ??= new ChapterThumbnailService();
 
         var controller = new ChaptersController(ctx, _settings, connectors, thumbnailService);
@@ -188,7 +187,7 @@ public class ChapterPreviewTests : IDisposable
         var service = new ChapterThumbnailService();
 
         var controller = new ChaptersController(ctx, _settings,
-            Enumerable.Empty<API.Connectors.SeriesSource>(), service);
+            Enumerable.Empty<API.Catalog.Sources.SeriesSource>(), service);
         controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
         string cachePath = Path.Combine(_previewsDir, $"{chapter.Key}.jpg");

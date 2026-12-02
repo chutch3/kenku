@@ -2,19 +2,20 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using API.DownloadClients;
-using API.JobRuntime.Handlers;
-using API.JobRuntime;
 using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
+using API;
+using API.Catalog;
+using API.Downloads;
+using API.Platform.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using JobEntity = API.Schema.JobsContext.Job;
-using QueuedJob = API.Controllers.DTOs.QueuedJob;
-using SeriesRollup = API.Controllers.DTOs.SeriesRollup;
+using QueuedJob = API.Platform.Jobs.Dtos.QueuedJob;
+using SeriesRollup = API.Catalog.Dtos.SeriesRollup;
 
 namespace API.Tests.Integration;
 

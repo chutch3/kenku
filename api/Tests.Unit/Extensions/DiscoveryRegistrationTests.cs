@@ -1,7 +1,7 @@
-using API.Discovery;
-using API.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using API.Discovery;
+using API.Hosting;
 
 namespace API.Tests.Unit.Extensions;
 

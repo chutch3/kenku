@@ -1,4 +1,5 @@
-using API.Connectors;
+
+using API.Catalog.Sources;
 
 namespace API.Discovery;
 

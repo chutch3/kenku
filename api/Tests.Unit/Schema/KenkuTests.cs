@@ -1,10 +1,11 @@
-using API;
-using API.Connectors;
-using API.HttpRequesters;
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
 using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext.MetadataFetchers;
+using API;
+using API.Catalog.Sources;
+using API.Integrations.Sources;
+using API.Platform.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -46,9 +47,9 @@ public class KenkuTests
         services.AddDbContext<NotificationsContext>(o => o.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 
         // AddSeriesToContext enqueues a cover-download job through the runtime store.
-        services.AddSingleton<API.JobRuntime.IJobStore, API.JobRuntime.InMemoryJobStore>();
-        services.AddSingleton<API.JobRuntime.IClock, API.JobRuntime.SystemClock>();
-        services.AddScoped<API.JobRuntime.SeriesJobs>();
+        services.AddSingleton<API.Platform.Jobs.IJobStore, API.Platform.Jobs.InMemoryJobStore>();
+        services.AddSingleton<API.Platform.IClock, API.Platform.SystemClock>();
+        services.AddScoped<API.Catalog.SeriesJobs>();
 
         // 5. Register the Manager itself
         services.AddSingleton<Kenku>();

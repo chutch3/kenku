@@ -1,4 +1,5 @@
-﻿using API;
+﻿
+using API;
 
 namespace API.Tests.Unit.Schema;
 

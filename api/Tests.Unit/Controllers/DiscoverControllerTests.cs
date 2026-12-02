@@ -1,8 +1,9 @@
-using API.Connectors;
-using API.Controllers;
-using API.Discovery;
 using API.Schema.DiscoveryContext;
 using API.Tests.Unit.JobRuntime;
+using API;
+using API.Catalog.Sources;
+using API.Discovery;
+using API.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -26,7 +27,7 @@ public class DiscoverControllerTests
     private sealed class FakeRailSource(KenkuSettings s, List<DiscoveryEntry> entries, ContentType contentType = ContentType.Comic)
         : SeriesSource("FakeComics", ["en"], ["fake.test"], "icon", s), IDiscoveryRailProvider
     {
-        public override API.Acquirers.AcquisitionKind Kind => API.Acquirers.AcquisitionKind.DirectArchive;
+        public override API.Downloads.AcquisitionKind Kind => API.Downloads.AcquisitionKind.DirectArchive;
         public IReadOnlyList<DiscoveryRail> Rails => [new("fake-rail", "Fake", contentType, 1)];
         public Task<List<DiscoveryEntry>> GetRailAsync(string railId, CancellationToken ct) => Task.FromResult(entries);
         public override Task<(API.Schema.SeriesContext.Series, API.Schema.SeriesContext.SourceId<API.Schema.SeriesContext.Series>)[]> SearchSeries(string m) => throw new NotSupportedException();
@@ -40,7 +41,7 @@ public class DiscoverControllerTests
     private sealed class FakeImageSource(KenkuSettings s, byte[]? image)
         : SeriesSource("SeriesFake", ["en"], ["mangafake.test"], "icon", s)
     {
-        public override API.Acquirers.AcquisitionKind Kind => API.Acquirers.AcquisitionKind.ImageList;
+        public override API.Downloads.AcquisitionKind Kind => API.Downloads.AcquisitionKind.ImageList;
         public override Task<Stream?> DownloadImage(string imageUrl, CancellationToken ct) =>
             Task.FromResult<Stream?>(image is null ? null : new MemoryStream(image));
         public override Task<(API.Schema.SeriesContext.Series, API.Schema.SeriesContext.SourceId<API.Schema.SeriesContext.Series>)[]> SearchSeries(string m) => throw new NotSupportedException();

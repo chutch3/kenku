@@ -1,6 +1,6 @@
 using System.Net;
 using API.Schema.SeriesContext;
-using API.MetadataResolvers;
+using API.Integrations.Wikipedia;
 using Newtonsoft.Json.Linq;
 using Xunit;
 

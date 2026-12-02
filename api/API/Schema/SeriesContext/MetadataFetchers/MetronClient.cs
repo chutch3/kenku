@@ -1,4 +1,5 @@
 using API.Schema.SeriesContext.MetadataFetchers;
+using API;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;

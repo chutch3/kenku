@@ -1,5 +1,5 @@
-﻿using API.Connectors;
-using API.Schema.SeriesContext.MetadataFetchers;
+﻿using API.Schema.SeriesContext.MetadataFetchers;
+using API.Schema;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;

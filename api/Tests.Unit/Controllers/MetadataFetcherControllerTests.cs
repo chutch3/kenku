@@ -1,9 +1,8 @@
-using API;
-using API.Controllers;
 using API.Tests.Unit.Schema;
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
+using API.Metadata;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

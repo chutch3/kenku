@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using API.Schema;
 
 namespace API.Schema.JobsContext;
 

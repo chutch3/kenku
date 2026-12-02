@@ -1,5 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
+using API;
+using API.Schema;
 
 namespace API.Schema.SeriesContext;
 

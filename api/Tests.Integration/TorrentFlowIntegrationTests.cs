@@ -1,13 +1,10 @@
-using API.Acquirers;
-using API.DownloadClients;
-using API.Indexers;
-using API;
-using API.Extensions;
-using API.Connectors;
-using API.HttpRequesters;
 using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using API;
+using API.Downloads;
+using API.Hosting;
+using API.Platform.Http;
 
 namespace API.Tests.Integration;
 

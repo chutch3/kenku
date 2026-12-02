@@ -1,11 +1,9 @@
-using API.Controllers;
-using API.Controllers.Responses;
-using API.DownloadClients;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit;
+using API.Downloads;
 
 namespace API.Tests.Unit.Controllers;
 

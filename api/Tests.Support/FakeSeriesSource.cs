@@ -1,7 +1,8 @@
-using API.HttpRequesters;
-using API.Acquirers;
-using API.Connectors;
 using API.Schema.SeriesContext;
+using API;
+using API.Catalog.Sources;
+using API.Downloads;
+using API.Platform.Http;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 

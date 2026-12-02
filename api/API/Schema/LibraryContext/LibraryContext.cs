@@ -1,4 +1,5 @@
 ﻿using API.Schema.LibraryContext.LibraryConnectors;
+using API.Schema;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Schema.LibraryContext;

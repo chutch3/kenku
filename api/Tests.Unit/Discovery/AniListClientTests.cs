@@ -1,5 +1,6 @@
-using API.Discovery;
 using Xunit;
+using API.Discovery;
+using API.Integrations.AniList;
 
 namespace API.Tests.Unit.Discovery;
 

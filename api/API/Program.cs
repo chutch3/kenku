@@ -1,7 +1,4 @@
-using API.HttpRequesters;
 using System.Reflection;
-using API;
-using API.Extensions;
 using Asp.Versioning;
 using Asp.Versioning.Builder;
 using Asp.Versioning.Conventions;
@@ -10,6 +7,10 @@ using log4net.Config;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
 using Newtonsoft.Json.Converters;
+using API;
+using API.Hosting;
+using API.Integrations.Sources;
+using API.Platform.Http;
 
 string kenkuBanner =
     "\n\n" +

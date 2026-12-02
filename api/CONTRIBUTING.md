@@ -47,10 +47,10 @@ bool retVal = xyz?
 
 ### If you want to add a new source connector:
 
-1. Copy one of the existing connectors in `API/Connectors/`, or start from scratch and inherit from
-   `API.Connectors.SeriesSource` (override `SearchManga`, `GetMangaFromUrl`, `GetMangaFromId`,
+1. Copy one of the existing connectors in `API/Integrations/Sources/`, or start from scratch and inherit from
+   `API.Catalog.Sources.SeriesSource` (override `SearchManga`, `GetMangaFromUrl`, `GetMangaFromId`,
    `GetChapters`, and `GetChapterImageUrls` for page-reader sources).
-2. Register it in `API/Extensions/ApplicationServiceCollectionExtensions.cs` as
+2. Register it in `API/Hosting/ApplicationServiceCollectionExtensions.cs` as
    `services.AddSingleton<SeriesSource, YourConnector>();`. It is then picked up everywhere connectors
    are injected — search, discovery rails, and downloads. Connectors are DI services, not database
    entities, so no discriminator or migration is needed.
@@ -73,13 +73,19 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 
 ### A broad overview of where is what:
 
-- `Program.cs` Configuration for ASP.NET, Swagger (also in `NamedSwaggerGenOptions.cs`)
-- `Kenku.cs` Worker-Logic
-- `Connectors/**` Source connectors (page scrapers, direct-archive, and indexer-backed torrent sources)
-- `Schema/**` Entity-Framework Schema Definitions
-- `HttpRequesters/**` Networking-Clients for Scraping (HTTP/challenge-solver/Chromium request strategies)
-- `DownloadClients/**` Download-client integrations for release acquisition (qBittorrent)
-- `Controllers/**` ASP.NET Controllers (Endpoints)
+- `Program.cs`, `StartupTasks.cs` Application entry point and startup (migrations, seeding)
+- `Catalog/` Series, chapters and their endpoints; `Catalog/Sources/` holds the `SeriesSource` base class
+- `Library/` File libraries and library servers; `Library/Layout/` and `Library/Volumes/` for on-disk layout and volume handling
+- `Downloads/` Release search, selection and acquisition, download clients and torrent finalization
+- `Metadata/` External metadata matching and refresh
+- `Discovery/` Discover rails
+- `Notifications/`, `Maintenance/`, `Settings/` Notifications, cleanup and data moves, application settings
+- `Integrations/**` One folder per external system (MangaDex and the other source connectors under `Sources/`, AniList, Komga, Kavita, qBittorrent, Torznab, ...); nothing outside `Hosting/` depends on these
+- `Platform/` Shared infrastructure: `Jobs/` (job runtime), `Http/` (request strategies, challenge solving, rate limiting), `Auth/`
+- `Hosting/` Dependency-injection registration and Swagger configuration
+- `Schema/**`, `Migrations/**` Entity-Framework schema definitions and migrations
+
+Each feature folder keeps its controllers, `Dtos/`, request/response records, services, job handlers and reconcilers together.
 
 ### How to test locally
 

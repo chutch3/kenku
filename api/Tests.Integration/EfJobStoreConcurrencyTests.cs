@@ -1,6 +1,6 @@
-using API.JobRuntime;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
+using API.Platform.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -51,12 +51,12 @@ public class EfJobStoreConcurrencyTests : IAsyncLifetime
         var t1 = Task.Run(async () =>
         {
             using var scope = _app1.Services.CreateScope();
-            return await scope.ServiceProvider.GetRequiredService<API.JobRuntime.Dispatcher>().RunOnceAsync();
+            return await scope.ServiceProvider.GetRequiredService<API.Platform.Jobs.Dispatcher>().RunOnceAsync();
         });
         var t2 = Task.Run(async () =>
         {
             using var scope = _app2.Services.CreateScope();
-            return await scope.ServiceProvider.GetRequiredService<API.JobRuntime.Dispatcher>().RunOnceAsync();
+            return await scope.ServiceProvider.GetRequiredService<API.Platform.Jobs.Dispatcher>().RunOnceAsync();
         });
 
         bool[] claimed = await Task.WhenAll(t1, t2);

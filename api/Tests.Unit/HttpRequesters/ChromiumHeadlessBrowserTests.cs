@@ -1,5 +1,6 @@
-using API.HttpRequesters;
 using Xunit;
+using API;
+using API.Platform.Http;
 
 namespace API.Tests.Unit.HttpRequesters;
 

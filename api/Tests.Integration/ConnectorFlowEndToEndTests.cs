@@ -1,10 +1,12 @@
 using API.Tests;
-using API.JobRuntime;
 using System.Net;
-using API.Connectors;
-using API.HttpRequesters;
-using API.JobRuntime.Handlers;
 using API.Schema.SeriesContext;
+using API;
+using API.Catalog;
+using API.Catalog.Sources;
+using API.Integrations.Sources;
+using API.Platform.Http;
+using API.Platform.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;

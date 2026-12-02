@@ -1,4 +1,5 @@
 ﻿using API.Schema.NotificationsContext.NotificationConnectors;
+using API.Schema;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Schema.NotificationsContext;

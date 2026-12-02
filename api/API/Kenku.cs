@@ -1,9 +1,9 @@
 ﻿using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
-using API.Connectors;
-using API.HttpRequesters;
 using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
+using API.Catalog.Sources;
+using API.Platform.Http;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection; // Required for GetRequiredService
@@ -109,7 +109,7 @@ public class Kenku
 
         using (IServiceScope scope = _serviceProvider.CreateScope())
         {
-            await scope.ServiceProvider.GetRequiredService<JobRuntime.SeriesJobs>().EnqueueCoverAsync(result.Value.Item2, token);
+            await scope.ServiceProvider.GetRequiredService<Catalog.SeriesJobs>().EnqueueCoverAsync(result.Value.Item2, token);
         }
 
         return result;

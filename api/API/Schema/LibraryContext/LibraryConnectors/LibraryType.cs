@@ -3,12 +3,12 @@ namespace API.Schema.LibraryContext.LibraryConnectors;
 public enum LibraryType
 {
     /// <summary>
-    /// <seealso cref="LibraryServers.KomgaClient"/>
+    /// <seealso cref="Integrations.Komga.KomgaClient"/>
     /// </summary>
     Komga,
     
     /// <summary>
-    /// <seealso cref="LibraryServers.KavitaClient"/>
+    /// <seealso cref="Integrations.Kavita.KavitaClient"/>
     /// </summary>
     Kavita
 }
