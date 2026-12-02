@@ -44,4 +44,7 @@ public record NotificationConnector(string Name, string Url, string HttpMethod, 
     [Required]
     [Description("The Request Headers to use to send notifications")]
     public Dictionary<string, string> Headers { get; internal set; } = Headers;
+
+    public static NotificationConnector From(Schema.NotificationsContext.NotificationConnectors.NotificationConnector n) =>
+        new(n.Name, n.Url, n.HttpMethod, n.Body, n.Headers);
 }

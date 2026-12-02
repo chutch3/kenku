@@ -28,7 +28,7 @@ public class FileLibraryController(SeriesContext context) : ControllerBase
         if (await context.FileLibraries.ToListAsync(HttpContext.RequestAborted) is not { } result)
             return TypedResults.InternalServerError();
 
-        List<FileLibrary> fileLibraries = result.Select(f => new FileLibrary(f.Key, f.BasePath, f.LibraryName)).ToList();
+        List<FileLibrary> fileLibraries = result.Select(FileLibrary.From).ToList();
 
         return TypedResults.Ok(fileLibraries);
     }
@@ -47,7 +47,7 @@ public class FileLibraryController(SeriesContext context) : ControllerBase
         if(await context.FileLibraries.FirstOrDefaultAsync(l => l.Key == FileLibraryId, HttpContext.RequestAborted) is not { } library)
             return TypedResults.NotFound(nameof(FileLibraryId));
         
-        return TypedResults.Ok(new FileLibrary(library.Key, library.BasePath, library.LibraryName));
+        return TypedResults.Ok(FileLibrary.From(library));
     }
 
     /// <summary>

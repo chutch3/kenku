@@ -29,7 +29,7 @@ public class NotificationConnectorController(NotificationsContext context) : Con
         if(await context.NotificationConnectors.ToListAsync(HttpContext.RequestAborted) is not { } result)
             return TypedResults.InternalServerError();
 
-        List<NotificationConnector> notificationConnectors = result.Select(n => new NotificationConnector(n.Name, n.Url, n.HttpMethod, n.Body, n.Headers)).ToList();
+        List<NotificationConnector> notificationConnectors = result.Select(NotificationConnector.From).ToList();
 
         return TypedResults.Ok(notificationConnectors);
     }
@@ -48,7 +48,7 @@ public class NotificationConnectorController(NotificationsContext context) : Con
         if (await context.NotificationConnectors.FirstOrDefaultAsync(c => c.Name == Name, HttpContext.RequestAborted) is not { } connector)
             return TypedResults.NotFound(nameof(Name));
 
-        NotificationConnector notificationConnector = new NotificationConnector(connector.Name, connector.Url, connector.HttpMethod, connector.Body, connector.Headers);
+        NotificationConnector notificationConnector = NotificationConnector.From(connector);
 
         return TypedResults.Ok(notificationConnector);
     }

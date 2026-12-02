@@ -96,14 +96,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         if (await context.SeriesWithMetadata().Include(m => m.SourceIds).FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
         
-        IEnumerable<Dtos.SourceId<Series>> ids = manga.SourceIds.Select(id => Dtos.SourceId<Series>.From(id));
-        IEnumerable<Author> authors = manga.Authors.Select(a => new Author(a.Key, a.AuthorName));
-        IEnumerable<string> tags = manga.SeriesTags.Select(t => t.Tag);
-        IEnumerable<Link> links = manga.Links.Select(l => new Link(l.Key, l.LinkProvider, l.LinkUrl));
-        IEnumerable<AltTitle> altTitles = manga.AltTitles.Select(a => new AltTitle(a.Language, a.Title));
-        Series result = new (manga.Key, manga.Name, manga.Description, manga.ReleaseStatus, ids, manga.IgnoreChaptersBefore, manga.Year, manga.OriginalLanguage, authors, tags, links, altTitles, manga.LibraryId, manga.CoverUrl, manga.CoverFileNameInCache);
-        
-        return TypedResults.Ok(result);
+        return TypedResults.Ok(Series.From(manga));
     }
 
     /// <summary>
@@ -421,15 +414,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
                 .ToListAsync(HttpContext.RequestAborted) is not { } result)
             return TypedResults.InternalServerError();
 
-        return TypedResults.Ok(result.Select(m =>
-        {
-            IEnumerable<Dtos.SourceId<Series>> ids = m.SourceIds.Select(id => Dtos.SourceId<Series>.From(id));
-            IEnumerable<Author> authors = m.Authors.Select(a => new Author(a.Key, a.AuthorName));
-            IEnumerable<string> tags = m.SeriesTags.Select(t => t.Tag);
-            IEnumerable<Link> links = m.Links.Select(l => new Link(l.Key, l.LinkProvider, l.LinkUrl));
-            IEnumerable<AltTitle> altTitles = m.AltTitles.Select(a => new AltTitle(a.Language, a.Title));
-            return new Series(m.Key, m.Name, m.Description, m.ReleaseStatus, ids, m.IgnoreChaptersBefore, m.Year, m.OriginalLanguage, authors, tags, links, altTitles, m.LibraryId, m.CoverUrl, m.CoverFileNameInCache);
-        }).ToList());
+        return TypedResults.Ok(result.Select(m => Series.From(m)).ToList());
     }
     
     /// <summary>

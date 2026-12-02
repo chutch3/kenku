@@ -100,23 +100,7 @@ public class SearchController(
     {
         if (await LookupFromConnector(SeriesSourceName, ConnectorSeriesId) is not ({ } manga, { } id))
             return TypedResults.NotFound(nameof(ConnectorSeriesId));
-        IEnumerable<Dtos.SourceId<Dtos.Series>> ids =
-        [
-            Dtos.SourceId<Dtos.Series>.From(id)
-        ];
-        IEnumerable<Dtos.Author> authors = manga.Authors.Select(a => new Dtos.Author(a.Key, a.AuthorName));
-        IEnumerable<string> tags = manga.SeriesTags.Select(t => t.Tag);
-        IEnumerable<Dtos.Link> links = manga.Links.Select(l => new Dtos.Link(l.Key, l.LinkProvider, l.LinkUrl));
-        IEnumerable<Dtos.AltTitle> altTitles = manga.AltTitles.Select(a => new Dtos.AltTitle(a.Language, a.Title));
-
-        Dtos.Series result = new(
-            manga.Key, manga.Name, manga.Description, manga.ReleaseStatus, ids,
-            manga.IgnoreChaptersBefore, manga.Year, manga.OriginalLanguage,
-            authors, tags, links, altTitles,
-            FileLibraryId: manga.Library?.Key,
-            CoverUrl: manga.CoverUrl);
-
-        return TypedResults.Ok(result);
+        return TypedResults.Ok(Dtos.Series.From(manga, [Dtos.SourceId<Dtos.Series>.From(id)]));
     }
 
     /// <summary>

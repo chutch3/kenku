@@ -56,6 +56,12 @@ public sealed record Series(string Key, string Name, string Description, SeriesR
     [Required]
     [Description("Alt Titles of Series")]
     public IEnumerable<AltTitle> AltTitles { get; init; } = AltTitles;
-    
 
+    public static new Series From(Schema.SeriesContext.Series m) =>
+        From(m, m.SourceIds.Select(id => SourceId<Series>.From(id)));
+
+    public static Series From(Schema.SeriesContext.Series m, IEnumerable<SourceId<Series>> sourceIds) =>
+        new(m.Key, m.Name, m.Description, m.ReleaseStatus, sourceIds, m.IgnoreChaptersBefore, m.Year, m.OriginalLanguage,
+            m.Authors.Select(Author.From), m.SeriesTags.Select(t => t.Tag), m.Links.Select(Link.From),
+            m.AltTitles.Select(AltTitle.From), m.LibraryId, m.CoverUrl, m.CoverFileNameInCache);
 }
