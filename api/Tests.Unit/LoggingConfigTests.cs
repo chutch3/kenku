@@ -3,6 +3,7 @@ using log4net.Appender;
 using log4net.Config;
 using log4net.Repository;
 using Xunit;
+using API;
 
 namespace API.Tests.Unit;
 

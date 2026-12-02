@@ -1,9 +1,9 @@
 using System.Net;
-using API.JobRuntime.Handlers;
 using API.Notifications;
 using API.Schema.JobsContext;
 using API.Schema.NotificationsContext;
 using API.Schema.NotificationsContext.NotificationConnectors;
+using API;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

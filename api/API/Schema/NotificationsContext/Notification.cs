@@ -2,6 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using API;
+using API.Schema;
 
 namespace API.Schema.NotificationsContext;
 

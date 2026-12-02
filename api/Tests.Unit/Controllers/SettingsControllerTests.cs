@@ -1,10 +1,9 @@
-using API;
-using API.Controllers;
-using API.Controllers.Requests;
-using API.Controllers.DTOs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using API;
+using API.Downloads;
+using API.Settings;
 
 namespace API.Tests.Unit.Controllers;
 
@@ -41,9 +40,9 @@ public class SettingsControllerTests : IDisposable
         _settings.SyncedIndexers.Add(new SyncedIndexerConfig(1, "Nyaa", "http://p/1/api", "indexer-key", [7030], "torrent", true));
         _settings.DownloadClients.Add(new DownloadClientConfig(1, "qbit", DownloadClientType.QBittorrent, "http://qbit", "admin", "s3cret", "comics", true, 1));
 
-        var result = CreateController().GetSettings(new API.Indexers.IndexerCooldown(new API.JobRuntime.SystemClock()));
+        var result = CreateController().GetSettings(new API.Downloads.IndexerCooldown(new API.Platform.SystemClock()));
 
-        var ok = Assert.IsType<Ok<API.Controllers.Responses.SettingsResponse>>(result);
+        var ok = Assert.IsType<Ok<API.Settings.SettingsResponse>>(result);
         Assert.Equal(_settings.ApiKey, ok.Value!.ApiKey);
         Assert.Single(ok.Value.SyncedIndexers);
         Assert.Equal("Nyaa", ok.Value.SyncedIndexers[0].Name);
@@ -57,11 +56,11 @@ public class SettingsControllerTests : IDisposable
     [Fact]
     public void GetSettings_IncludesManualIndexers_WithoutTheApiKey()
     {
-        _settings.ManualIndexers.Add(new API.Indexers.ManualIndexerConfig("Nyaa", "http://nyaa/api", "secret-key", [7030]));
+        _settings.ManualIndexers.Add(new API.Downloads.ManualIndexerConfig("Nyaa", "http://nyaa/api", "secret-key", [7030]));
 
-        var result = CreateController().GetSettings(new API.Indexers.IndexerCooldown(new API.JobRuntime.SystemClock()));
+        var result = CreateController().GetSettings(new API.Downloads.IndexerCooldown(new API.Platform.SystemClock()));
 
-        var ok = Assert.IsType<Ok<API.Controllers.Responses.SettingsResponse>>(result);
+        var ok = Assert.IsType<Ok<API.Settings.SettingsResponse>>(result);
         var idx = Assert.Single(ok.Value!.ManualIndexers);
         Assert.Equal("Nyaa", idx.Name);
         Assert.Equal("http://nyaa/api", idx.Url);
@@ -102,7 +101,7 @@ public class SettingsControllerTests : IDisposable
     [Fact]
     public void RemoveManualIndexer_RemovesByName_Or404WhenMissing()
     {
-        _settings.ManualIndexers.Add(new API.Indexers.ManualIndexerConfig("Nyaa", "http://nyaa/api", "k", [7030]));
+        _settings.ManualIndexers.Add(new API.Downloads.ManualIndexerConfig("Nyaa", "http://nyaa/api", "k", [7030]));
 
         Assert.IsType<Ok>(CreateController().RemoveManualIndexer("Nyaa").Result);
         Assert.Empty(_settings.ManualIndexers);
@@ -272,7 +271,7 @@ public class SettingsControllerTests : IDisposable
     [Fact]
     public void SetMetron_PersistsCredentials()
     {
-        CreateController().SetMetron(new API.Controllers.Requests.SetMetronRecord { Username = "u", Password = "p" });
+        CreateController().SetMetron(new API.Metadata.SetMetronRecord { Username = "u", Password = "p" });
 
         Assert.Equal("u", _settings.MetronUsername);
         Assert.Equal("p", _settings.MetronPassword);
@@ -313,7 +312,7 @@ public class SettingsControllerTests : IDisposable
     [Fact]
     public void AddDownloadClient_WithBlankName_ReturnsBadRequest()
     {
-        var result = CreateController().AddDownloadClient(new API.Controllers.Requests.SetDownloadClientRecord(
+        var result = CreateController().AddDownloadClient(new API.Settings.SetDownloadClientRecord(
             0, "", DownloadClientType.QBittorrent, "http://qbit", null, null, null, true, 1));
 
         Assert.IsType<BadRequest>(result.Result);
@@ -324,10 +323,10 @@ public class SettingsControllerTests : IDisposable
     {
         Directory.CreateDirectory(_settings.WorkingDirectory);
 
-        var result = CreateController().AddDownloadClient(new API.Controllers.Requests.SetDownloadClientRecord(
+        var result = CreateController().AddDownloadClient(new API.Settings.SetDownloadClientRecord(
             0, "qbit", DownloadClientType.QBittorrent, "http://qbit", "u", "p", "comics", true, 1));
 
-        var ok = Assert.IsType<Ok<API.Controllers.Responses.DownloadClientResponse>>(result.Result);
+        var ok = Assert.IsType<Ok<API.Settings.DownloadClientResponse>>(result.Result);
         Assert.NotNull(ok.Value);
         Assert.True(ok.Value!.Id > 0);
         Assert.Single(_settings.DownloadClients);
@@ -352,7 +351,7 @@ public class SettingsControllerTests : IDisposable
         _settings.SyncedIndexers.Add(new SyncedIndexerConfig(1, "Nyaa", "http://p/1/api", "indexer-key", [7030], "torrent", true));
         _settings.MetronPassword = "metron-pw";
 
-        var ok = Assert.IsType<Ok<API.Controllers.Responses.SettingsResponse>>(CreateController().GetSettings(new API.Indexers.IndexerCooldown(new API.JobRuntime.SystemClock())));
+        var ok = Assert.IsType<Ok<API.Settings.SettingsResponse>>(CreateController().GetSettings(new API.Downloads.IndexerCooldown(new API.Platform.SystemClock())));
         string json = System.Text.Json.JsonSerializer.Serialize(ok.Value,
             new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
 
@@ -370,7 +369,7 @@ public class SettingsControllerTests : IDisposable
     {
         _settings.DownloadClients.Add(new DownloadClientConfig(1, "qbit", DownloadClientType.QBittorrent, "http://qbit", "admin", "s3cret", "comics", true, 1));
 
-        var ok = Assert.IsType<Ok<List<API.Controllers.Responses.DownloadClientResponse>>>(CreateController().GetDownloadClients());
+        var ok = Assert.IsType<Ok<List<API.Settings.DownloadClientResponse>>>(CreateController().GetDownloadClients());
         string json = System.Text.Json.JsonSerializer.Serialize(ok.Value,
             new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
 
@@ -479,7 +478,7 @@ public class SettingsControllerTests : IDisposable
         using var http = new HttpClient(new API.Tests.FakeHttpMessageHandler(_ => solverUp
             ? API.Tests.Unit.HttpRequesters.ChallengeSolverClientTests.Solved("prowlarr.servarr.com")
             : new HttpResponseMessage(System.Net.HttpStatusCode.BadGateway)));
-        using var solver = new API.HttpRequesters.ChallengeSolverClient(http, _settings);
+        using var solver = new API.Platform.Http.ChallengeSolverClient(http, _settings);
 
         Assert.IsType<Ok>((await CreateController().TestChallengeSolverReachable(solver)).Result);
         solverUp = false;

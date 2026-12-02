@@ -1,6 +1,5 @@
-using API.Indexers.Interfaces;
-using API.Indexers;
 using Xunit;
+using API.Downloads;
 
 namespace API.Tests.Unit.Indexers;
 

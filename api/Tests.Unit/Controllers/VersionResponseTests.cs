@@ -1,5 +1,5 @@
-using API.Controllers.Responses;
 using Xunit;
+using API.Hosting;
 
 namespace API.Tests.Unit.Controllers;
 

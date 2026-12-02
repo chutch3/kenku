@@ -1,5 +1,5 @@
-using API;
 using API.Schema.SeriesContext;
+using API;
 using Xunit;
 
 namespace API.Tests.Unit.Schema;

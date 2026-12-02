@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using API.Schema;
 
 namespace API.Schema.DiscoveryContext;
 

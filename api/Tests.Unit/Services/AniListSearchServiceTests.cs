@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http;
-using API.Services;
 using API.Tests;
+using API.Metadata;
 
 namespace API.Tests.Unit.Services;
 

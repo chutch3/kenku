@@ -1,10 +1,8 @@
 using API.Tests;
-using API.HttpRequesters.Interfaces;
 using System.Net;
-using API;
-using API.Connectors;
-using API.HttpRequesters;
 using API.Schema.SeriesContext;
+using API;
+using API.Platform.Http;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Xunit;

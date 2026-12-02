@@ -1,12 +1,10 @@
-using API.Services.Interfaces;
 using System.Collections.Concurrent;
 using System.IO.Compression;
-using API;
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
-using API.Services;
-using API.MetadataResolvers;
-using API.MetadataResolvers.Interfaces;
+using API;
+using API.Library.Volumes;
+using API.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -85,8 +83,8 @@ public class VolumeResolutionServiceTests : IDisposable
         _mangaContext.Series.Add(manga);
         _mangaContext.Chapters.Add(new Chapter(manga, "1", null, null) { Downloaded = true });
         await _mangaContext.SaveChangesAsync();
-        API.Connectors.SeriesSource[] connectors =
-            [new FakeSeriesSource("FakeComics", settings, contentType: API.Connectors.ContentType.Comic)];
+        API.Catalog.Sources.SeriesSource[] connectors =
+            [new FakeSeriesSource("FakeComics", settings, contentType: API.Catalog.Sources.ContentType.Comic)];
 
         await new VolumeResolutionService(settings, _mockMangaDexResolver.Object, _mockSearchService.Object,
                 connectors: connectors)

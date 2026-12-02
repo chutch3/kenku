@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using API.Schema.ActionsContext.Actions;
+using API.Schema;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Schema.ActionsContext;

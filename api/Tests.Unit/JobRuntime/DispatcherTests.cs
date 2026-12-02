@@ -1,6 +1,5 @@
-using API.JobRuntime.Interfaces;
-using API.JobRuntime;
 using API.Schema.JobsContext;
+using API.Platform.Jobs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

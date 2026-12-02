@@ -1,10 +1,11 @@
-using API.JobRuntime;
-using API.JobRuntime.Handlers;
-using API;
-using API.Controllers;
-using API.Controllers.DTOs;
 using API.Schema.SeriesContext;
-using API.Services;
+using API;
+using API.Library.Layout;
+using API.Library.Layout.Dtos;
+using API.Library.Volumes;
+using API.Library.Volumes.Dtos;
+using API.Platform;
+using API.Platform.Jobs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -407,7 +408,7 @@ public class VolumeControllerTests : IDisposable
         using var ctx = CreateContext();
         var (controller, _) = CreateController(ctx);
 
-        var result = await controller.PutLibraryLayout("nonexistent-id", new API.Controllers.Requests.PutLibraryLayoutRecord(API.Schema.SeriesContext.LibraryLayout.VolumeFolder));
+        var result = await controller.PutLibraryLayout("nonexistent-id", new API.Library.Layout.PutLibraryLayoutRecord(API.Schema.SeriesContext.LibraryLayout.VolumeFolder));
 
         Assert.IsType<NotFound<string>>(result.Result);
     }
@@ -423,9 +424,9 @@ public class VolumeControllerTests : IDisposable
         await ctx.SaveChangesAsync();
 
         var (controller, _) = CreateController(ctx);
-        var result = await controller.PutLibraryLayout(manga.Key, new API.Controllers.Requests.PutLibraryLayoutRecord(API.Schema.SeriesContext.LibraryLayout.VolumeFolder));
+        var result = await controller.PutLibraryLayout(manga.Key, new API.Library.Layout.PutLibraryLayoutRecord(API.Schema.SeriesContext.LibraryLayout.VolumeFolder));
 
-        Assert.IsType<Ok<API.Controllers.DTOs.LibraryLayoutResult>>(result.Result);
+        Assert.IsType<Ok<API.Library.Layout.Dtos.LibraryLayoutResult>>(result.Result);
 
         // Verify DB state persisted
         var updated = await ctx.Series.FindAsync(manga.Key);
@@ -449,9 +450,9 @@ public class VolumeControllerTests : IDisposable
         await ctx.SaveChangesAsync();
 
         var (controller, _) = CreateController(ctx);
-        var result = await controller.PutLibraryLayout(manga.Key, new API.Controllers.Requests.PutLibraryLayoutRecord(API.Schema.SeriesContext.LibraryLayout.VolumeFolder));
+        var result = await controller.PutLibraryLayout(manga.Key, new API.Library.Layout.PutLibraryLayoutRecord(API.Schema.SeriesContext.LibraryLayout.VolumeFolder));
 
-        var ok = Assert.IsType<Ok<API.Controllers.DTOs.LibraryLayoutResult>>(result.Result);
+        var ok = Assert.IsType<Ok<API.Library.Layout.Dtos.LibraryLayoutResult>>(result.Result);
         Assert.NotNull(ok.Value);
         // The layout field in the response should reflect what was set
         Assert.Equal("VolumeFolder", ok.Value!.Layout);
@@ -476,7 +477,7 @@ public class VolumeControllerTests : IDisposable
         await ctx.SaveChangesAsync();
 
         var (controller, jobStore) = CreateController(ctx);
-        await controller.PutLibraryLayout(manga.Key, new API.Controllers.Requests.PutLibraryLayoutRecord(API.Schema.SeriesContext.LibraryLayout.VolumeFolder));
+        await controller.PutLibraryLayout(manga.Key, new API.Library.Layout.PutLibraryLayoutRecord(API.Schema.SeriesContext.LibraryLayout.VolumeFolder));
 
         // No placement jobs should be enqueued
         Assert.Empty(await jobStore.GetAllAsync());

@@ -1,12 +1,11 @@
-using API.HttpRequesters.Interfaces;
-using API.HttpRequesters;
 using API.Schema.ActionsContext;
 using API.Schema.LibraryContext;
 using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext;
-using API.Services;
-using API.MetadataResolvers;
-using API.MetadataResolvers.Interfaces;
+using API;
+using API.Library.Volumes;
+using API.Metadata;
+using API.Platform.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -57,17 +56,17 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
     public IReadOnlyList<ITestJobHandler> ExtraJobHandlers { get; init; } = [];
 
     /// <summary>Extra connectors to register, so a download/sync job can be driven against a stubbed
-    /// <see cref="API.Connectors.SeriesSource"/> without real network.</summary>
-    public IReadOnlyList<API.Connectors.SeriesSource> ExtraConnectors { get; init; } = [];
+    /// <see cref="API.Catalog.Sources.SeriesSource"/> without real network.</summary>
+    public IReadOnlyList<API.Catalog.Sources.SeriesSource> ExtraConnectors { get; init; } = [];
 
     /// <summary>Optional clock override so a test can control backoff/lease/scheduling windows without real
     /// waits — the time "edge", swapped like the DB and network edges. When set, replaces the singleton
-    /// <see cref="API.JobRuntime.Interfaces.IClock"/> the dispatcher resolves.</summary>
-    public API.JobRuntime.Interfaces.IClock? Clock { get; init; }
+    /// <see cref="API.Platform.IClock"/> the dispatcher resolves.</summary>
+    public API.Platform.IClock? Clock { get; init; }
 
     /// <summary>Optional dispatcher concurrency caps, so fairness/concurrency behaviour is deterministic
     /// rather than derived from the host's CPU count. When set, the production-registered
-    /// <see cref="API.JobRuntime.Dispatcher"/> is replaced with one using these caps (same store/registry/clock).</summary>
+    /// <see cref="API.Platform.Jobs.Dispatcher"/> is replaced with one using these caps (same store/registry/clock).</summary>
     public (int GlobalCap, int PerResourceCap)? DispatcherCaps { get; init; }
 
     /// <summary>When true, reconcilers and the job pool hosted services run. Default false keeps tests
@@ -135,26 +134,26 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
 
             if (Clock is not null)
             {
-                services.RemoveAll<API.JobRuntime.Interfaces.IClock>();
+                services.RemoveAll<API.Platform.IClock>();
                 services.AddSingleton(Clock);
             }
 
             if (DispatcherCaps is { } caps)
             {
-                services.RemoveAll<API.JobRuntime.Dispatcher>();
-                services.AddScoped(sp => new API.JobRuntime.Dispatcher(
-                    sp.GetRequiredService<API.JobRuntime.Interfaces.IJobStore>(),
-                    sp.GetRequiredService<API.JobRuntime.HandlerRegistry>(),
+                services.RemoveAll<API.Platform.Jobs.Dispatcher>();
+                services.AddScoped(sp => new API.Platform.Jobs.Dispatcher(
+                    sp.GetRequiredService<API.Platform.Jobs.IJobStore>(),
+                    sp.GetRequiredService<API.Platform.Jobs.HandlerRegistry>(),
                     sp.GetRequiredService<IServiceScopeFactory>(),
-                    sp.GetRequiredService<API.JobRuntime.Interfaces.IClock>(),
+                    sp.GetRequiredService<API.Platform.IClock>(),
                     globalCap: caps.GlobalCap, perResourceCap: caps.PerResourceCap,
-                    running: sp.GetRequiredService<API.JobRuntime.RunningJobRegistry>()));
+                    running: sp.GetRequiredService<API.Platform.Jobs.RunningJobRegistry>()));
             }
 
             foreach (ITestJobHandler handler in ExtraJobHandlers)
-                services.AddSingleton(new API.JobRuntime.JobHandlerRegistration(handler.JobType, _ => handler));
+                services.AddSingleton(new API.Platform.Jobs.JobHandlerRegistration(handler.JobType, _ => handler));
 
-            foreach (API.Connectors.SeriesSource connector in ExtraConnectors)
+            foreach (API.Catalog.Sources.SeriesSource connector in ExtraConnectors)
                 services.AddSingleton(connector);
 
             ExtraServices?.Invoke(services);

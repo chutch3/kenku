@@ -1,7 +1,5 @@
-using API.Schema.SeriesContext.MetadataFetchers.Interfaces;
-using API;
-using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
+using API.Schema.SeriesContext;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;

@@ -1,6 +1,6 @@
-using API;
 using API.Schema.SeriesContext;
-using API.Services;
+using API;
+using API.Downloads;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

@@ -1,7 +1,7 @@
 using System.Net;
-using API;
-using API.Indexers;
 using API.Tests.Unit.JobRuntime;
+using API;
+using API.Downloads;
 using Xunit;
 
 namespace API.Tests.Unit.Indexers;

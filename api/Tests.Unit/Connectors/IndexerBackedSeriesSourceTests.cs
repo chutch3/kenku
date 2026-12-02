@@ -1,11 +1,9 @@
-using API.Indexers.Interfaces;
 using System.Net;
-using API;
-using API.Acquirers;
-using API.HttpRequesters;
-using API.Indexers;
-using API.Connectors;
 using API.Schema.SeriesContext;
+using API;
+using API.Catalog.Sources;
+using API.Downloads;
+using API.Platform.Http;
 using Moq;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;

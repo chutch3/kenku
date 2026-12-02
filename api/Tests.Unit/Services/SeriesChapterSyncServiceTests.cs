@@ -1,7 +1,8 @@
-using API.Connectors;
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
-using API.Services;
+using API;
+using API.Catalog;
+using API.Catalog.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;

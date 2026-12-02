@@ -1,7 +1,6 @@
 using System.Net;
 using API.Schema.SeriesContext;
-using API.MetadataResolvers;
-using API.MetadataResolvers.Interfaces;
+using API.Library.Volumes;
 using Newtonsoft.Json.Linq;
 using Xunit;
 

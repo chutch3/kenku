@@ -1,11 +1,9 @@
-using API.Controllers;
-using API.Controllers.DTOs;
-using API.Controllers.Requests;
-using API.JobRuntime;
-using API.JobRuntime.Interfaces;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Moq;
 using Xunit;
+using API.Platform;
+using API.Platform.Jobs;
+using API.Platform.Jobs.Dtos;
 using JobEntity = API.Schema.JobsContext.Job;
 
 namespace API.Tests.Unit.Controllers;

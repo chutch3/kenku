@@ -1,5 +1,5 @@
-using API.Discovery;
 using API.Tests.Unit.JobRuntime;
+using API.Discovery;
 using Xunit;
 
 namespace API.Tests.Unit.Discovery;

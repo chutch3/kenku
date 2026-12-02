@@ -1,10 +1,10 @@
-using API.JobRuntime;
 using System.Collections.Concurrent;
-using API.JobRuntime.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Xunit;
+using API;
+using API.Platform.Jobs;
 
 namespace API.Tests.Unit.JobRuntime;
 

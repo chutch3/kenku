@@ -1,8 +1,8 @@
-using API.Indexers.Interfaces;
 using API.Tests.Unit.JobRuntime;
+using API.Downloads;
+using API.Downloads.Torznab;
 using System.Net;
 using System.Text;
-using API.Indexers;
 using Xunit;
 
 namespace API.Tests.Unit.Indexers;

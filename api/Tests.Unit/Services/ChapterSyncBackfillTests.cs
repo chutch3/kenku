@@ -1,6 +1,6 @@
-using API.Connectors;
 using API.Schema.SeriesContext;
-using API.Services;
+using API.Catalog;
+using API.Catalog.Sources;
 using Xunit;
 
 namespace API.Tests.Unit.Services;

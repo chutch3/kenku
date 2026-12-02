@@ -1,10 +1,10 @@
-using API.HttpRequesters.Interfaces;
-using API;
-using API.Connectors;
-using API.Controllers;
-using API.Indexers.Interfaces;
 using Moq;
 using Xunit;
+using API;
+using API.Catalog;
+using API.Catalog.Sources;
+using API.Downloads;
+using API.Platform.Http;
 
 namespace API.Tests.Unit.Connectors;
 

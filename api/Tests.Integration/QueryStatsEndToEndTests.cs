@@ -5,7 +5,7 @@ using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using Stats = API.Controllers.DTOs.Stats;
+using Stats = API.Catalog.Dtos.Stats;
 
 namespace API.Tests.Integration;
 

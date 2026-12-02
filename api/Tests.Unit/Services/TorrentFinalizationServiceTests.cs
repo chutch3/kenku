@@ -1,12 +1,8 @@
-using API.DownloadClients.Interfaces;
 using System.IO.Compression;
-using API;
-using API.Acquirers;
-using API.DownloadClients;
-using API.Connectors;
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
-using API.Services;
+using API;
+using API.Downloads;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
@@ -132,7 +128,7 @@ public class TorrentFinalizationServiceTests : IDisposable
     {
         var (chapter, _) = await Seed("58", "59");
         string seriesKey = chapter.ParentSeries.Key;
-        string tag = API.Acquirers.PackTag.For(seriesKey, "magnet:?xt=urn:btih:pack");
+        string tag = API.Downloads.PackTag.For(seriesKey, "magnet:?xt=urn:btih:pack");
         string savePath = SavePathWithCbz(
             "Saga 058 (2018) (digital).cbz",
             "Saga 059 (2018) (digital).cbz",

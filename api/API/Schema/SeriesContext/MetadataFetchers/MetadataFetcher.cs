@@ -1,5 +1,6 @@
 using log4net;
 using Microsoft.EntityFrameworkCore;
+using API.Schema.SeriesContext;
 
 namespace API.Schema.SeriesContext.MetadataFetchers;
 

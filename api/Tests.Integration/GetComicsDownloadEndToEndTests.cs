@@ -1,11 +1,9 @@
 using API.Tests;
 using System.Net;
-using API;
-using API.JobRuntime;
-using API.JobRuntime.Handlers;
-using API.JobRuntime.Interfaces;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
+using API.Downloads;
+using API.Platform.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

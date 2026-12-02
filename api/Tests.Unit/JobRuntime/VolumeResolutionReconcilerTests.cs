@@ -1,7 +1,7 @@
-using API.JobRuntime.Reconcilers;
-using API.JobRuntime;
-using API.JobRuntime.Handlers;
 using API.Schema.SeriesContext;
+using API;
+using API.Library.Volumes;
+using API.Platform.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -99,9 +99,9 @@ public class VolumeResolutionReconcilerTests : IDisposable
         ctx.Chapters.Add(new Chapter(manga, "1", null, null));
         await ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
-        API.Connectors.SeriesSource[] connectors =
+        API.Catalog.Sources.SeriesSource[] connectors =
         [
-            new FakeSeriesSource("FakeComics", settings, contentType: API.Connectors.ContentType.Comic),
+            new FakeSeriesSource("FakeComics", settings, contentType: API.Catalog.Sources.ContentType.Comic),
             new FakeSeriesSource("FakeSeries", settings),
         ];
 

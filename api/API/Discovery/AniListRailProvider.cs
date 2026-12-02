@@ -1,5 +1,7 @@
-using API.Connectors;
-using API.JobRuntime.Interfaces;
+
+using API.Catalog.Sources;
+using API.Metadata;
+using API.Platform;
 
 namespace API.Discovery;
 

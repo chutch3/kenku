@@ -1,6 +1,7 @@
-using API.Connectors;
-using API.Discovery;
 using API.Tests.Unit.JobRuntime;
+using API.Catalog.Sources;
+using API.Discovery;
+using API.Metadata;
 using Moq;
 using Xunit;
 

@@ -222,7 +222,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Returns the latest API.Controllers.DTOs.Chapter of requested API.Schema.SeriesContext.Series",
+        "summary": "Returns the latest API.Catalog.Dtos.Chapter of requested API.Schema.SeriesContext.Series",
         "parameters": [
           {
             "name": "SeriesId",
@@ -267,7 +267,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Returns the latest API.Controllers.DTOs.Chapter of requested API.Schema.SeriesContext.Series that is downloaded",
+        "summary": "Returns the latest API.Catalog.Dtos.Chapter of requested API.Schema.SeriesContext.Series that is downloaded",
         "parameters": [
           {
             "name": "SeriesId",
@@ -334,7 +334,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Configure the API.Controllers.DTOs.Chapter cut-off for API.Schema.SeriesContext.Series",
+        "summary": "Configure the API.Catalog.Dtos.Chapter cut-off for API.Schema.SeriesContext.Series",
         "parameters": [
           {
             "name": "SeriesId",
@@ -347,7 +347,7 @@
           }
         ],
         "requestBody": {
-          "description": "Threshold (API.Controllers.DTOs.Chapter ChapterNumber)",
+          "description": "Threshold (API.Catalog.Dtos.Chapter ChapterNumber)",
           "content": {
             "application/json-patch+json; x-version=2.0": {
               "schema": {
@@ -410,12 +410,12 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Returns API.Controllers.DTOs.Chapter with ChapterId",
+        "summary": "Returns API.Catalog.Dtos.Chapter with ChapterId",
         "parameters": [
           {
             "name": "ChapterId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Chapter.Key",
+            "description": "API.Catalog.Dtos.Chapter.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -434,7 +434,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.Chapter with ChapterId not found",
+            "description": "API.Catalog.Dtos.Chapter with ChapterId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -449,12 +449,12 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Updates mutable metadata (API.Schema.SeriesContext.Chapter.FileName and API.Schema.SeriesContext.Chapter.VolumeNumber) on a API.Controllers.DTOs.Chapter",
+        "summary": "Updates mutable metadata (API.Schema.SeriesContext.Chapter.FileName and API.Schema.SeriesContext.Chapter.VolumeNumber) on a API.Catalog.Dtos.Chapter",
         "parameters": [
           {
             "name": "ChapterId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Chapter.Key",
+            "description": "API.Catalog.Dtos.Chapter.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -491,7 +491,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Controllers.DTOs.Chapter with ChapterId not found",
+            "description": "API.Catalog.Dtos.Chapter with ChapterId not found",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -516,12 +516,12 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Deletes API.Controllers.DTOs.Chapter with ChapterId",
+        "summary": "Deletes API.Catalog.Dtos.Chapter with ChapterId",
         "parameters": [
           {
             "name": "ChapterId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Chapter.Key",
+            "description": "API.Catalog.Dtos.Chapter.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -533,7 +533,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Controllers.DTOs.Chapter with ChapterId not found",
+            "description": "API.Catalog.Dtos.Chapter with ChapterId not found",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -550,12 +550,12 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Returns the API.Controllers.DTOs.SourceId`1 with API.Controllers.DTOs.SourceId`1.Key",
+        "summary": "Returns the API.Catalog.Dtos.SourceId`1 with API.Catalog.Dtos.SourceId`1.Key",
         "parameters": [
           {
             "name": "SeriesSourceIdId",
             "in": "path",
-            "description": "Key of API.Controllers.DTOs.SourceId`1",
+            "description": "Key of API.Catalog.Dtos.SourceId`1",
             "required": true,
             "schema": {
               "type": "string"
@@ -574,7 +574,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.SourceId`1 with SeriesSourceIdId not found",
+            "description": "API.Catalog.Dtos.SourceId`1 with SeriesSourceIdId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -589,12 +589,12 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Deletes the API.Controllers.DTOs.SourceId`1 with API.Controllers.DTOs.SourceId`1.Key",
+        "summary": "Deletes the API.Catalog.Dtos.SourceId`1 with API.Catalog.Dtos.SourceId`1.Key",
         "parameters": [
           {
             "name": "SeriesSourceIdId",
             "in": "path",
-            "description": "Key of API.Controllers.DTOs.SourceId`1",
+            "description": "Key of API.Catalog.Dtos.SourceId`1",
             "required": true,
             "schema": {
               "type": "string"
@@ -606,7 +606,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Controllers.DTOs.SourceId`1 with SeriesSourceIdId not found",
+            "description": "API.Catalog.Dtos.SourceId`1 with SeriesSourceIdId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -676,7 +676,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Forces a (re)download of a API.Controllers.DTOs.Chapter from its current download source, rebuilding even\nan on-disk chapter (the acquirer overwrites atomically). Used to recover a chapter that was saved\nwith missing pages once the source has the pages.",
+        "summary": "Forces a (re)download of a API.Catalog.Dtos.Chapter from its current download source, rebuilding even\nan on-disk chapter (the acquirer overwrites atomically). Used to recover a chapter that was saved\nwith missing pages once the source has the pages.",
         "parameters": [
           {
             "name": "ChapterId",
@@ -860,7 +860,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Enqueues a download pinned to one of the chapter's API.Controllers.Responses.DownloadOptionsResponse\noptions. The URL is re-validated against a live resolve, so a stale pick is rejected rather\nthan fetching something the post no longer offers.",
+        "summary": "Enqueues a download pinned to one of the chapter's API.Downloads.DownloadOptionsResponse\noptions. The URL is re-validated against a live resolve, so a stale pick is rejected rather\nthan fetching something the post no longer offers.",
         "parameters": [
           {
             "name": "ChapterSourceKey",
@@ -1109,7 +1109,7 @@
         "tags": [
           "Discover"
         ],
-        "summary": "Hot posts from the configured subreddits, served from the database cache kept fresh by\nAPI.JobRuntime.Handlers.RefreshDiscoveryFeedHandler — so the rail survives\nreddit rate-limiting with its last good batch.",
+        "summary": "Hot posts from the configured subreddits, served from the database cache kept fresh by\nAPI.Discovery.RefreshDiscoveryFeedHandler — so the rail survives\nreddit rate-limiting with its last good batch.",
         "responses": {
           "200": {
             "description": "",
@@ -1132,7 +1132,7 @@
         "tags": [
           "FileLibrary"
         ],
-        "summary": "Returns all API.Controllers.DTOs.FileLibrary",
+        "summary": "Returns all API.Library.Dtos.FileLibrary",
         "responses": {
           "200": {
             "description": "",
@@ -1156,9 +1156,9 @@
         "tags": [
           "FileLibrary"
         ],
-        "summary": "Creates new API.Controllers.DTOs.FileLibrary",
+        "summary": "Creates new API.Library.Dtos.FileLibrary",
         "requestBody": {
-          "description": "New API.Controllers.DTOs.FileLibrary to add",
+          "description": "New API.Library.Dtos.FileLibrary to add",
           "content": {
             "application/json-patch+json; x-version=2.0": {
               "schema": {
@@ -1214,12 +1214,12 @@
         "tags": [
           "FileLibrary"
         ],
-        "summary": "Returns API.Controllers.DTOs.FileLibrary with FileLibraryId",
+        "summary": "Returns API.Library.Dtos.FileLibrary with FileLibraryId",
         "parameters": [
           {
             "name": "FileLibraryId",
             "in": "path",
-            "description": "API.Controllers.DTOs.FileLibrary.Key",
+            "description": "API.Library.Dtos.FileLibrary.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -1238,7 +1238,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.FileLibrary with FileLibraryId not found.",
+            "description": "API.Library.Dtos.FileLibrary with FileLibraryId not found.",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -1258,7 +1258,7 @@
           {
             "name": "FileLibraryId",
             "in": "path",
-            "description": "API.Controllers.DTOs.FileLibrary.Key",
+            "description": "API.Library.Dtos.FileLibrary.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -1294,7 +1294,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Controllers.DTOs.FileLibrary with FileLibraryId not found.",
+            "description": "API.Library.Dtos.FileLibrary with FileLibraryId not found.",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -1324,7 +1324,7 @@
           {
             "name": "FileLibraryId",
             "in": "path",
-            "description": "API.Controllers.DTOs.FileLibrary.Key",
+            "description": "API.Library.Dtos.FileLibrary.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -1336,7 +1336,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Controllers.DTOs.FileLibrary with FileLibraryId not found.",
+            "description": "API.Library.Dtos.FileLibrary with FileLibraryId not found.",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -1390,7 +1390,7 @@
         },
         "responses": {
           "201": {
-            "description": "The enqueued API.Controllers.DTOs.QueuedJob.",
+            "description": "The enqueued API.Platform.Jobs.Dtos.QueuedJob.",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -1721,7 +1721,7 @@
         "tags": [
           "LibraryConnector"
         ],
-        "summary": "Gets all configured API.Controllers.DTOs.LibraryConnector",
+        "summary": "Gets all configured API.Library.Dtos.LibraryConnector",
         "responses": {
           "200": {
             "description": "",
@@ -1747,12 +1747,12 @@
         "tags": [
           "LibraryConnector"
         ],
-        "summary": "Returns API.Controllers.DTOs.LibraryConnector with LibraryConnectorId",
+        "summary": "Returns API.Library.Dtos.LibraryConnector with LibraryConnectorId",
         "parameters": [
           {
             "name": "LibraryConnectorId",
             "in": "path",
-            "description": "API.Controllers.DTOs.LibraryConnector.Key",
+            "description": "API.Library.Dtos.LibraryConnector.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -1771,7 +1771,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.LibraryConnector with LibraryConnectorId not found.",
+            "description": "API.Library.Dtos.LibraryConnector with LibraryConnectorId not found.",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -1786,7 +1786,7 @@
         "tags": [
           "LibraryConnector"
         ],
-        "summary": "Deletes API.Controllers.DTOs.LibraryConnector with LibraryConnectorId",
+        "summary": "Deletes API.Library.Dtos.LibraryConnector with LibraryConnectorId",
         "parameters": [
           {
             "name": "LibraryConnectorId",
@@ -1803,7 +1803,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Controllers.DTOs.LibraryConnector with LibraryConnectorId not found.",
+            "description": "API.Library.Dtos.LibraryConnector with LibraryConnectorId not found.",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -1830,7 +1830,7 @@
         "tags": [
           "LibraryConnector"
         ],
-        "summary": "Creates a new Kavita API.Controllers.DTOs.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
+        "summary": "Creates a new Kavita API.Library.Dtos.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
         "requestBody": {
           "description": "",
           "content": {
@@ -1905,7 +1905,7 @@
         "tags": [
           "LibraryConnector"
         ],
-        "summary": "Creates a new Komga API.Controllers.DTOs.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
+        "summary": "Creates a new Komga API.Library.Dtos.LibraryConnector (<seealso cref=\"T:API.Schema.LibraryContext.LibraryConnectors.LibraryConnector\" />)",
         "requestBody": {
           "description": "",
           "content": {
@@ -2830,7 +2830,7 @@
         "tags": [
           "NotificationConnector"
         ],
-        "summary": "Gets all configured API.Controllers.DTOs.NotificationConnector",
+        "summary": "Gets all configured API.Notifications.Dtos.NotificationConnector",
         "responses": {
           "200": {
             "description": "",
@@ -2854,7 +2854,7 @@
         "tags": [
           "NotificationConnector"
         ],
-        "summary": "Creates a new API.Controllers.DTOs.NotificationConnector",
+        "summary": "Creates a new API.Notifications.Dtos.NotificationConnector",
         "description": "Formatting placeholders: \"%title\" and \"%text\" can be placed in url, header-values and body and will be replaced when notifications are sent",
         "requestBody": {
           "content": {
@@ -2902,7 +2902,7 @@
             }
           },
           "200": {
-            "description": "ID of the new API.Controllers.DTOs.NotificationConnector"
+            "description": "ID of the new API.Notifications.Dtos.NotificationConnector"
           }
         }
       }
@@ -2912,12 +2912,12 @@
         "tags": [
           "NotificationConnector"
         ],
-        "summary": "Returns API.Controllers.DTOs.NotificationConnector with requested Name",
+        "summary": "Returns API.Notifications.Dtos.NotificationConnector with requested Name",
         "parameters": [
           {
             "name": "Name",
             "in": "path",
-            "description": "API.Controllers.DTOs.NotificationConnector.Name",
+            "description": "API.Notifications.Dtos.NotificationConnector.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -2936,7 +2936,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.NotificationConnector with Name not found",
+            "description": "API.Notifications.Dtos.NotificationConnector with Name not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -2951,12 +2951,12 @@
         "tags": [
           "NotificationConnector"
         ],
-        "summary": "Deletes the API.Controllers.DTOs.NotificationConnector with the requested Name",
+        "summary": "Deletes the API.Notifications.Dtos.NotificationConnector with the requested Name",
         "parameters": [
           {
             "name": "Name",
             "in": "path",
-            "description": "API.Controllers.DTOs.NotificationConnector.Name",
+            "description": "API.Notifications.Dtos.NotificationConnector.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -2968,7 +2968,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Controllers.DTOs.NotificationConnector with Name not found",
+            "description": "API.Notifications.Dtos.NotificationConnector with Name not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -2995,7 +2995,7 @@
         "tags": [
           "NotificationConnector"
         ],
-        "summary": "Creates a new Gotify-API.Controllers.DTOs.NotificationConnector",
+        "summary": "Creates a new Gotify-API.Notifications.Dtos.NotificationConnector",
         "description": "Priority needs to be between 0 and 10",
         "requestBody": {
           "content": {
@@ -3043,7 +3043,7 @@
             }
           },
           "200": {
-            "description": "ID of the new API.Controllers.DTOs.NotificationConnector"
+            "description": "ID of the new API.Notifications.Dtos.NotificationConnector"
           }
         }
       }
@@ -3053,7 +3053,7 @@
         "tags": [
           "NotificationConnector"
         ],
-        "summary": "Creates a new Ntfy-API.Controllers.DTOs.NotificationConnector",
+        "summary": "Creates a new Ntfy-API.Notifications.Dtos.NotificationConnector",
         "description": "Priority needs to be between 1 and 5",
         "requestBody": {
           "content": {
@@ -3101,7 +3101,7 @@
             }
           },
           "200": {
-            "description": "ID of the new API.Controllers.DTOs.NotificationConnector"
+            "description": "ID of the new API.Notifications.Dtos.NotificationConnector"
           }
         }
       }
@@ -3111,7 +3111,7 @@
         "tags": [
           "NotificationConnector"
         ],
-        "summary": "Creates a new Pushover-API.Controllers.DTOs.NotificationConnector",
+        "summary": "Creates a new Pushover-API.Notifications.Dtos.NotificationConnector",
         "description": "https://pushover.net/api",
         "requestBody": {
           "content": {
@@ -3159,7 +3159,7 @@
             }
           },
           "200": {
-            "description": "ID of the new API.Controllers.DTOs.NotificationConnector"
+            "description": "ID of the new API.Notifications.Dtos.NotificationConnector"
           }
         }
       }
@@ -3169,12 +3169,12 @@
         "tags": [
           "Query"
         ],
-        "summary": "Returns the API.Controllers.DTOs.Author with AuthorId",
+        "summary": "Returns the API.Catalog.Dtos.Author with AuthorId",
         "parameters": [
           {
             "name": "AuthorId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Author.Key",
+            "description": "API.Catalog.Dtos.Author.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -3193,7 +3193,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.Author with AuthorId not found",
+            "description": "API.Catalog.Dtos.Author with AuthorId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -3230,12 +3230,12 @@
         "tags": [
           "Search"
         ],
-        "summary": "Initiate a search for a API.Schema.SeriesContext.Series on API.Connectors.SeriesSource with searchTerm",
+        "summary": "Initiate a search for a API.Schema.SeriesContext.Series on API.Catalog.Dtos.SeriesSource with searchTerm",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Connectors.SeriesSource.Name",
+            "description": "API.Catalog.Dtos.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -3270,7 +3270,7 @@
         ],
         "responses": {
           "200": {
-            "description": "API.Controllers.DTOs.MinimalSeries exert of API.Schema.SeriesContext.Series",
+            "description": "API.Catalog.Dtos.MinimalSeries exert of API.Schema.SeriesContext.Series",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -3283,7 +3283,7 @@
             }
           },
           "404": {
-            "description": "API.Connectors.SeriesSource with Name not found",
+            "description": "API.Catalog.Dtos.SeriesSource with Name not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -3313,7 +3313,7 @@
             }
           },
           "412": {
-            "description": "API.Connectors.SeriesSource with Name is disabled"
+            "description": "API.Catalog.Dtos.SeriesSource with Name is disabled"
           }
         }
       }
@@ -3323,12 +3323,12 @@
         "tags": [
           "Search"
         ],
-        "summary": "Returns full API.Schema.SeriesContext.Series detail from a API.Connectors.SeriesSource by its site ID, without saving to the database",
+        "summary": "Returns full API.Schema.SeriesContext.Series detail from a API.Catalog.Dtos.SeriesSource by its site ID, without saving to the database",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Connectors.SeriesSource.Name",
+            "description": "API.Catalog.Dtos.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -3345,7 +3345,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Full API.Controllers.DTOs.Series detail",
+            "description": "Full API.Catalog.Dtos.Series detail",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -3372,12 +3372,12 @@
         "tags": [
           "Search"
         ],
-        "summary": "Live chapter list from a API.Connectors.SeriesSource, without saving anything — lets the add flow\nshow what a source will actually yield before the user commits to it.",
+        "summary": "Live chapter list from a API.Catalog.Dtos.SeriesSource, without saving anything — lets the add flow\nshow what a source will actually yield before the user commits to it.",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Connectors.SeriesSource.Name",
+            "description": "API.Catalog.Dtos.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -3434,7 +3434,7 @@
         "tags": [
           "Search"
         ],
-        "summary": "Returns API.Schema.SeriesContext.Series from the API.Connectors.SeriesSource associated with url",
+        "summary": "Returns API.Schema.SeriesContext.Series from the API.Catalog.Dtos.SeriesSource associated with url",
         "parameters": [
           {
             "name": "url",
@@ -3447,7 +3447,7 @@
         ],
         "responses": {
           "200": {
-            "description": "API.Controllers.DTOs.MinimalSeries exert of API.Schema.SeriesContext.Series.",
+            "description": "API.Catalog.Dtos.MinimalSeries exert of API.Schema.SeriesContext.Series.",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -3484,10 +3484,10 @@
         "tags": [
           "Series"
         ],
-        "summary": "Returns all cached API.Controllers.DTOs.Series",
+        "summary": "Returns all cached API.Catalog.Dtos.Series",
         "responses": {
           "200": {
-            "description": "API.Controllers.DTOs.MinimalSeries exert of API.Schema.SeriesContext.Series. Use M:API.Controllers.SeriesController.GetSeries(System.String) for more information",
+            "description": "API.Catalog.Dtos.MinimalSeries exert of API.Schema.SeriesContext.Series. Use M:API.Catalog.SeriesController.GetSeries(System.String) for more information",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -3510,10 +3510,10 @@
         "tags": [
           "Series"
         ],
-        "summary": "Returns all API.Schema.SeriesContext.Series that are being downloaded from at least one API.Connectors.SeriesSource",
+        "summary": "Returns all API.Schema.SeriesContext.Series that are being downloaded from at least one API.Catalog.Sources.SeriesSource",
         "responses": {
           "200": {
-            "description": "API.Controllers.DTOs.MinimalSeries exert of API.Schema.SeriesContext.Series. Use M:API.Controllers.SeriesController.GetSeries(System.String) for more information",
+            "description": "API.Catalog.Dtos.MinimalSeries exert of API.Schema.SeriesContext.Series. Use M:API.Catalog.SeriesController.GetSeries(System.String) for more information",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -3539,7 +3539,7 @@
         "summary": "Per-series operational rollup: actual download progress, live job counts, and the most recent\nfailure — the data the library badge derives its state from.",
         "responses": {
           "200": {
-            "description": "One API.Controllers.DTOs.SeriesRollup per series.",
+            "description": "One API.Catalog.Dtos.SeriesRollup per series.",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -3583,7 +3583,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.Series with SeriesId not found",
+            "description": "API.Catalog.Dtos.Series with SeriesId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -3598,12 +3598,12 @@
         "tags": [
           "Series"
         ],
-        "summary": "Delete API.Controllers.DTOs.Series with SeriesId",
+        "summary": "Delete API.Catalog.Dtos.Series with SeriesId",
         "parameters": [
           {
             "name": "SeriesId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Series.Key",
+            "description": "API.Catalog.Dtos.Series.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -3615,7 +3615,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Controllers.DTOs.Series with SeriesId not found",
+            "description": "API.Catalog.Dtos.Series with SeriesId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -3642,12 +3642,12 @@
         "tags": [
           "Series"
         ],
-        "summary": "Merge two API.Controllers.DTOs.Series into one. THIS IS NOT REVERSIBLE!",
+        "summary": "Merge two API.Catalog.Dtos.Series into one. THIS IS NOT REVERSIBLE!",
         "parameters": [
           {
             "name": "SeriesIdFrom",
             "in": "path",
-            "description": "API.Controllers.DTOs.Series.Key of API.Controllers.DTOs.Series merging data from (getting deleted)",
+            "description": "API.Catalog.Dtos.Series.Key of API.Catalog.Dtos.Series merging data from (getting deleted)",
             "required": true,
             "schema": {
               "type": "string"
@@ -3656,7 +3656,7 @@
           {
             "name": "SeriesIdInto",
             "in": "path",
-            "description": "API.Controllers.DTOs.Series.Key of API.Controllers.DTOs.Series merging data into",
+            "description": "API.Catalog.Dtos.Series.Key of API.Catalog.Dtos.Series merging data into",
             "required": true,
             "schema": {
               "type": "string"
@@ -3668,7 +3668,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Controllers.DTOs.Series with SeriesIdFrom or SeriesIdInto not found",
+            "description": "API.Catalog.Dtos.Series with SeriesIdFrom or SeriesIdInto not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -3685,13 +3685,13 @@
         "tags": [
           "Series"
         ],
-        "summary": "Returns Cover of API.Controllers.DTOs.Series with SeriesId",
+        "summary": "Returns Cover of API.Catalog.Dtos.Series with SeriesId",
         "description": "Sent with `Cache-Control: no-cache`: a refreshed cover keeps its URL, so browsers must\n            revalidate, and an unchanged one costs a 304.",
         "parameters": [
           {
             "name": "SeriesId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Series.Key",
+            "description": "API.Catalog.Dtos.Series.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -3700,7 +3700,7 @@
           {
             "name": "CoverSize",
             "in": "path",
-            "description": "Size of the cover returned\n            \n - API.Controllers.SeriesController.CoverSize.SmallAPI.Constants.ImageSmSize\n - API.Controllers.SeriesController.CoverSize.MediumAPI.Constants.ImageMdSize\n - API.Controllers.SeriesController.CoverSize.LargeAPI.Constants.ImageLgSize",
+            "description": "Size of the cover returned\n            \n - API.Catalog.SeriesController.CoverSize.SmallAPI.Constants.ImageSmSize\n - API.Catalog.SeriesController.CoverSize.MediumAPI.Constants.ImageMdSize\n - API.Catalog.SeriesController.CoverSize.LargeAPI.Constants.ImageLgSize",
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/CoverSize"
@@ -3732,7 +3732,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.Series with SeriesId not found",
+            "description": "API.Catalog.Dtos.Series with SeriesId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -3763,7 +3763,7 @@
         "tags": [
           "Series"
         ],
-        "summary": "Queues a refresh of API.Controllers.DTOs.SeriesSeriesId's cover: re-resolves it from the\nseries' source and replaces the cached copy. A cover you chose yourself is re-downloaded, not replaced.",
+        "summary": "Queues a refresh of API.Catalog.Dtos.SeriesSeriesId's cover: re-resolves it from the\nseries' source and replaces the cached copy. A cover you chose yourself is re-downloaded, not replaced.",
         "parameters": [
           {
             "name": "SeriesId",
@@ -3786,7 +3786,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.Series with SeriesId not found",
+            "description": "API.Catalog.Dtos.Series with SeriesId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -3823,12 +3823,12 @@
         "tags": [
           "Series"
         ],
-        "summary": "Move API.Controllers.DTOs.Series to different API.Controllers.DTOs.FileLibrary",
+        "summary": "Move API.Catalog.Dtos.Series to different API.Library.Dtos.FileLibrary",
         "parameters": [
           {
             "name": "SeriesId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Series.Key",
+            "description": "API.Catalog.Dtos.Series.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -3837,7 +3837,7 @@
           {
             "name": "LibraryId",
             "in": "path",
-            "description": "API.Controllers.DTOs.FileLibrary.Key",
+            "description": "API.Library.Dtos.FileLibrary.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -4015,7 +4015,7 @@
         },
         "responses": {
           "200": {
-            "description": "The replacement API.Controllers.DTOs.SourceId`1",
+            "description": "The replacement API.Catalog.Dtos.SourceId`1",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -4052,12 +4052,12 @@
         "tags": [
           "Series"
         ],
-        "summary": "(Un-)Marks API.Controllers.DTOs.Series as requested for Download from API.Connectors.SeriesSource",
+        "summary": "(Un-)Marks API.Catalog.Dtos.Series as requested for Download from API.Catalog.Sources.SeriesSource",
         "parameters": [
           {
             "name": "SeriesId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Series with SeriesId",
+            "description": "API.Catalog.Dtos.Series with SeriesId",
             "required": true,
             "schema": {
               "type": "string"
@@ -4066,7 +4066,7 @@
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Connectors.SeriesSource with SeriesSourceName",
+            "description": "API.Catalog.Sources.SeriesSource with SeriesSourceName",
             "required": true,
             "schema": {
               "type": "string"
@@ -4107,7 +4107,7 @@
             }
           },
           "412": {
-            "description": "API.Controllers.DTOs.Series was not linked to API.Connectors.SeriesSource, so nothing changed",
+            "description": "API.Catalog.Dtos.Series was not linked to API.Catalog.Sources.SeriesSource, so nothing changed",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4117,7 +4117,7 @@
             }
           },
           "428": {
-            "description": "API.Controllers.DTOs.Series is not linked to API.Connectors.SeriesSource yet. Search for API.Controllers.DTOs.Series on API.Connectors.SeriesSource first (to create a API.Controllers.DTOs.SourceId`1).",
+            "description": "API.Catalog.Dtos.Series is not linked to API.Catalog.Sources.SeriesSource yet. Search for API.Catalog.Dtos.Series on API.Catalog.Sources.SeriesSource first (to create a API.Catalog.Dtos.SourceId`1).",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4134,7 +4134,7 @@
         "tags": [
           "Series"
         ],
-        "summary": "Initiate a search for API.Schema.SeriesContext.Series on a different API.Connectors.SeriesSource",
+        "summary": "Initiate a search for API.Schema.SeriesContext.Series on a different API.Catalog.Sources.SeriesSource",
         "parameters": [
           {
             "name": "SeriesId",
@@ -4148,7 +4148,7 @@
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Connectors.SeriesSource.Name",
+            "description": "API.Catalog.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -4157,7 +4157,7 @@
         ],
         "responses": {
           "200": {
-            "description": "API.Controllers.DTOs.MinimalSeries exert of API.Schema.SeriesContext.Series",
+            "description": "API.Catalog.Dtos.MinimalSeries exert of API.Schema.SeriesContext.Series",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -4170,7 +4170,7 @@
             }
           },
           "404": {
-            "description": "API.Connectors.SeriesSource with Name not found",
+            "description": "API.Catalog.Sources.SeriesSource with Name not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4200,7 +4200,7 @@
             }
           },
           "412": {
-            "description": "API.Connectors.SeriesSource with Name is disabled"
+            "description": "API.Catalog.Sources.SeriesSource with Name is disabled"
           }
         }
       }
@@ -4210,12 +4210,12 @@
         "tags": [
           "Series"
         ],
-        "summary": "Returns all API.Controllers.DTOs.Series which where Authored by API.Controllers.DTOs.Author with AuthorId",
+        "summary": "Returns all API.Catalog.Dtos.Series which where Authored by API.Catalog.Dtos.Author with AuthorId",
         "parameters": [
           {
             "name": "AuthorId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Author.Key",
+            "description": "API.Catalog.Dtos.Author.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -4237,7 +4237,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.Author with AuthorId",
+            "description": "API.Catalog.Dtos.Author with AuthorId",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4257,7 +4257,7 @@
         "tags": [
           "Series"
         ],
-        "summary": "Returns all API.Controllers.DTOs.Series with !:Tag",
+        "summary": "Returns all API.Catalog.Dtos.Series with !:Tag",
         "parameters": [
           {
             "name": "Tag",
@@ -4351,12 +4351,12 @@
         "tags": [
           "Series"
         ],
-        "summary": "Returns the API.Controllers.DTOs.SourceId`1 with API.Controllers.DTOs.SourceId`1.Key",
+        "summary": "Returns the API.Catalog.Dtos.SourceId`1 with API.Catalog.Dtos.SourceId`1.Key",
         "parameters": [
           {
             "name": "SeriesSourceIdId",
             "in": "path",
-            "description": "Key of API.Controllers.DTOs.SourceId`1",
+            "description": "Key of API.Catalog.Dtos.SourceId`1",
             "required": true,
             "schema": {
               "type": "string"
@@ -4375,7 +4375,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.SourceId`1 with SeriesSourceIdId not found",
+            "description": "API.Catalog.Dtos.SourceId`1 with SeriesSourceIdId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4392,7 +4392,7 @@
         "tags": [
           "Series"
         ],
-        "summary": "Force re-check failed/undownloaded API.Schema.SeriesContext.Chapter for API.Controllers.DTOs.Series",
+        "summary": "Force re-check failed/undownloaded API.Schema.SeriesContext.Chapter for API.Catalog.Dtos.Series",
         "responses": {
           "200": {
             "description": "Affected Records",
@@ -4413,12 +4413,12 @@
         "tags": [
           "Series"
         ],
-        "summary": "Force re-check failed/undownloaded API.Schema.SeriesContext.Chapter for API.Controllers.DTOs.Series",
+        "summary": "Force re-check failed/undownloaded API.Schema.SeriesContext.Chapter for API.Catalog.Dtos.Series",
         "parameters": [
           {
             "name": "seriesId",
             "in": "path",
-            "description": "(optional)API.Controllers.DTOs.Series.Key",
+            "description": "(optional)API.Catalog.Dtos.Series.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -4477,10 +4477,10 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Get all API.Connectors.SeriesSource (Scanlation-Sites)",
+        "summary": "Get all API.Catalog.Sources.SeriesSource (Scanlation-Sites)",
         "responses": {
           "200": {
-            "description": "Names of API.Connectors.SeriesSource (Scanlation-Sites)",
+            "description": "Names of API.Catalog.Sources.SeriesSource (Scanlation-Sites)",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -4500,12 +4500,12 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Returns the API.Connectors.SeriesSource (Scanlation-Sites) with the requested Name",
+        "summary": "Returns the API.Catalog.Sources.SeriesSource (Scanlation-Sites) with the requested Name",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Connectors.SeriesSource.Name",
+            "description": "API.Catalog.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -4524,7 +4524,7 @@
             }
           },
           "404": {
-            "description": "API.Controllers.DTOs.SeriesSource (Scanlation-Sites) with Name not found.",
+            "description": "API.Catalog.Dtos.SeriesSource (Scanlation-Sites) with Name not found.",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4541,7 +4541,7 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Get all API.Connectors.SeriesSource (Scanlation-Sites) with Enabled-Status",
+        "summary": "Get all API.Catalog.Sources.SeriesSource (Scanlation-Sites) with Enabled-Status",
         "parameters": [
           {
             "name": "Enabled",
@@ -4574,12 +4574,12 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Enabled or disables API.Connectors.SeriesSource (Scanlation-Sites) with Name",
+        "summary": "Enabled or disables API.Catalog.Sources.SeriesSource (Scanlation-Sites) with Name",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Connectors.SeriesSource.Name",
+            "description": "API.Catalog.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -4600,7 +4600,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Connectors.SeriesSource (Scanlation-Sites) with Name not found.",
+            "description": "API.Catalog.Sources.SeriesSource (Scanlation-Sites) with Name not found.",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -5824,7 +5824,7 @@
           {
             "name": "SeriesId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Series.Key",
+            "description": "API.Catalog.Dtos.Series.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -5865,7 +5865,7 @@
           {
             "name": "SeriesId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Series.Key",
+            "description": "API.Catalog.Dtos.Series.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -5906,7 +5906,7 @@
           {
             "name": "SeriesId",
             "in": "path",
-            "description": "API.Controllers.DTOs.Series.Key",
+            "description": "API.Catalog.Dtos.Series.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -6658,7 +6658,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "API.Controllers.DTOs.SourceId`1 DTO. Field names mirror the schema entity exactly — ObjId is the key of\n            the referenced object, IdOnConnectorSite is the object's id on the connector site. (They were\n            historically swapped on the wire, which made connector-id bugs invisible.)"
+        "description": "API.Catalog.Dtos.SourceId`1 DTO. Field names mirror the schema entity exactly — ObjId is the key of\n            the referenced object, IdOnConnectorSite is the object's id on the connector site. (They were\n            historically swapped on the wire, which made connector-id bugs invisible.)"
       },
       "ChapterVolumeAssignmentResult": {
         "type": "object",
@@ -6690,7 +6690,7 @@
           "Comic"
         ],
         "type": "string",
-        "description": "What a source serves — independent of HOW it delivers it (API.Acquirers.AcquisitionKind).\nA page-reader comic site is still a comic source; the UI diverges the comic experience on this."
+        "description": "What a source serves — independent of HOW it delivers it (API.Downloads.AcquisitionKind).\nA page-reader comic site is still a comic source; the UI diverges the comic experience on this."
       },
       "CoverSize": {
         "enum": [
@@ -7067,7 +7067,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "The pickable downloads for a chapter whose post bundles several, resolved live from the post.\nEmpty options with a API.Controllers.Responses.DownloadOptionsResponse.Reason means the post genuinely needs manual handling."
+        "description": "The pickable downloads for a chapter whose post bundles several, resolved live from the post.\nEmpty options with a API.Downloads.DownloadOptionsResponse.Reason means the post genuinely needs manual handling."
       },
       "EnqueueJobRequest": {
         "required": [
@@ -7102,7 +7102,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Trigger payload for enqueueing a runtime job. Only a registered API.Controllers.Requests.EnqueueJobRequest.Type is accepted."
+        "description": "Trigger payload for enqueueing a runtime job. Only a registered API.Platform.Jobs.EnqueueJobRequest.Type is accepted."
       },
       "FileLibrary": {
         "required": [
@@ -7467,7 +7467,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Shortened Version of API.Controllers.DTOs.Series"
+        "description": "Shortened Version of API.Catalog.Dtos.Series"
       },
       "NotificationConnector": {
         "required": [
@@ -7576,7 +7576,7 @@
           },
           "refreshLibraryWhileDownloadingEveryMinutes": {
             "type": "integer",
-            "description": "When API.LibraryRefreshSetting.WhileDownloading is selected, update the time between refreshes",
+            "description": "When API.Library.LibraryRefreshSetting.WhileDownloading is selected, update the time between refreshes",
             "format": "int32",
             "nullable": true
           }
@@ -7607,7 +7607,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "A user-chosen download URL from API.Controllers.Responses.DownloadOptionsResponse."
+        "description": "A user-chosen download URL from API.Downloads.DownloadOptionsResponse."
       },
       "ProblemDetails": {
         "type": "object",
@@ -8096,7 +8096,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "API.Controllers.DTOs.SourceId`1 DTO. Field names mirror the schema entity exactly — ObjId is the key of\n            the referenced object, IdOnConnectorSite is the object's id on the connector site. (They were\n            historically swapped on the wire, which made connector-id bugs invisible.)"
+        "description": "API.Catalog.Dtos.SourceId`1 DTO. Field names mirror the schema entity exactly — ObjId is the key of\n            the referenced object, IdOnConnectorSite is the object's id on the connector site. (They were\n            historically swapped on the wire, which made connector-id bugs invisible.)"
       },
       "SetDownloadClientRecord": {
         "type": "object",
@@ -8163,7 +8163,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "A manually-added Torznab/Newznab indexer. API.Controllers.Requests.SetManualIndexerRecord.ApiKey may be blank on an edit to\n            mean \"keep the stored key\" — it is redacted on the read path, so the UI never round-trips it."
+        "description": "A manually-added Torznab/Newznab indexer. API.Settings.SetManualIndexerRecord.ApiKey may be blank on an edit to\n            mean \"keep the stored key\" — it is redacted on the read path, so the UI never round-trips it."
       },
       "SetMetronRecord": {
         "required": [
@@ -8243,7 +8243,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Secret-free projection of API.KenkuSettings returned by `GET /v2/Settings`.\nCredentials (download-client passwords, indexer API keys, Metron password) are deliberately\nomitted — the persistence model keeps them, the API contract does not. API.Controllers.Responses.SettingsResponse.ApiKey (the\nProwlarr push key) is intentionally included because the UI displays it for copying."
+        "description": "Secret-free projection of API.KenkuSettings returned by `GET /v2/Settings`.\nCredentials (download-client passwords, indexer API keys, Metron password) are deliberately\nomitted — the persistence model keeps them, the API contract does not. API.Settings.SettingsResponse.ApiKey (the\nProwlarr push key) is intentionally included because the UI displays it for copying."
       },
       "Stats": {
         "type": "object",

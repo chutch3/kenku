@@ -1,5 +1,5 @@
-using API.Acquirers;
 using Xunit;
+using API.Downloads;
 
 namespace API.Tests.Unit.Acquirers;
 

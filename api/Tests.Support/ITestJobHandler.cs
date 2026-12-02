@@ -1,4 +1,5 @@
-using API.JobRuntime.Interfaces;
+
+using API.Platform.Jobs;
 
 namespace API.Tests;
 

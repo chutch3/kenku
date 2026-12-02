@@ -1,9 +1,8 @@
-using API;
-using API.Controllers;
-using API.Prowlarr;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Xunit;
+using API;
+using API.Downloads.Mylar;
 
 namespace API.Tests.Unit.Controllers;
 

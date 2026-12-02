@@ -1,8 +1,8 @@
 using System.Text.Json;
-using API;
-using API.Prowlarr;
 using Newtonsoft.Json;
 using Xunit;
+using API;
+using API.Downloads.Mylar;
 
 namespace API.Tests.Unit.Prowlarr;
 

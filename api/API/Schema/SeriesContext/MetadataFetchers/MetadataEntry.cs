@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using API.Schema.SeriesContext;
 
 namespace API.Schema.SeriesContext.MetadataFetchers;
 

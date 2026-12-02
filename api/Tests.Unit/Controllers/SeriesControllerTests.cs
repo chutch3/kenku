@@ -1,9 +1,10 @@
-using API;
-using API.Controllers;
-using API.Controllers.DTOs;
-using API.JobRuntime;
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
+using API;
+using API.Catalog;
+using API.Catalog.Dtos;
+using API.Platform;
+using API.Platform.Jobs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -16,12 +17,12 @@ namespace API.Tests.Unit.Controllers;
 
 public class SeriesControllerTests
 {
-    private static API.Services.SeriesLibraryService LibraryService(IEnumerable<API.Connectors.SeriesSource> connectors)
+    private static API.Catalog.SeriesLibraryService LibraryService(IEnumerable<API.Catalog.Sources.SeriesSource> connectors)
     {
         var settings = new KenkuSettings();
         var store = new InMemoryJobStore();
         var clock = new SystemClock();
-        return new API.Services.SeriesLibraryService(connectors, store, clock, new SeriesJobs(store, clock, settings),
+        return new API.Catalog.SeriesLibraryService(connectors, store, clock, new SeriesJobs(store, clock, settings),
             new RunningJobRegistry());
     }
 
@@ -39,10 +40,10 @@ public class SeriesControllerTests
     private static SeriesController CreateController(
         SeriesContext ctx, 
         ActionsContext actionsCtx, 
-        IEnumerable<API.Connectors.SeriesSource>? connectors = null)
+        IEnumerable<API.Catalog.Sources.SeriesSource>? connectors = null)
     {
         var settings = new KenkuSettings { AppData = Path.GetTempPath() };
-        var connectorsList = connectors ?? Enumerable.Empty<API.Connectors.SeriesSource>();
+        var connectorsList = connectors ?? Enumerable.Empty<API.Catalog.Sources.SeriesSource>();
         var controller = new SeriesController(ctx, actionsCtx, settings, connectorsList);
         controller.ControllerContext = new ControllerContext
         {
@@ -78,7 +79,7 @@ public class SeriesControllerTests
         var manga = MakeTestSeries("New Series");
         var connectorId = new ConnectorId(manga, "MangaDex", "ext-id", null);
 
-        var mockConnector = new Mock<API.Connectors.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
@@ -105,7 +106,7 @@ public class SeriesControllerTests
         // that feed cover must win and stick (User rank), so the cover doesn't swap on the first sync.
         var manga = MakeTestSeries("New Series", "https://connector/cover.jpg");
         var connectorId = new ConnectorId(manga, "MangaDex", "ext-id", null);
-        var mockConnector = new Mock<API.Connectors.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
@@ -131,7 +132,7 @@ public class SeriesControllerTests
 
         var manga = MakeTestSeries("New Series");
         var connectorId = new ConnectorId(manga, "MangaDex", "ext-id", null);
-        var mockConnector = new Mock<API.Connectors.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);

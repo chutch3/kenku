@@ -1,13 +1,11 @@
 using API.Tests;
-using API.HttpRequesters.Interfaces;
 using System.Net;
-using API;
-using API.HttpRequesters;
-using API.Connectors;
 using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.SeriesContext;
-using API.Services;
+using API;
+using API.Catalog;
+using API.Platform.Http;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;

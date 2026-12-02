@@ -1,4 +1,5 @@
-using API.Schema.SeriesContext.MetadataFetchers.Interfaces;
+using API.Schema.SeriesContext.MetadataFetchers;
+using API.Schema.SeriesContext;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Schema.SeriesContext.MetadataFetchers;

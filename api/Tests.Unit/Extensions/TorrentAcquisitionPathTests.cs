@@ -1,10 +1,10 @@
-using API;
-using API.Connectors;
-using API.Extensions;
-using API.Indexers;
 using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using API;
+using API.Catalog.Sources;
+using API.Downloads;
+using API.Hosting;
 
 namespace API.Tests.Unit.Extensions;
 

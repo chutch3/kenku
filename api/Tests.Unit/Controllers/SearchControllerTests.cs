@@ -1,14 +1,14 @@
 using System.Reflection;
-using API;
-using API.Acquirers;
-using API.Connectors;
-using API.Controllers;
-using API.Controllers.DTOs;
-using API.JobRuntime;
-using API.JobRuntime.Handlers;
 using API.Schema.SeriesContext;
+using API;
+using API.Catalog;
+using API.Catalog.Dtos;
+using API.Catalog.Sources;
+using API.Downloads;
+using API.Platform;
+using API.Platform.Jobs;
 using Moq;
-using SeriesDto = API.Controllers.DTOs.Series;
+using SeriesDto = API.Catalog.Dtos.Series;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -33,7 +33,7 @@ public class SearchControllerTests
         SeriesContext ctx,
         Func<string, string, (SchemaSeries, SchemaConnectorId)?>? connectorLookup = null)
     {
-        var connectors = Enumerable.Empty<API.Connectors.SeriesSource>();
+        var connectors = Enumerable.Empty<API.Catalog.Sources.SeriesSource>();
         var controller = new SearchController(ctx, connectors, connectorLookup ?? ((_, _) => null));
         controller.ControllerContext = new ControllerContext
         {
@@ -50,7 +50,7 @@ public class SearchControllerTests
 
     /// <summary>A "Global" connector that resolves a URL to a fixed series — enough to drive GetSeriesFromUrl.</summary>
     private sealed class FakeGlobalConnector(KenkuSettings settings, (SchemaSeries, SchemaConnectorId)? result)
-        : API.Connectors.SeriesSource("Global", ["en"], ["x.com"], "icon", settings)
+        : API.Catalog.Sources.SeriesSource("Global", ["en"], ["x.com"], "icon", settings)
     {
         public override AcquisitionKind Kind => AcquisitionKind.ImageList;
         public override Task<(SchemaSeries, SchemaConnectorId)[]> SearchSeries(string mangaSearchName) => throw new NotSupportedException();
@@ -161,7 +161,7 @@ public class SearchControllerTests
         var manga = MakeTestSeries("One Punch Man", "http://example.com/opm.jpg");
         var connectorId = MakeConnectorId(manga, "MangaDex", "opm-id");
 
-        var mockConnector = new Mock<API.Connectors.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.SearchSeries(It.IsAny<string>())).ReturnsAsync([(manga, connectorId)]);
         // Enabled is true by default, and Name is set in constructor.
 
@@ -182,13 +182,13 @@ public class SearchControllerTests
         using var ctx = CreateContext();
         var settings = new KenkuSettings { DownloadLanguage = "en" };
 
-        var mangaSource = new Mock<API.Connectors.SeriesSource>("WeebCentral", new[] { "en" }, new[] { "weebcentral.com" }, "i", settings);
+        var mangaSource = new Mock<API.Catalog.Sources.SeriesSource>("WeebCentral", new[] { "en" }, new[] { "weebcentral.com" }, "i", settings);
         var manga = MakeTestSeries("Manga hit");
         mangaSource.Setup(c => c.SearchSeries(It.IsAny<string>())).ReturnsAsync([(manga, MakeConnectorId(manga, "WeebCentral", "id1"))]);
         mangaSource.Setup(c => c.ContentType).Returns(ContentType.Manga);
         mangaSource.Setup(c => c.Kind).Returns(AcquisitionKind.ImageList);
 
-        var torrentSource = new Mock<API.Connectors.SeriesSource>("Indexers", new[] { "en" }, new[] { "" }, "i", settings);
+        var torrentSource = new Mock<API.Catalog.Sources.SeriesSource>("Indexers", new[] { "en" }, new[] { "" }, "i", settings);
         var torrentHit = MakeTestSeries("Torrent hit");
         torrentSource.Setup(c => c.SearchSeries(It.IsAny<string>())).ReturnsAsync([(torrentHit, MakeConnectorId(torrentHit, "Indexers", "id2"))]);
         torrentSource.Setup(c => c.ContentType).Returns(ContentType.Comic);
@@ -217,13 +217,13 @@ public class SearchControllerTests
 
         // Both sources return a series with the same name → same Series.Key. The user should see one row,
         // not a duplicate per source, with both sources attached so either can be picked.
-        var weeb = new Mock<API.Connectors.SeriesSource>("WeebCentral", new[] { "en" }, new[] { "weebcentral.com" }, "i", settings);
+        var weeb = new Mock<API.Catalog.Sources.SeriesSource>("WeebCentral", new[] { "en" }, new[] { "weebcentral.com" }, "i", settings);
         var fromWeeb = MakeTestSeries("Naruto");
         weeb.Setup(c => c.SearchSeries(It.IsAny<string>())).ReturnsAsync([(fromWeeb, MakeConnectorId(fromWeeb, "WeebCentral", "w1"))]);
         weeb.Setup(c => c.ContentType).Returns(ContentType.Manga);
         weeb.Setup(c => c.Kind).Returns(AcquisitionKind.ImageList);
 
-        var dex = new Mock<API.Connectors.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "i", settings);
+        var dex = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "i", settings);
         var fromDex = MakeTestSeries("Naruto");
         dex.Setup(c => c.SearchSeries(It.IsAny<string>())).ReturnsAsync([(fromDex, MakeConnectorId(fromDex, "MangaDex", "d1"))]);
         dex.Setup(c => c.ContentType).Returns(ContentType.Manga);
@@ -253,14 +253,14 @@ public class SearchControllerTests
         using var ctx = CreateContext();
         var settings = new KenkuSettings { DownloadLanguage = "en" };
 
-        var english = new Mock<API.Connectors.SeriesSource>("WeebCentral", new[] { "en" }, new[] { "weebcentral.com" }, "i", settings);
+        var english = new Mock<API.Catalog.Sources.SeriesSource>("WeebCentral", new[] { "en" }, new[] { "weebcentral.com" }, "i", settings);
         var enHit = MakeTestSeries("English Hit");
         english.Setup(c => c.SearchSeries(It.IsAny<string>())).ReturnsAsync([(enHit, MakeConnectorId(enHit, "WeebCentral", "e1"))]);
         english.Setup(c => c.ContentType).Returns(ContentType.Manga);
         english.Setup(c => c.Kind).Returns(AcquisitionKind.ImageList);
 
         // Mangaworld only serves Italian — with the download language English it should never be queried.
-        var italian = new Mock<API.Connectors.SeriesSource>("Mangaworld", new[] { "it" }, new[] { "mangaworld.test" }, "i", settings);
+        var italian = new Mock<API.Catalog.Sources.SeriesSource>("Mangaworld", new[] { "it" }, new[] { "mangaworld.test" }, "i", settings);
         var itHit = MakeTestSeries("Italian Hit");
         italian.Setup(c => c.SearchSeries(It.IsAny<string>())).ReturnsAsync([(itHit, MakeConnectorId(itHit, "Mangaworld", "i1"))]);
         italian.Setup(c => c.ContentType).Returns(ContentType.Manga);
@@ -285,7 +285,7 @@ public class SearchControllerTests
     public async Task SearchManga_WithScope_ReturnsEmptyForAMismatchedSingleConnector()
     {
         using var ctx = CreateContext();
-        var torrentSource = new Mock<API.Connectors.SeriesSource>("Indexers", new[] { "en" }, new[] { "" }, "i", new KenkuSettings());
+        var torrentSource = new Mock<API.Catalog.Sources.SeriesSource>("Indexers", new[] { "en" }, new[] { "" }, "i", new KenkuSettings());
         torrentSource.Setup(c => c.ContentType).Returns(ContentType.Comic);
         torrentSource.Setup(c => c.Kind).Returns(AcquisitionKind.Torrent);
 
@@ -339,7 +339,7 @@ public class SearchControllerTests
         ctx.SeriesSourceIds.Add(connectorId);
         ctx.SaveChanges();
 
-        var mockConnector = new Mock<API.Connectors.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.SearchSeries(It.IsAny<string>())).ReturnsAsync([(manga, connectorId)]);
 
         var controller = CreateController(ctx);
@@ -358,7 +358,7 @@ public class SearchControllerTests
         Assert.Equal(manga.Key, searchResult.Key);
     }
 
-    private static SearchController ConnectorController(SeriesContext ctx, API.Connectors.SeriesSource connector) =>
+    private static SearchController ConnectorController(SeriesContext ctx, API.Catalog.Sources.SeriesSource connector) =>
         new(ctx, [connector]) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
 
     [Fact]
@@ -369,7 +369,7 @@ public class SearchControllerTests
         var connectorId = MakeConnectorId(manga, "MangaDex", "saga-1");
         var ch1 = new API.Schema.SeriesContext.Chapter(manga, "1", 1, "Begins");
         var ch2 = new API.Schema.SeriesContext.Chapter(manga, "2", null, null);
-        var mockConnector = new Mock<API.Connectors.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("saga-1")).ReturnsAsync((manga, connectorId));
         mockConnector.Setup(c => c.GetChapters(It.IsAny<SchemaConnectorId>(), It.IsAny<string?>()))
             .ReturnsAsync([
@@ -394,7 +394,7 @@ public class SearchControllerTests
         using var ctx = CreateContext();
         var manga = MakeTestSeries("Saga");
         var connectorId = MakeConnectorId(manga, "MangaDex", "saga-1");
-        var mockConnector = new Mock<API.Connectors.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("saga-1")).ReturnsAsync((manga, connectorId));
         mockConnector.Setup(c => c.GetChapters(It.IsAny<SchemaConnectorId>(), It.IsAny<string?>()))
             .ThrowsAsync(new HttpRequestException("chapter list request failed: HTTP 404"));
@@ -410,7 +410,7 @@ public class SearchControllerTests
     public async Task GetChaptersFromConnector_UnknownSeries_IsNotFound()
     {
         using var ctx = CreateContext();
-        var mockConnector = new Mock<API.Connectors.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId(It.IsAny<string>())).ReturnsAsync((ValueTuple<SchemaSeries, SchemaConnectorId>?)null);
 
         var result = await ConnectorController(ctx, mockConnector.Object)

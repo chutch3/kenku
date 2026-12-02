@@ -1,5 +1,6 @@
-using API.Connectors;
 using API.Schema.SeriesContext;
+using API;
+using API.Catalog.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit;
@@ -9,7 +10,7 @@ namespace API.Tests.Unit.Connectors;
 public class GlobalTests
 {
     private static Mock<SeriesSource> Connector(KenkuSettings settings, string name, ContentType contentType,
-        API.Acquirers.AcquisitionKind kind, string resultName)
+        API.Downloads.AcquisitionKind kind, string resultName)
     {
         var mock = new Mock<SeriesSource>(name, new[] { "en" }, new[] { name + ".test" }, "icon", settings);
         var manga = new Series(resultName, "Desc", "url", SeriesReleaseStatus.Continuing, [], [], [], []);
@@ -26,9 +27,9 @@ public class GlobalTests
     {
         var settings = new KenkuSettings { DownloadLanguage = "en" };
         var services = new ServiceCollection();
-        services.AddSingleton(Connector(settings, "WeebCentral", ContentType.Manga, API.Acquirers.AcquisitionKind.ImageList, "Manga hit").Object);
-        services.AddSingleton(Connector(settings, "GetComics", ContentType.Comic, API.Acquirers.AcquisitionKind.DirectArchive, "Comic hit").Object);
-        services.AddSingleton(Connector(settings, "Indexers", ContentType.Comic, API.Acquirers.AcquisitionKind.Torrent, "Torrent hit").Object);
+        services.AddSingleton(Connector(settings, "WeebCentral", ContentType.Manga, API.Downloads.AcquisitionKind.ImageList, "Manga hit").Object);
+        services.AddSingleton(Connector(settings, "GetComics", ContentType.Comic, API.Downloads.AcquisitionKind.DirectArchive, "Comic hit").Object);
+        services.AddSingleton(Connector(settings, "Indexers", ContentType.Comic, API.Downloads.AcquisitionKind.Torrent, "Torrent hit").Object);
         var global = new Global(settings, services.BuildServiceProvider());
 
         var mangaOnly = await global.SearchSeriesScoped("q", ContentType.Manga, includeTorrents: false);
@@ -47,10 +48,10 @@ public class GlobalTests
         // not the whole all-sources search.
         var settings = new KenkuSettings { DownloadLanguage = "en" };
         var services = new ServiceCollection();
-        var broken = Connector(settings, "Broken", ContentType.Manga, API.Acquirers.AcquisitionKind.ImageList, "unused");
+        var broken = Connector(settings, "Broken", ContentType.Manga, API.Downloads.AcquisitionKind.ImageList, "unused");
         broken.Setup(c => c.SearchSeries(It.IsAny<string>())).ThrowsAsync(new HttpRequestException("captcha_required"));
         services.AddSingleton(broken.Object);
-        services.AddSingleton(Connector(settings, "WeebCentral", ContentType.Manga, API.Acquirers.AcquisitionKind.ImageList, "Manga hit").Object);
+        services.AddSingleton(Connector(settings, "WeebCentral", ContentType.Manga, API.Downloads.AcquisitionKind.ImageList, "Manga hit").Object);
         var global = new Global(settings, services.BuildServiceProvider());
 
         var results = await global.SearchSeriesScoped("q", null, includeTorrents: true);

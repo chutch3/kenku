@@ -1,10 +1,9 @@
 using API.Tests;
+using API.Catalog.Dtos;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using API;
-using API.Controllers.DTOs;
 using Xunit;
 
 namespace API.Tests.Integration;

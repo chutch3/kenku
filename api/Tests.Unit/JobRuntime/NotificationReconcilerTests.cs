@@ -1,7 +1,6 @@
-using API.JobRuntime;
-using API.JobRuntime.Handlers;
-using API.JobRuntime.Reconcilers;
 using API.Schema.NotificationsContext;
+using API.Notifications;
+using API.Platform.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

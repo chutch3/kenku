@@ -1,5 +1,5 @@
-using API.JobRuntime;
 using API.Schema.JobsContext;
+using API.Platform.Jobs;
 using Xunit;
 using JobEntity = API.Schema.JobsContext.Job;
 

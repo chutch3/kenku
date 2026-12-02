@@ -1,7 +1,6 @@
-using API.Indexers.Interfaces;
-using API.Indexers;
 using Moq;
 using Xunit;
+using API.Downloads;
 
 namespace API.Tests.Unit.Indexers;
 

@@ -1,8 +1,7 @@
-using API.HttpRequesters.Interfaces;
 using System.Net;
 using System.Text;
-using API.HttpRequesters;
 using API.Schema.SeriesContext;
+using API.Platform.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -61,7 +60,7 @@ public abstract class OutboundHttpIntegrationTest : IAsyncLifetime
         for (int i = 0; i < maxJobs; i++)
         {
             using var scope = App.Services.CreateScope();
-            if (!await scope.ServiceProvider.GetRequiredService<API.JobRuntime.Dispatcher>().RunOnceAsync())
+            if (!await scope.ServiceProvider.GetRequiredService<API.Platform.Jobs.Dispatcher>().RunOnceAsync())
                 return;
         }
     }

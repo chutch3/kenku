@@ -1,14 +1,14 @@
 using System.Net.Http.Json;
-using API.Discovery;
-using API.JobRuntime;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using API.Discovery;
+using API.Platform.Jobs;
 
 namespace API.Tests.Integration;
 
 /// <summary>
 /// The feed pipeline through the real container: maintenance trigger → job store → dispatcher →
-/// <see cref="API.JobRuntime.Handlers.RefreshDiscoveryFeedHandler"/> resolving its dependencies from
+/// <see cref="API.Discovery.RefreshDiscoveryFeedHandler"/> resolving its dependencies from
 /// a real DI scope → DiscoveryContext → the Feed endpoint. The handler's scope resolution only
 /// happens at job execution, so unit tests alone would let a registration regression reach
 /// production as silently failing jobs.

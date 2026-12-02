@@ -1,13 +1,12 @@
-using API.Controllers;
-using API.JobRuntime;
-using API.JobRuntime.Handlers;
-using API.JobRuntime.Reconcilers;
-using API.Services;
 using API.Tests.Unit.JobRuntime;
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
-using API.MetadataResolvers;
-using API.MetadataResolvers.Interfaces;
+using API;
+using API.Discovery;
+using API.Library.Volumes;
+using API.Maintenance;
+using API.Platform;
+using API.Platform.Jobs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -189,12 +188,12 @@ public class MaintenanceControllerTests
         var jobStore = new InMemoryJobStore();
         var controller = CreateController(mangaCtx, actionsCtx);
 
-        await controller.PruneCompletedJobs(jobStore, new API.JobRuntime.SystemClock());
+        await controller.PruneCompletedJobs(jobStore, new API.Platform.SystemClock());
 
         var job = Assert.Single(await jobStore.GetAllAsync());
-        Assert.Equal(API.JobRuntime.Handlers.CleanupHandler.Type, job.Type);
-        var payload = System.Text.Json.JsonSerializer.Deserialize<API.JobRuntime.Handlers.CleanupPayload>(job.Payload);
-        Assert.Equal(API.Services.CleanupKind.CompletedJobs, payload!.Kind);
+        Assert.Equal(API.Maintenance.CleanupHandler.Type, job.Type);
+        var payload = System.Text.Json.JsonSerializer.Deserialize<API.Maintenance.CleanupPayload>(job.Payload);
+        Assert.Equal(API.Maintenance.CleanupKind.CompletedJobs, payload!.Kind);
     }
 
     [Fact]

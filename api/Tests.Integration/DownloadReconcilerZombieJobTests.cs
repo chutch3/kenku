@@ -1,16 +1,16 @@
-using API.JobRuntime;
-using API.JobRuntime.Handlers;
-using API.JobRuntime.Interfaces;
-using API.JobRuntime.Reconcilers;
 using API.Schema.ActionsContext;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
-using API.Services;
+using API;
+using API.Catalog;
+using API.Downloads;
+using API.Platform;
+using API.Platform.Jobs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using JobEntity = API.Schema.JobsContext.Job;
 using JobsContext = API.Schema.JobsContext.JobsContext;
-using SeriesRollup = API.Controllers.DTOs.SeriesRollup;
+using SeriesRollup = API.Catalog.Dtos.SeriesRollup;
 
 namespace API.Tests.Integration;
 

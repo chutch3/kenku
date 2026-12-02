@@ -1,11 +1,10 @@
 using System.Net;
-using API.Connectors;
-using API.HttpRequesters;
-using API.JobRuntime.Handlers;
 using API.Schema.ActionsContext;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
-using API.Services;
+using API;
+using API.Catalog;
+using API.Platform.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
