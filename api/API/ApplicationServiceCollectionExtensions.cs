@@ -23,9 +23,9 @@ using API.Catalog.Metadata;
 using API.Catalog;
 using API.Chapters;
 using API.Chapters.Acquisition;
-using API.Metadata;
 using API.Volumes;
 using API.Volumes.Matching;
+using API.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
@@ -154,7 +154,7 @@ public static class ApplicationServiceCollectionExtensions
 
         // Discovery rails: edge clients own their HTTP; results cache for an hour per rail.
         services.AddSingleton<API.Discovery.DiscoveryCache>();
-        services.AddHttpClient<API.Metadata.IAniListClient, API.Metadata.AniList.AniListClient>();
+        services.AddHttpClient<API.Sources.AniList.IAniListClient, API.Sources.AniList.AniListClient>();
         // AniList's shelves as Discover rails — a standalone IDiscoveryRailProvider (AniList isn't a connector).
         services.AddSingleton<API.Discovery.IDiscoveryRailProvider, API.Discovery.AniListRailProvider>();
         services.AddHttpClient<API.Discovery.IRedditFeedClient, API.Discovery.Reddit.RedditFeedClient>(

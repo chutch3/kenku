@@ -2,7 +2,7 @@ using API.Schema.DiscoveryContext;
 using API;
 using API.Discovery;
 using API.Sources;
-using API.Metadata;
+using API.Sources.AniList;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;

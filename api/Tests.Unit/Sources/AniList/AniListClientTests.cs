@@ -1,8 +1,8 @@
 using Xunit;
 using API.Discovery;
-using API.Metadata.AniList;
+using API.Sources.AniList;
 
-namespace API.Tests.Unit.Metadata.AniList;
+namespace API.Tests.Unit.Sources.AniList;
 
 /// <summary>Parsing is pinned against a captured live response (2026-06-11).</summary>
 public class AniListClientTests

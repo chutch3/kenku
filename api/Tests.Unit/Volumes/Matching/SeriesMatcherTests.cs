@@ -1,6 +1,6 @@
-using API.Metadata;
 using API.Schema.SeriesContext;
 using API.Volumes.Matching;
+using API.Metadata;
 using Moq;
 using Xunit;
 using SchemaChapter = API.Schema.SeriesContext.Chapter;
