@@ -1,6 +1,8 @@
 using API.Schema.SeriesContext;
 using API;
 using API.Search.Sources;
+using API.Search.Sources.Comics;
+using API.Search.Sources.Manga;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit;

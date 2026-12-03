@@ -4,6 +4,7 @@ using API;
 using API.Platform;
 using API.Platform.Jobs;
 using API.Search.Sources;
+using API.Torrents;
 using log4net;
 
 namespace API.Downloads;

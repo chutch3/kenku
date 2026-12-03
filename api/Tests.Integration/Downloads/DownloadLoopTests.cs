@@ -1,7 +1,7 @@
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
-using API.Downloads;
 using API.Tests.Integration;
+using API.Downloads;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

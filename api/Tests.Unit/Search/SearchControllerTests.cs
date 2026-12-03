@@ -7,6 +7,7 @@ using API.Platform.Jobs;
 using API.Catalog;
 using API.Search;
 using API.Search.Sources;
+using API.Search.Sources.Manga;
 using Moq;
 using SeriesDto = API.Catalog.Dtos.Series;
 using Microsoft.AspNetCore.Http;

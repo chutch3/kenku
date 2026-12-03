@@ -2,8 +2,8 @@ using System.Text.Json;
 using API.Platform;
 using API.Settings;
 using API;
-using API.Downloads;
-using API.Search.Indexers;
+using API.Torrents;
+using API.Torrents.Indexers;
 
 namespace API.Tests.Unit.Settings;
 

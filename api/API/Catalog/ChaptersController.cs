@@ -3,6 +3,7 @@ using API;
 using API.Catalog.Dtos;
 using API.Library.Volumes;
 using API.Downloads;
+using API.Torrents;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

@@ -5,6 +5,7 @@ using API.Schema.SeriesContext.MetadataFetchers;
 using API;
 using API.Platform.Http;
 using API.Search.Sources;
+using API.Search.Sources.Manga;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;

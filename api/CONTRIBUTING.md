@@ -47,10 +47,10 @@ bool retVal = xyz?
 
 ### If you want to add a new source connector:
 
-1. Copy one of the existing connectors in `API/Search/Sources/`, or start from scratch and inherit from
+1. Copy one of the existing connectors in `API/Search/Sources/Manga/` or `API/Search/Sources/Comics/`, or start from scratch and inherit from
    `API.Search.Sources.SeriesSource` (override `SearchManga`, `GetMangaFromUrl`, `GetMangaFromId`,
    `GetChapters`, and `GetChapterImageUrls` for page-reader sources).
-2. Register it in `API/Hosting/ApplicationServiceCollectionExtensions.cs` as
+2. Register it in `API/ApplicationServiceCollectionExtensions.cs` as
    `services.AddSingleton<SeriesSource, YourConnector>();`. It is then picked up everywhere connectors
    are injected — search, discovery rails, and downloads. Connectors are DI services, not database
    entities, so no discriminator or migration is needed.
@@ -73,16 +73,16 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 
 ### A broad overview of where is what:
 
-- `Program.cs`, `StartupTasks.cs` Application entry point and startup (migrations, seeding)
+- `Program.cs`, `StartupTasks.cs`, `ServiceCollectionExtensions.cs`, `ApplicationServiceCollectionExtensions.cs`, `NamedSwaggerGenOptions.cs` Application entry point, startup (migrations, seeding), dependency-injection registration and Swagger configuration
 - `Catalog/` Series, chapters and their endpoints
-- `Search/` Finding things outside Kenku: `Sources/` holds the `SeriesSource` base class and the source connectors, `Indexers/` the release indexers (Torznab), `Mylar/` the Mylar-compatible endpoint
+- `Search/` Finding series outside Kenku: `SearchController`, and `Sources/` with the `SeriesSource` base class, the `Global` aggregator, and the connectors split into `Manga/` and `Comics/`
+- `Downloads/` The generic download tooling: chapter acquirers for page lists and direct archives, download state, and the download jobs
+- `Torrents/` The whole torrent pipeline: `Indexers/` (Torznab, aggregate search, release selection), `Mylar/` (the Prowlarr sync endpoint), `QBittorrent/`, the torrent acquirer, finalization and completion reconcilers, and the indexer-backed source
 - `Library/` File libraries and library servers (`Kavita/`, `Komga/`); `Layout/` and `Volumes/` for on-disk layout and volume handling
-- `Downloads/` Release selection and acquisition for whatever is triggered, download clients (`QBittorrent/`) and torrent finalization
 - `Metadata/` External metadata matching and refresh (`AniList/`)
 - `Discovery/` Discover rails (`Reddit/`)
 - `Notifications/`, `Maintenance/`, `Settings/` Notifications, cleanup and data moves, application settings
-- `Platform/` Shared infrastructure: `Jobs/` (job runtime), `Http/` (request strategies, challenge solving, rate limiting), `Auth/`
-- `Hosting/` Dependency-injection registration and Swagger configuration
+- `Platform/` Shared infrastructure: `Jobs/` (job runtime), `Http/` (request strategies, challenge solving, rate limiting), `Auth/`, and the version endpoint
 - `Schema/**`, `Migrations/**` Entity-Framework schema definitions and migrations
 
 Each capability keeps its controllers, `Dtos/`, request/response records, services, job handlers and reconcilers together, with the clients for the external systems it talks to in a subfolder.
