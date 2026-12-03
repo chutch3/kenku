@@ -5,6 +5,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Sources;
 using API.Metadata;
+using API.Jobs;
 using API.Volumes;
 using API.Volumes.Matching;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,7 @@ using Xunit;
 
 namespace API.Tests.Unit.Volumes;
 
-public class VolumeResolutionServiceTests : IDisposable
+public class VolumeServiceResolveTests : IDisposable
 {
     private readonly string _testRoot;
     private readonly SeriesContext _mangaContext;
@@ -23,7 +24,7 @@ public class VolumeResolutionServiceTests : IDisposable
     private readonly Mock<IMangaDexVolumeResolver> _mockMangaDexResolver;
     private readonly Mock<IMangaDexSearchService> _mockSearchService;
 
-    public VolumeResolutionServiceTests()
+    public VolumeServiceResolveTests()
     {
         _testRoot = Path.Combine(Path.GetTempPath(), $"ResolveForMangaTest_{Guid.NewGuid()}");
         Directory.CreateDirectory(_testRoot);
@@ -64,8 +65,7 @@ public class VolumeResolutionServiceTests : IDisposable
     private async Task Resolve(KenkuSettings settings, string mangaKey,
         IMangaDexVolumeResolver? resolver = null, SeriesContext? context = null)
     {
-        await new VolumeResolutionService(settings, resolver ?? _mockMangaDexResolver.Object, _mockSearchService.Object, new ColorVolumeHeuristic(new ArchiveCoverColorDetector()),
-            new SeriesMatcher(_mockSearchService.Object, Mock.Of<IAniListSearchService>()))
+        await VolumeServiceTests.CreateService(settings, new InMemoryJobStore(), resolver ?? _mockMangaDexResolver.Object, _mockSearchService.Object)
             .ResolveAsync(context ?? _mangaContext, mangaKey, CancellationToken.None);
     }
 
@@ -89,9 +89,8 @@ public class VolumeResolutionServiceTests : IDisposable
         API.Sources.SeriesSource[] connectors =
             [new FakeSeriesSource("FakeComics", settings, contentType: API.Sources.ContentType.Comic)];
 
-        await new VolumeResolutionService(settings, _mockMangaDexResolver.Object, _mockSearchService.Object, new ColorVolumeHeuristic(new ArchiveCoverColorDetector()),
-            new SeriesMatcher(_mockSearchService.Object, Mock.Of<IAniListSearchService>()),
-                sources: new SourceRegistry(connectors))
+        await VolumeServiceTests.CreateService(settings, new InMemoryJobStore(), _mockMangaDexResolver.Object, _mockSearchService.Object,
+                new SourceRegistry(connectors))
             .ResolveAsync(_mangaContext, manga.Key, CancellationToken.None);
 
         _mockSearchService.Verify(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);

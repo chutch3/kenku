@@ -1,6 +1,7 @@
 using API.Jobs;
 using API.Platform;
 using API.Schema.SeriesContext;
+using API.Sources;
 using API.Volumes;
 using Microsoft.EntityFrameworkCore;
 using Moq;
@@ -33,12 +34,16 @@ public class VolumeServiceTests : IDisposable
             Directory.Delete(_tempDir, true);
     }
 
-    internal static VolumeService CreateService(KenkuSettings settings, IJobStore jobStore) =>
-        new(settings, jobStore, new SystemClock(),
-            new VolumeResolutionService(settings, Mock.Of<IMangaDexVolumeResolver>(), Mock.Of<IMangaDexSearchService>(),
-                new ColorVolumeHeuristic(new ArchiveCoverColorDetector()),
-                new SeriesMatcher(Mock.Of<IMangaDexSearchService>(), Mock.Of<IAniListSearchService>())),
-            new VolumeBundler(settings));
+    internal static VolumeService CreateService(KenkuSettings settings, IJobStore jobStore,
+        IMangaDexVolumeResolver? mangaDexResolver = null, IMangaDexSearchService? search = null,
+        SourceRegistry? sources = null)
+    {
+        search ??= Mock.Of<IMangaDexSearchService>();
+        return new VolumeService(settings, jobStore, new SystemClock(), new VolumeBundler(settings),
+            new SeriesMatcher(search, Mock.Of<IAniListSearchService>()),
+            new ExactVolumeSources(mangaDexResolver ?? Mock.Of<IMangaDexVolumeResolver>()),
+            new ColorVolumeHeuristic(new ArchiveCoverColorDetector()), sources);
+    }
 
     private VolumeService Service() => CreateService(new KenkuSettings { AppData = _tempDir }, _jobs);
 

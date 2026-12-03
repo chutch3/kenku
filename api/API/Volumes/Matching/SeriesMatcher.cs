@@ -105,6 +105,84 @@ public class SeriesMatcher(IMangaDexSearchService mangaDexSearchService, IAniLis
         return new AutoMatchDecision(AutoMatchKind.Decided, status, topId, topScore, secondScore);
     }
 
+    /// <summary>
+    /// Attempts to auto-match the manga against MangaDex using weighted scoring.
+    /// Sets MetadataSource.Status to AutoMatched, Ambiguous, or NoMatch and saves.
+    /// If AutoMatched, immediately resolves volumes via the new ExternalId.
+    /// If the volume fetch returns 0 mappings, rolls back to Unlinked.
+    /// </summary>
+    public async Task AutoMatchAsync(SeriesContext context, Series manga, List<Chapter> allChapters, CancellationToken ct)
+    {
+        AutoMatchDecision decision = await DecideAsync(manga, allChapters.Count, ct);
+
+        if (decision.Kind == AutoMatchKind.SearchFailed)
+            return;
+
+        if (decision.Kind == AutoMatchKind.NoCandidates)
+        {
+            Log.Info($"Auto-match: no candidates found for {manga.Name}. Setting NoMatch.");
+            manga.MetadataSource!.Status = MetadataSourceStatus.NoMatch;
+            await context.Sync(ct, typeof(SeriesMatcher), nameof(AutoMatchAsync));
+            return;
+        }
+
+        string topId = decision.TopId!;
+        Log.Info($"Auto-match decision: seriesId={manga.Key} topCandidateId={topId} topScore={decision.TopScore:F4} secondScore={decision.SecondScore:F4} decision={decision.Label}");
+
+        if (decision.Status == MetadataSourceStatus.AutoMatched)
+        {
+            // An id match is authoritative — persist the link even if no volumes come back yet (they can
+            // arrive from the all-languages aggregate, Wikipedia, or a later run). A scored match is only
+            // trusted enough to commit when it actually yields volumes; otherwise it's rolled back.
+            Dictionary<string, int> map;
+            try
+            {
+                map = await mangaDexSearchService.GetChapterToVolumeMapAsync(topId, ct);
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Auto-match volume fetch failed for {manga.Name} (externalId={topId}): {ex.Message}");
+                if (!decision.ByAniListId)
+                    return; // scored match: roll back on fetch failure
+                map = [];
+            }
+
+            if (map.Count == 0 && !decision.ByAniListId)
+            {
+                Log.Info($"Auto-match succeeded for {manga.Name} but volume fetch returned 0 mappings. Rolling back to Unlinked.");
+                await context.Sync(ct, typeof(SeriesMatcher), nameof(AutoMatchAsync));
+                return;
+            }
+
+            // Commit the auto-match
+            manga.MetadataSource!.ExternalId = topId;
+            manga.MetadataSource.Status = MetadataSourceStatus.AutoMatched;
+            manga.MetadataSource.MatchScore = decision.TopScore;
+
+            // Apply volume assignments with Exact confidence, but never over a manual assignment —
+            // the manual floor applies here too, not just in the merger.
+            int mapped = 0;
+            foreach (var chapter in allChapters)
+            {
+                if (chapter.MetadataConfidence == MetadataConfidence.Manual)
+                    continue;
+                if (map.TryGetValue(chapter.ChapterNumber, out int vol))
+                {
+                    chapter.AssignVolume(vol, MetadataConfidence.Exact);
+                    mapped++;
+                }
+            }
+
+            Log.Info($"Auto-match applied {mapped}/{allChapters.Count} volume assignments for {manga.Name}.");
+        }
+        else
+        {
+            manga.MetadataSource!.Status = decision.Status;
+        }
+
+        await context.Sync(ct, typeof(SeriesMatcher), nameof(AutoMatchAsync));
+    }
+
     public async Task<List<MetadataSourceCandidate>> RankCandidatesAsync(Series series, string query, string source, CancellationToken ct)
     {
         int ourChapterCount = series.Chapters.Count;

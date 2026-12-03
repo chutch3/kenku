@@ -2,6 +2,8 @@ using API.Jobs;
 using API.Platform;
 using API.Schema.SeriesContext;
 using API.Volumes.Dtos;
+using API.Volumes.Matching;
+using log4net;
 using Microsoft.EntityFrameworkCore;
 using JobEntity = API.Schema.JobsContext.Job;
 
@@ -20,14 +22,95 @@ public record VolumeJobOutcome(VolumeJobStatus Status, string? JobKey = null, st
 
 /// <summary>
 /// The volume operations: listing a series' volumes, assigning volumes by hand, requesting a bundle or
-/// unbundle, the unresolved dashboard, and running the resolve and bundle jobs. Resolution and bundling
-/// themselves stay in <see cref="VolumeResolutionService"/> and <see cref="VolumeBundler"/>, behind this class.
+/// unbundle, the unresolved dashboard, and resolving a series' volumes (match it to its external entry, apply
+/// the exact sources, then guess from cover colour). Matching, the exact sources, the colour heuristic and
+/// bundling each sit in their own class behind this one.
 /// </summary>
-public class VolumeService(KenkuSettings settings, IJobStore jobStore, IClock clock,
-    VolumeResolutionService resolution, VolumeBundler bundler)
+public class VolumeService(KenkuSettings settings, IJobStore jobStore, IClock clock, VolumeBundler bundler,
+    SeriesMatcher matcher, ExactVolumeSources exactSources, ColorVolumeHeuristic heuristic, Sources.SourceRegistry? sources = null)
 {
-    public Task ResolveAsync(SeriesContext context, string seriesId, CancellationToken ct) =>
-        resolution.ResolveAsync(context, seriesId, ct);
+    private static readonly ILog Log = LogManager.GetLogger(typeof(VolumeService));
+
+    public async Task ResolveAsync(SeriesContext context, string seriesId, CancellationToken ct)
+    {
+        var manga = await context.Series
+            .Include(m => m.SourceIds)
+            .Include(m => m.Library)
+            .Include(m => m.MetadataSource)
+            .FirstOrDefaultAsync(m => m.Key == seriesId, ct);
+
+        if (manga is null)
+        {
+            Log.Warn($"Series {seriesId} not found in database; skipping.");
+            return;
+        }
+
+        // Volume mapping is a manga concept; MangaDex has nothing to say about a comic, and a fuzzy
+        // auto-match against it can only mislink. Comics stay untouched.
+        if (sources is not null && Sources.SeriesContentType.IsComic(manga, sources))
+        {
+            Log.Debug($"{manga.Name} is comic-content; skipping volume resolution.");
+            return;
+        }
+
+        // Load ALL chapters, downloaded or not. Exact sources (MangaDex/Wikipedia) map chapter
+        // number -> volume and need no files, so they can place a chapter long before it downloads —
+        // the full volume layout should be visible up front. Only the color heuristic below is gated
+        // on the downloaded .cbz. We also load already-assigned chapters so an exact source can correct
+        // a stale heuristic guess on a later run; manual assignments are protected inside the merger.
+        var chapters = await context.Chapters
+            .Where(c => c.ParentSeriesId == seriesId)
+            .ToListAsync(ct);
+
+        if (chapters.Count == 0)
+            return;
+
+        chapters = chapters.OrderBy(c => c, new Chapter.ChapterComparer()).ToList();
+        int unresolved = chapters.Count(c => c.VolumeNumber == null);
+        Log.Info($"Resolving volumes for {manga.Name} ({chapters.Count} chapters, {unresolved} unresolved)...");
+
+        // Establish/refresh a MangaDex link. Always attempt for an Unlinked series; also re-attempt for a
+        // NoMatch/Ambiguous series that now carries an AniList link we can match on. Never re-touch a
+        // series that is already confidently linked (AutoMatched/Confirmed).
+        bool confidentlyLinked = manga.MetadataSource?.Status
+            is MetadataSourceStatus.AutoMatched or MetadataSourceStatus.Confirmed;
+        if (!confidentlyLinked &&
+            (manga.MetadataSource?.Status == MetadataSourceStatus.Unlinked || SeriesMatcher.AniListIdOf(manga) is not null))
+            await matcher.AutoMatchAsync(context, manga, chapters, ct);
+
+        // A user-confirmed link is always synced from its source, regardless of the global auto-resolution
+        // strategy — this is the manual "refresh from metadata source" path (absorbed from RefreshMetadataSource).
+        bool confirmed = manga.MetadataSource?.Status == MetadataSourceStatus.Confirmed;
+        bool exactAllowed = confirmed || settings.VolumeResolutionStrategy
+            is VolumeResolutionStrategy.ExactOnly or VolumeResolutionStrategy.ExactThenGuess;
+
+        // Step 1: exact sources — merged by confidence, re-runnable, never overriding a manual fix.
+        if (exactAllowed)
+            await exactSources.ApplyAsync(manga, chapters, ct);
+
+        // Record the sync time for a confirmed source so the UI can show "last refreshed".
+        if (confirmed)
+            manga.MetadataSource!.LastSyncedAt = DateTime.UtcNow;
+
+        // Step 2: color heuristic fills whatever the exact sources couldn't; anything still
+        // unresolved is intentionally left loose for the user to assign.
+        if (settings.VolumeResolutionStrategy == VolumeResolutionStrategy.ExactThenGuess)
+        {
+            // The heuristic inspects the downloaded .cbz, so it can only consider chapters with a file.
+            var stillUnresolved = chapters
+                .Where(c => c.VolumeNumber == null && c.Downloaded && c.FileName != null)
+                .ToList();
+            if (stillUnresolved.Count > 0)
+            {
+                int startVolume = chapters.Where(c => c.VolumeNumber != null)
+                    .Select(c => c.VolumeNumber!.Value).DefaultIfEmpty(0).Max();
+                await heuristic.ApplyAsync(stillUnresolved, startVolume, ct);
+            }
+        }
+
+        if (await context.Sync(ct, typeof(VolumeService), nameof(ResolveAsync)) is { success: false } err)
+            Log.Error($"Failed to save volume updates for {manga.Name}: {err.exceptionMessage}");
+    }
 
     public Task RunBundleActionAsync(SeriesContext context, string seriesKey, int volume, BundleAction action, CancellationToken ct) =>
         action switch
