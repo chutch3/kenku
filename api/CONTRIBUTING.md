@@ -87,6 +87,8 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 
 Each capability keeps its controllers, `Dtos/`, request/response records, services, job handlers and reconcilers together, with the clients for the external systems it talks to in a subfolder.
 
+Tests mirror these folders: a test for `Library/Volumes/VolumeBundler.cs` lives in `Tests.Unit/Library/Volumes/`, and entity-to-DTO mapper tests sit beside their capability. Shared test infrastructure (the application factory, the Postgres fixture, fakes) stays at the project root or in `Tests.Support`.
+
 ### How to test locally
 
 In the Project root a `docker-compose.local.yaml` file will spin up a Postgres Database with the correct settings.
