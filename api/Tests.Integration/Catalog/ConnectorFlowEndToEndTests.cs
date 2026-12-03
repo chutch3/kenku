@@ -3,7 +3,7 @@ using System.Net;
 using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Catalog;
 using API.Tests.Integration;
 using API.Search.Sources;

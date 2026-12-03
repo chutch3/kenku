@@ -2,7 +2,7 @@ using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using API.Discovery;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Tests.Integration;
 
 namespace API.Tests.Integration.Discovery;

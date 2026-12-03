@@ -1,7 +1,7 @@
 using API.Schema.JobsContext;
 using API.Discovery;
 using API.Maintenance;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Downloads;
 using Xunit;
 

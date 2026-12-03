@@ -3,7 +3,7 @@ using API.Schema.ActionsContext;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
-using API.Platform.Jobs;
+using API.Jobs;
 
 namespace API.Metadata;
 

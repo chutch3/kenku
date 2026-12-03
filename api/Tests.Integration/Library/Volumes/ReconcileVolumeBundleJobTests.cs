@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using API.Schema.SeriesContext;
 using API.Library.Volumes;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Tests.Integration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

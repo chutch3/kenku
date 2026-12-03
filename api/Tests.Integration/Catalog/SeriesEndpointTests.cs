@@ -7,7 +7,7 @@ using API.Schema.ActionsContext.Actions;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Catalog;
 using API.Tests.Integration;
 using API.Downloads;
@@ -16,7 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using JobEntity = API.Schema.JobsContext.Job;
-using QueuedJob = API.Platform.Jobs.Dtos.QueuedJob;
+using QueuedJob = API.Jobs.Dtos.QueuedJob;
 using SeriesRollup = API.Catalog.Dtos.SeriesRollup;
 
 namespace API.Tests.Integration.Catalog;

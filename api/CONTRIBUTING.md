@@ -82,7 +82,8 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 - `Metadata/` External metadata matching and refresh (`AniList/`)
 - `Discovery/` Discover rails (`Reddit/`)
 - `Notifications/`, `Maintenance/`, `Settings/` Notifications, cleanup and data moves, application settings
-- `Platform/` Shared infrastructure: `Jobs/` (job runtime), `Http/` (request strategies, challenge solving, rate limiting), `Auth/`, and the version endpoint
+- `Jobs/` The job queue and engine: store, dispatcher, handler and reconciler registries, backoff, periodic tasks, and the queue endpoint
+- `Platform/` Shared infrastructure: `Http/` (request strategies, challenge solving, rate limiting), `Auth/`, the clock, the shared DTO base types, and the version endpoint
 - `Schema/**`, `Migrations/**` Entity-Framework schema definitions and migrations
 
 Each capability keeps its controllers, `Dtos/`, request/response records, services, job handlers and reconcilers together, with the clients for the external systems it talks to in a subfolder.

@@ -1,7 +1,7 @@
 using API.Discovery;
 using API.Maintenance;
 using API.Platform;
-using API.Platform.Jobs;
+using API.Jobs;
 using API;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

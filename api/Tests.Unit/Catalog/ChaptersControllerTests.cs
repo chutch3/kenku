@@ -1,7 +1,7 @@
 using API.Schema.SeriesContext;
 using API.Catalog.Dtos;
 using API.Platform;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Catalog;
 using API.Downloads;
 using API.Search.Sources;
@@ -305,7 +305,7 @@ public class ChaptersControllerTests: IDisposable
         }
         await ctx.SaveChangesAsync();
         var response = await CreateController(ctx).GetChapters(manga.Key, null, page: 1, pageSize: 10);
-        var okResult = Assert.IsType<Ok<API.Catalog.Dtos.PagedResponse<API.Catalog.Dtos.Chapter>>>(response.Result);
+        var okResult = Assert.IsType<Ok<API.Platform.PagedResponse<API.Catalog.Dtos.Chapter>>>(response.Result);
         var pagedData = okResult.Value;
 
         Assert.NotNull(pagedData);

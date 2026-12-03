@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using API.Schema.SeriesContext;
+using API.Platform;
 
 namespace API.Catalog.Dtos;
 

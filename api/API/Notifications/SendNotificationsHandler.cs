@@ -3,7 +3,7 @@ using API.Schema.JobsContext;
 using API.Schema.NotificationsContext;
 using API.Schema.NotificationsContext.NotificationConnectors;
 using API;
-using API.Platform.Jobs;
+using API.Jobs;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 

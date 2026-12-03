@@ -4,9 +4,9 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Maintenance;
 using API.Platform;
-using API.Platform.Jobs;
 using API.Search.Sources;
 using API.Torrents;
+using API.Jobs;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Catalog;
@@ -29,7 +29,7 @@ public enum ChangeLibraryStatus
 /// operational residue (outstanding jobs, tagged torrents).
 /// </summary>
 public class SeriesLibraryService(IEnumerable<SeriesSource> connectors, IJobStore jobStore, IClock clock, SeriesJobs seriesJobs,
-    Platform.Jobs.RunningJobRegistry running, IDownloadClient? downloadClient = null)
+    Jobs.RunningJobRegistry running, IDownloadClient? downloadClient = null)
 {
     private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(typeof(SeriesLibraryService));
 

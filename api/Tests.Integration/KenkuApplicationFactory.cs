@@ -66,7 +66,7 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
 
     /// <summary>Optional dispatcher concurrency caps, so fairness/concurrency behaviour is deterministic
     /// rather than derived from the host's CPU count. When set, the production-registered
-    /// <see cref="API.Platform.Jobs.Dispatcher"/> is replaced with one using these caps (same store/registry/clock).</summary>
+    /// <see cref="API.Jobs.Dispatcher"/> is replaced with one using these caps (same store/registry/clock).</summary>
     public (int GlobalCap, int PerResourceCap)? DispatcherCaps { get; init; }
 
     /// <summary>When true, reconcilers and the job pool hosted services run. Default false keeps tests
@@ -140,18 +140,18 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
 
             if (DispatcherCaps is { } caps)
             {
-                services.RemoveAll<API.Platform.Jobs.Dispatcher>();
-                services.AddScoped(sp => new API.Platform.Jobs.Dispatcher(
-                    sp.GetRequiredService<API.Platform.Jobs.IJobStore>(),
-                    sp.GetRequiredService<API.Platform.Jobs.HandlerRegistry>(),
+                services.RemoveAll<API.Jobs.Dispatcher>();
+                services.AddScoped(sp => new API.Jobs.Dispatcher(
+                    sp.GetRequiredService<API.Jobs.IJobStore>(),
+                    sp.GetRequiredService<API.Jobs.HandlerRegistry>(),
                     sp.GetRequiredService<IServiceScopeFactory>(),
                     sp.GetRequiredService<API.Platform.IClock>(),
                     globalCap: caps.GlobalCap, perResourceCap: caps.PerResourceCap,
-                    running: sp.GetRequiredService<API.Platform.Jobs.RunningJobRegistry>()));
+                    running: sp.GetRequiredService<API.Jobs.RunningJobRegistry>()));
             }
 
             foreach (ITestJobHandler handler in ExtraJobHandlers)
-                services.AddSingleton(new API.Platform.Jobs.JobHandlerRegistration(handler.JobType, _ => handler));
+                services.AddSingleton(new API.Jobs.JobHandlerRegistration(handler.JobType, _ => handler));
 
             foreach (API.Search.Sources.SeriesSource connector in ExtraConnectors)
                 services.AddSingleton(connector);

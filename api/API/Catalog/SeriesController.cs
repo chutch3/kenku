@@ -2,12 +2,12 @@
 using API.Schema.ActionsContext.Actions;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Dtos;
 using API.Library.Dtos;
-using API.Platform.Jobs;
-using API.Platform.Jobs.Dtos;
 using API.Search;
 using API.Search.Sources;
+using API.Catalog.Dtos;
+using API.Jobs;
+using API.Jobs.Dtos;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -132,7 +132,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType(Status200OK)]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public async Task<Results<Ok, NotFound<string>>> MergeIntoSeries (string SeriesIdFrom, string SeriesIdInto,
-        [FromServices] API.Platform.Jobs.IJobStore jobStore, [FromServices] API.Platform.IClock clock)
+        [FromServices] API.Jobs.IJobStore jobStore, [FromServices] API.Platform.IClock clock)
     {
         if (await context.SeriesIncludeAll().FirstOrDefaultAsync(m => m.Key == SeriesIdFrom, HttpContext.RequestAborted) is not { } from)
             return TypedResults.NotFound(nameof(SeriesIdFrom));

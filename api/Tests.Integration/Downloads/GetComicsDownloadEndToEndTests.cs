@@ -2,7 +2,7 @@ using API.Tests;
 using System.Net;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Tests.Integration;
 using API.Downloads;
 using Microsoft.EntityFrameworkCore;

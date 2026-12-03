@@ -1390,7 +1390,7 @@
         },
         "responses": {
           "201": {
-            "description": "The enqueued API.Platform.Jobs.Dtos.QueuedJob.",
+            "description": "The enqueued API.Jobs.Dtos.QueuedJob.",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -7102,7 +7102,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Trigger payload for enqueueing a runtime job. Only a registered API.Platform.Jobs.EnqueueJobRequest.Type is accepted."
+        "description": "Trigger payload for enqueueing a runtime job. Only a registered API.Jobs.EnqueueJobRequest.Type is accepted."
       },
       "FileLibrary": {
         "required": [
