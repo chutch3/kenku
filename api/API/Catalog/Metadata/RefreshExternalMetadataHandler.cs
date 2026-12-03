@@ -11,10 +11,10 @@ namespace API.Catalog.Metadata;
 public record RefreshExternalMetadataPayload(string SeriesId);
 
 /// <summary>
-/// Refreshes one series' external metadata via <see cref="MetadataRefreshService"/> — replacing the bulk
+/// Refreshes one series' external metadata via <see cref="SeriesService"/> — replacing the bulk
 /// UpdateMetadataWorker.
 /// </summary>
-public class RefreshExternalMetadataHandler(MetadataRefreshService metadataRefreshService, SeriesContext seriesContext, ActionsContext actionsContext) : IJobHandler
+public class RefreshExternalMetadataHandler(SeriesService seriesService, SeriesContext seriesContext, ActionsContext actionsContext) : IJobHandler
 {
     public const string Type = "RefreshExternalMetadata";
 
@@ -24,7 +24,7 @@ public class RefreshExternalMetadataHandler(MetadataRefreshService metadataRefre
     {
         RefreshExternalMetadataPayload payload = JsonSerializer.Deserialize<RefreshExternalMetadataPayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
-        await metadataRefreshService.RefreshAsync(
+        await seriesService.RefreshMetadataAsync(
             seriesContext,
             actionsContext,
             payload.SeriesId, ct);

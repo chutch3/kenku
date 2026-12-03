@@ -140,7 +140,6 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CoverDownloadService>();
         services.AddScoped<LibraryService>();
         services.AddScoped<DownloadStateService>();
-        services.AddScoped<MetadataRefreshService>();
         services.AddScoped<SeriesChapterSyncService>();
         services.AddScoped<SeriesService>();
         services.AddScoped<TorrentFinalizationService>();

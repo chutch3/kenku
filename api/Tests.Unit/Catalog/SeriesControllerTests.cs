@@ -24,7 +24,7 @@ public class SeriesControllerTests
         var store = new InMemoryJobStore();
         var clock = new SystemClock();
         return new API.Catalog.SeriesService(new SourceRegistry(connectors), store, clock, new SeriesJobs(store, clock, settings),
-            new RunningJobRegistry());
+            new RunningJobRegistry(), []);
     }
 
     private (SeriesContext, ActionsContext) CreateContexts()

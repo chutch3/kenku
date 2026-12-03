@@ -1,3 +1,4 @@
+using API.Schema.SeriesContext.MetadataFetchers;
 using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.JobsContext;
@@ -29,7 +30,7 @@ public enum ChangeLibraryStatus
 /// operational residue (outstanding jobs, tagged torrents).
 /// </summary>
 public class SeriesService(SourceRegistry sources, IJobStore jobStore, IClock clock, SeriesJobs seriesJobs,
-    Jobs.RunningJobRegistry running, IDownloadClient? downloadClient = null)
+    Jobs.RunningJobRegistry running, IEnumerable<MetadataFetcher> metadataFetchers, IDownloadClient? downloadClient = null)
 {
     private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(typeof(SeriesService));
 
@@ -166,6 +167,34 @@ public class SeriesService(SourceRegistry sources, IJobStore jobStore, IClock cl
             return (ChangeLibraryStatus.SaveFailed, actionsContextResult.exceptionMessage);
 
         return (ChangeLibraryStatus.Ok, null);
+    }
+
+    /// <summary>
+    /// Refreshes one series' external metadata: runs each of its <see cref="MetadataEntry"/>'s fetcher and
+    /// records the update.
+    /// </summary>
+    public async Task RefreshMetadataAsync(SeriesContext seriesContext, ActionsContext actionsContext, string seriesId, CancellationToken ct)
+    {
+        List<MetadataEntry> entries = await seriesContext.MetadataEntries
+            .Include(e => e.Series)
+            .Where(e => e.SeriesId == seriesId)
+            .ToListAsync(ct);
+
+        Log.DebugFormat("Updating metadata for {0} ({1} entries)...", seriesId, entries.Count);
+
+        foreach (MetadataEntry entry in entries)
+        {
+            if (metadataFetchers.FirstOrDefault(f => f.Name == entry.MetadataFetcherName) is not { } fetcher)
+                continue;
+
+            await fetcher.UpdateMetadata(entry, seriesContext, ct);
+            actionsContext.Actions.Add(new MetadataUpdatedActionRecord(entry.Series, fetcher));
+        }
+
+        if (await seriesContext.Sync(ct, typeof(SeriesService), nameof(RefreshMetadataAsync)) is { success: false } e)
+            Log.ErrorFormat("Failed to save database changes: {0}", e.exceptionMessage);
+        if (await actionsContext.Sync(ct, typeof(SeriesService), "Metadata Updated") is { success: false } ae)
+            Log.ErrorFormat("Failed to save database changes: {0}", ae.exceptionMessage);
     }
 
     /// <summary>
