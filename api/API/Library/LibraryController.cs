@@ -1,5 +1,5 @@
 using API.Schema.SeriesContext;
-using API.Library.Volumes.Dtos;
+using API.Volumes.Dtos;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

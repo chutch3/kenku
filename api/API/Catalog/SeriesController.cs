@@ -294,7 +294,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status400BadRequest, "text/plain")]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public async Task<Results<Ok<Sources.Dtos.SourceId<Series>>, BadRequest<string>, NotFound<string>>> RematchSource(
-        string SeriesId, string SourceIdKey, [FromBody] API.Metadata.RematchSourceRecord requestData,
+        string SeriesId, string SourceIdKey, [FromBody] API.Volumes.Matching.RematchSourceRecord requestData,
         [FromServices] API.Catalog.SeriesJobs seriesJobs)
     {
         if (string.IsNullOrWhiteSpace(requestData.IdOnConnectorSite))

@@ -1,7 +1,6 @@
 using API.Sources;
 using API.Schema.SeriesContext;
 using API;
-using API.Library.Volumes;
 using API.Torrents;
 using API.Platform;
 using API.Sources.Dtos;
@@ -9,6 +8,7 @@ using API.Catalog;
 using API.Catalog.Dtos;
 using API.Chapters.Acquisition;
 using API.Chapters.Dtos;
+using API.Volumes;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -346,10 +346,10 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, S
     /// <response code="404"><see cref="Schema.SeriesContext.Chapter"/> with <paramref name="ChapterId"/> not found</response>
     /// <response code="500">Error during Database Operation</response>
     [HttpPut("{ChapterId}/volume")]
-    [ProducesResponseType<Library.Volumes.Dtos.ChapterVolumeAssignmentResult>(Status200OK, "application/json")]
+    [ProducesResponseType<Volumes.Dtos.ChapterVolumeAssignmentResult>(Status200OK, "application/json")]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
-    public async Task<Results<Ok<Library.Volumes.Dtos.ChapterVolumeAssignmentResult>, NotFound<string>, InternalServerError<string>>> AssignChapterVolume(string ChapterId, [FromBody] PatchChapterVolumeRecord patch)
+    public async Task<Results<Ok<Volumes.Dtos.ChapterVolumeAssignmentResult>, NotFound<string>, InternalServerError<string>>> AssignChapterVolume(string ChapterId, [FromBody] PatchChapterVolumeRecord patch)
     {
         if (await context.Chapters.FirstOrDefaultAsync(c => c.Key == ChapterId, HttpContext.RequestAborted) is not { } chapter)
             return TypedResults.NotFound(nameof(ChapterId));
@@ -368,7 +368,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, S
         if (await context.Sync(HttpContext.RequestAborted, GetType(), System.Reflection.MethodBase.GetCurrentMethod()?.Name) is { success: false } result)
             return TypedResults.InternalServerError(result.exceptionMessage);
 
-        return TypedResults.Ok(new Library.Volumes.Dtos.ChapterVolumeAssignmentResult(
+        return TypedResults.Ok(new Volumes.Dtos.ChapterVolumeAssignmentResult(
             chapter.Key,
             chapter.ChapterNumber,
             chapter.VolumeNumber,
