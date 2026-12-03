@@ -2,11 +2,11 @@ using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
-using API.Catalog.Sources;
-using API.Downloads;
 using API.Maintenance;
 using API.Platform;
 using API.Platform.Jobs;
+using API.Downloads;
+using API.Search.Sources;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Catalog;

@@ -2,8 +2,8 @@
 using System.Diagnostics.CodeAnalysis;
 using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
-using API.Catalog.Sources;
 using API.Platform.Http;
+using API.Search.Sources;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection; // Required for GetRequiredService

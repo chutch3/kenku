@@ -1,8 +1,7 @@
 using System.Collections.Concurrent;
-using API.Downloads.Torznab;
 using API.Platform;
 
-namespace API.Downloads;
+namespace API.Search.Indexers;
 
 /// <summary>
 /// Per-indexer rate-limit memory shared across the transient <see cref="TorznabIndexer"/> instances.

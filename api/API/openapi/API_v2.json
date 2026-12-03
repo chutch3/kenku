@@ -3510,7 +3510,7 @@
         "tags": [
           "Series"
         ],
-        "summary": "Returns all API.Schema.SeriesContext.Series that are being downloaded from at least one API.Catalog.Sources.SeriesSource",
+        "summary": "Returns all API.Schema.SeriesContext.Series that are being downloaded from at least one API.Search.Sources.SeriesSource",
         "responses": {
           "200": {
             "description": "API.Catalog.Dtos.MinimalSeries exert of API.Schema.SeriesContext.Series. Use M:API.Catalog.SeriesController.GetSeries(System.String) for more information",
@@ -4052,7 +4052,7 @@
         "tags": [
           "Series"
         ],
-        "summary": "(Un-)Marks API.Catalog.Dtos.Series as requested for Download from API.Catalog.Sources.SeriesSource",
+        "summary": "(Un-)Marks API.Catalog.Dtos.Series as requested for Download from API.Search.Sources.SeriesSource",
         "parameters": [
           {
             "name": "SeriesId",
@@ -4066,7 +4066,7 @@
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Catalog.Sources.SeriesSource with SeriesSourceName",
+            "description": "API.Search.Sources.SeriesSource with SeriesSourceName",
             "required": true,
             "schema": {
               "type": "string"
@@ -4107,7 +4107,7 @@
             }
           },
           "412": {
-            "description": "API.Catalog.Dtos.Series was not linked to API.Catalog.Sources.SeriesSource, so nothing changed",
+            "description": "API.Catalog.Dtos.Series was not linked to API.Search.Sources.SeriesSource, so nothing changed",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4117,7 +4117,7 @@
             }
           },
           "428": {
-            "description": "API.Catalog.Dtos.Series is not linked to API.Catalog.Sources.SeriesSource yet. Search for API.Catalog.Dtos.Series on API.Catalog.Sources.SeriesSource first (to create a API.Catalog.Dtos.SourceId`1).",
+            "description": "API.Catalog.Dtos.Series is not linked to API.Search.Sources.SeriesSource yet. Search for API.Catalog.Dtos.Series on API.Search.Sources.SeriesSource first (to create a API.Catalog.Dtos.SourceId`1).",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4134,7 +4134,7 @@
         "tags": [
           "Series"
         ],
-        "summary": "Initiate a search for API.Schema.SeriesContext.Series on a different API.Catalog.Sources.SeriesSource",
+        "summary": "Initiate a search for API.Schema.SeriesContext.Series on a different API.Search.Sources.SeriesSource",
         "parameters": [
           {
             "name": "SeriesId",
@@ -4148,7 +4148,7 @@
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Catalog.Sources.SeriesSource.Name",
+            "description": "API.Search.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -4170,7 +4170,7 @@
             }
           },
           "404": {
-            "description": "API.Catalog.Sources.SeriesSource with Name not found",
+            "description": "API.Search.Sources.SeriesSource with Name not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4200,7 +4200,7 @@
             }
           },
           "412": {
-            "description": "API.Catalog.Sources.SeriesSource with Name is disabled"
+            "description": "API.Search.Sources.SeriesSource with Name is disabled"
           }
         }
       }
@@ -4477,10 +4477,10 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Get all API.Catalog.Sources.SeriesSource (Scanlation-Sites)",
+        "summary": "Get all API.Search.Sources.SeriesSource (Scanlation-Sites)",
         "responses": {
           "200": {
-            "description": "Names of API.Catalog.Sources.SeriesSource (Scanlation-Sites)",
+            "description": "Names of API.Search.Sources.SeriesSource (Scanlation-Sites)",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -4500,12 +4500,12 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Returns the API.Catalog.Sources.SeriesSource (Scanlation-Sites) with the requested Name",
+        "summary": "Returns the API.Search.Sources.SeriesSource (Scanlation-Sites) with the requested Name",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Catalog.Sources.SeriesSource.Name",
+            "description": "API.Search.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -4541,7 +4541,7 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Get all API.Catalog.Sources.SeriesSource (Scanlation-Sites) with Enabled-Status",
+        "summary": "Get all API.Search.Sources.SeriesSource (Scanlation-Sites) with Enabled-Status",
         "parameters": [
           {
             "name": "Enabled",
@@ -4574,12 +4574,12 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Enabled or disables API.Catalog.Sources.SeriesSource (Scanlation-Sites) with Name",
+        "summary": "Enabled or disables API.Search.Sources.SeriesSource (Scanlation-Sites) with Name",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Catalog.Sources.SeriesSource.Name",
+            "description": "API.Search.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -4600,7 +4600,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Catalog.Sources.SeriesSource (Scanlation-Sites) with Name not found.",
+            "description": "API.Search.Sources.SeriesSource (Scanlation-Sites) with Name not found.",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -6690,7 +6690,7 @@
           "Comic"
         ],
         "type": "string",
-        "description": "What a source serves — independent of HOW it delivers it (API.Downloads.AcquisitionKind).\nA page-reader comic site is still a comic source; the UI diverges the comic experience on this."
+        "description": "What a source serves — independent of HOW it delivers it (API.Search.Sources.AcquisitionKind).\nA page-reader comic site is still a comic source; the UI diverges the comic experience on this."
       },
       "CoverSize": {
         "enum": [

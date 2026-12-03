@@ -1,7 +1,7 @@
 
-using API.Catalog.Sources;
 using API.Metadata;
 using API.Platform;
+using API.Search.Sources;
 
 namespace API.Discovery;
 

@@ -1,5 +1,6 @@
 
-using API.Catalog.Sources;
+
+using API.Search.Sources;
 
 namespace API.Tests.Unit.HttpRequesters;
 

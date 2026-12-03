@@ -1,8 +1,8 @@
 using API.Schema.JobsContext;
 using API.Discovery;
-using API.Downloads;
 using API.Maintenance;
 using API.Platform.Jobs;
+using API.Downloads;
 using Xunit;
 
 namespace API.Tests.Unit.JobRuntime;

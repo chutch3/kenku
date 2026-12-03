@@ -2,9 +2,9 @@ using API.Tests;
 using System.Net;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Sources;
-using API.Downloads;
 using API.Platform.Http;
+using API.Downloads;
+using API.Search.Sources;
 using Xunit;
 
 namespace API.Tests.Unit.Acquirers;

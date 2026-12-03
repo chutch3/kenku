@@ -14,7 +14,7 @@ namespace API.Library.Volumes;
 /// got from its pool, and the job dedup key keeps ticks from piling up.
 /// </summary>
 public class VolumeResolutionReconciler(SeriesContext series, IJobStore store, KenkuSettings settings,
-    IEnumerable<Catalog.Sources.SeriesSource> connectors, IClock clock) : IReconciler
+    IEnumerable<Search.Sources.SeriesSource> connectors, IClock clock) : IReconciler
 {
     public const string ResourceKey = "mangadex";
     public static string DedupKey(string seriesKey) => $"resolve-volumes:{seriesKey}";
@@ -39,7 +39,7 @@ public class VolumeResolutionReconciler(SeriesContext series, IJobStore store, K
                     .Include(m => m.SourceIds)
                     .Where(m => mangaIds.Contains(m.Key))
                     .ToListAsync(ct))
-                .Where(m => !Catalog.Sources.SeriesContentType.IsComic(m, connectors))
+                .Where(m => !Search.Sources.SeriesContentType.IsComic(m, connectors))
                 .Select(m => m.Key)
                 .ToList();
 

@@ -1,4 +1,4 @@
-namespace API.Downloads;
+namespace API.Search.Indexers;
 
 /// <summary>
 /// The aggregate search surface the rest of the app depends on. Fans a query out across every

@@ -1,10 +1,10 @@
 using Moq;
 using Xunit;
 using API;
-using API.Catalog;
-using API.Catalog.Sources;
-using API.Downloads;
 using API.Platform.Http;
+using API.Catalog;
+using API.Search.Indexers;
+using API.Search.Sources;
 
 namespace API.Tests.Unit.Connectors;
 

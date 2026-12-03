@@ -1,8 +1,8 @@
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
-using API.Catalog.Sources;
 using API.Platform;
 using API.Platform.Jobs;
+using API.Search.Sources;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Downloads;

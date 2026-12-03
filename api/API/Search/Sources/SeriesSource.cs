@@ -3,13 +3,12 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.RegularExpressions;
 using API.Schema.SeriesContext;
 using API;
-using API.Downloads;
 using API.Platform.Http;
 using HtmlAgilityPack;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 
-namespace API.Catalog.Sources;
+namespace API.Search.Sources;
 
 [PrimaryKey("Name")]
 public abstract class SeriesSource(string name, string[] supportedLanguages, string[] baseUris, string iconUrl, KenkuSettings settings)

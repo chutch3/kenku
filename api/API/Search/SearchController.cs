@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using SeriesSourceImpl = API.Catalog.Sources.SeriesSource;
+using SeriesSourceImpl = API.Search.Sources.SeriesSource;
 using API.Schema.SeriesContext;
 using API;
 using API.Catalog.Dtos;
-using API.Catalog.Sources;
+using API.Catalog;
 using API.Downloads;
+using API.Search.Sources;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +14,7 @@ using Series = API.Schema.SeriesContext.Series;
 
 // ReSharper disable InconsistentNaming
 
-namespace API.Catalog;
+namespace API.Search;
 
 [ApiVersion(2)]
 [ApiController]
@@ -73,7 +74,7 @@ public class SearchController(
             .Select(group =>
             {
                 Series m = group.First().manga;
-                IEnumerable<Dtos.SourceId<Dtos.Series>> ids =
+                IEnumerable<Catalog.Dtos.SourceId<Catalog.Dtos.Series>> ids =
                     group.Select(kv => kv.id.ToDto()).ToList();
                 string cover = group.Select(kv => kv.manga.CoverUrl).FirstOrDefault(c => !string.IsNullOrEmpty(c)) ?? m.CoverUrl;
                 return new MinimalSeries(
@@ -91,12 +92,12 @@ public class SearchController(
     /// </summary>
     /// <param name="SeriesSourceName"><see cref="SeriesSource"/>.Name</param>
     /// <param name="ConnectorSeriesId">The manga's ID on the connector site</param>
-    /// <response code="200">Full <see cref="Dtos.Series"/> detail</response>
+    /// <response code="200">Full <see cref="Catalog.Dtos.Series"/> detail</response>
     /// <response code="404">Series not found on connector</response>
     [HttpGet("{SeriesSourceName}/Series")]
-    [ProducesResponseType<Dtos.Series>(Status200OK, "application/json")]
+    [ProducesResponseType<Catalog.Dtos.Series>(Status200OK, "application/json")]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
-    public async Task<Results<Ok<Dtos.Series>, NotFound<string>>> GetSeriesFromSource(string SeriesSourceName, [FromQuery] string ConnectorSeriesId)
+    public async Task<Results<Ok<Catalog.Dtos.Series>, NotFound<string>>> GetSeriesFromSource(string SeriesSourceName, [FromQuery] string ConnectorSeriesId)
     {
         if (await LookupFromConnector(SeriesSourceName, ConnectorSeriesId) is not ({ } manga, { } id))
             return TypedResults.NotFound(nameof(ConnectorSeriesId));
@@ -170,7 +171,7 @@ public class SearchController(
         // waiting for the periodic reconciler tick (which left freshly-added series showing zero chapters).
         await seriesJobs.EnqueueCoverAndSyncAsync(added.id, HttpContext.RequestAborted);
 
-        IEnumerable<Dtos.SourceId<Dtos.Series>> ids = added.manga.SourceIds.Select(id =>
+        IEnumerable<Catalog.Dtos.SourceId<Catalog.Dtos.Series>> ids = added.manga.SourceIds.Select(id =>
             id.ToDto());
         MinimalSeries result = new(
             added.manga.Key, added.manga.Name, added.manga.Description, added.manga.ReleaseStatus, ids,

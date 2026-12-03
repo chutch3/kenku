@@ -1,7 +1,7 @@
 using API.Tests.Unit.JobRuntime;
-using API.Catalog.Sources;
 using API.Discovery;
 using API.Metadata;
+using API.Search.Sources;
 using Moq;
 using Xunit;
 

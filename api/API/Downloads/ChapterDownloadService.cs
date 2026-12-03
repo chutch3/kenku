@@ -4,12 +4,12 @@ using API.Schema.ActionsContext.Actions;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Sources;
 using API.Library;
 using API.Library.Layout;
 using API.Library.Volumes;
 using API.Platform;
 using API.Platform.Jobs;
+using API.Search.Sources;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 

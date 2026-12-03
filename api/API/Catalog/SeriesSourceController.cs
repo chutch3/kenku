@@ -1,8 +1,8 @@
-using SeriesSourceImpl = API.Catalog.Sources.SeriesSource;
+using SeriesSourceImpl = API.Search.Sources.SeriesSource;
 using API.Schema.SeriesContext;
 using API;
 using API.Catalog.Dtos;
-using API.Catalog.Sources;
+using API.Search.Sources;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -17,9 +17,9 @@ namespace API.Catalog;
 public class SeriesSourceController(SeriesContext context, IEnumerable<SeriesSourceImpl> connectors, KenkuSettings settings) : ControllerBase
 {
     /// <summary>
-    /// Get all <see cref="API.Catalog.Sources.SeriesSource"/> (Scanlation-Sites)
+    /// Get all <see cref="API.Search.Sources.SeriesSource"/> (Scanlation-Sites)
     /// </summary>
-    /// <response code="200">Names of <see cref="API.Catalog.Sources.SeriesSource"/> (Scanlation-Sites)</response>
+    /// <response code="200">Names of <see cref="API.Search.Sources.SeriesSource"/> (Scanlation-Sites)</response>
     [HttpGet]
     [ProducesResponseType<List<Dtos.SeriesSource>>(Status200OK, "application/json")]
     public Ok<List<Dtos.SeriesSource>> GetConnectors()
@@ -30,9 +30,9 @@ public class SeriesSourceController(SeriesContext context, IEnumerable<SeriesSou
     }
 
     /// <summary>
-    /// Returns the <see cref="API.Catalog.Sources.SeriesSource"/> (Scanlation-Sites) with the requested Name
+    /// Returns the <see cref="API.Search.Sources.SeriesSource"/> (Scanlation-Sites) with the requested Name
     /// </summary>
-    /// <param name="SeriesSourceName"><see cref="API.Catalog.Sources.SeriesSource"/>.Name</param>
+    /// <param name="SeriesSourceName"><see cref="API.Search.Sources.SeriesSource"/>.Name</param>
     /// <response code="200"></response>
     /// <response code="404"><see cref="Dtos.SeriesSource"/> (Scanlation-Sites) with Name not found.</response>
     [HttpGet("{SeriesSourceName}")]
@@ -47,7 +47,7 @@ public class SeriesSourceController(SeriesContext context, IEnumerable<SeriesSou
     }
     
     /// <summary>
-    /// Get all <see cref="API.Catalog.Sources.SeriesSource"/> (Scanlation-Sites) with <paramref name="Enabled"/>-Status
+    /// Get all <see cref="API.Search.Sources.SeriesSource"/> (Scanlation-Sites) with <paramref name="Enabled"/>-Status
     /// </summary>
     /// <response code="200"></response>
     [HttpGet("Enabled/{Enabled}")]
@@ -61,12 +61,12 @@ public class SeriesSourceController(SeriesContext context, IEnumerable<SeriesSou
     }
 
     /// <summary>
-    /// Enabled or disables <see cref="API.Catalog.Sources.SeriesSource"/> (Scanlation-Sites) with Name
+    /// Enabled or disables <see cref="API.Search.Sources.SeriesSource"/> (Scanlation-Sites) with Name
     /// </summary>
-    /// <param name="SeriesSourceName"><see cref="API.Catalog.Sources.SeriesSource"/>.Name</param>
+    /// <param name="SeriesSourceName"><see cref="API.Search.Sources.SeriesSource"/>.Name</param>
     /// <param name="Enabled">Set true to enable, false to disable</param>
     /// <response code="200"></response>
-    /// <response code="404"><see cref="API.Catalog.Sources.SeriesSource"/> (Scanlation-Sites) with Name not found.</response>
+    /// <response code="404"><see cref="API.Search.Sources.SeriesSource"/> (Scanlation-Sites) with Name not found.</response>
     /// <response code="500">Error during Database Operation</response>
     [HttpPatch("{SeriesSourceName}/SetEnabled/{Enabled}")]
     [ProducesResponseType(Status200OK)]

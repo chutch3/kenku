@@ -333,28 +333,28 @@ namespace API.Migrations.Manga
                     b.ToTable("MangaTagToManga");
                 });
 
-            modelBuilder.Entity("API.Catalog.Sources.AsuraComic", b =>
+            modelBuilder.Entity("API.Search.Sources.AsuraComic", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 
                     b.HasDiscriminator().HasValue("AsuraComic");
                 });
 
-            modelBuilder.Entity("API.Catalog.Sources.Global", b =>
+            modelBuilder.Entity("API.Search.Sources.Global", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 
                     b.HasDiscriminator().HasValue("Global");
                 });
 
-            modelBuilder.Entity("API.Catalog.Sources.MangaDex", b =>
+            modelBuilder.Entity("API.Search.Sources.MangaDex", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 
                     b.HasDiscriminator().HasValue("MangaDex");
                 });
 
-            modelBuilder.Entity("API.Catalog.Sources.Mangaworld", b =>
+            modelBuilder.Entity("API.Search.Sources.Mangaworld", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 

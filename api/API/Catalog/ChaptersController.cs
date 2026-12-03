@@ -1,8 +1,8 @@
 using API.Schema.SeriesContext;
 using API;
 using API.Catalog.Dtos;
-using API.Downloads;
 using API.Library.Volumes;
+using API.Downloads;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using static Microsoft.AspNetCore.Http.StatusCodes;
 using Chapter = API.Catalog.Dtos.Chapter;
-using SeriesSourceImpl = API.Catalog.Sources.SeriesSource;
+using SeriesSourceImpl = API.Search.Sources.SeriesSource;
 
 
 // ReSharper disable InconsistentNaming

@@ -2,13 +2,12 @@ using System.Text.RegularExpressions;
 using System.Web;
 using API.Schema.SeriesContext;
 using API;
-using API.Downloads;
 using API.Platform;
 using API.Platform.Http;
 using Newtonsoft.Json.Linq;
 
 
-namespace API.Catalog.Sources;
+namespace API.Search.Sources;
 
 public class MangaDex : SeriesSource, API.Discovery.IDiscoveryRailProvider
 {

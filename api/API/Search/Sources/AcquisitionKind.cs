@@ -1,4 +1,4 @@
-namespace API.Downloads;
+namespace API.Search.Sources;
 
 /// <summary>
 /// How a connector turns a Chapter into a .cbz on disk. Each SeriesSource declares one kind;

@@ -1,5 +1,5 @@
 using API.Schema.SeriesContext;
-using API.Catalog.Sources;
+using API.Search.Sources;
 
 namespace API.Downloads;
 

@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using API;
-using API.Downloads;
 using API.Settings;
+using API.Downloads;
 
 namespace API.Tests.Unit.Controllers;
 
@@ -40,7 +40,7 @@ public class SettingsControllerTests : IDisposable
         _settings.SyncedIndexers.Add(new SyncedIndexerConfig(1, "Nyaa", "http://p/1/api", "indexer-key", [7030], "torrent", true));
         _settings.DownloadClients.Add(new DownloadClientConfig(1, "qbit", DownloadClientType.QBittorrent, "http://qbit", "admin", "s3cret", "comics", true, 1));
 
-        var result = CreateController().GetSettings(new API.Downloads.IndexerCooldown(new API.Platform.SystemClock()));
+        var result = CreateController().GetSettings(new API.Search.Indexers.IndexerCooldown(new API.Platform.SystemClock()));
 
         var ok = Assert.IsType<Ok<API.Settings.SettingsResponse>>(result);
         Assert.Equal(_settings.ApiKey, ok.Value!.ApiKey);
@@ -56,9 +56,9 @@ public class SettingsControllerTests : IDisposable
     [Fact]
     public void GetSettings_IncludesManualIndexers_WithoutTheApiKey()
     {
-        _settings.ManualIndexers.Add(new API.Downloads.ManualIndexerConfig("Nyaa", "http://nyaa/api", "secret-key", [7030]));
+        _settings.ManualIndexers.Add(new API.Search.Indexers.ManualIndexerConfig("Nyaa", "http://nyaa/api", "secret-key", [7030]));
 
-        var result = CreateController().GetSettings(new API.Downloads.IndexerCooldown(new API.Platform.SystemClock()));
+        var result = CreateController().GetSettings(new API.Search.Indexers.IndexerCooldown(new API.Platform.SystemClock()));
 
         var ok = Assert.IsType<Ok<API.Settings.SettingsResponse>>(result);
         var idx = Assert.Single(ok.Value!.ManualIndexers);
@@ -101,7 +101,7 @@ public class SettingsControllerTests : IDisposable
     [Fact]
     public void RemoveManualIndexer_RemovesByName_Or404WhenMissing()
     {
-        _settings.ManualIndexers.Add(new API.Downloads.ManualIndexerConfig("Nyaa", "http://nyaa/api", "k", [7030]));
+        _settings.ManualIndexers.Add(new API.Search.Indexers.ManualIndexerConfig("Nyaa", "http://nyaa/api", "k", [7030]));
 
         Assert.IsType<Ok>(CreateController().RemoveManualIndexer("Nyaa").Result);
         Assert.Empty(_settings.ManualIndexers);
@@ -351,7 +351,7 @@ public class SettingsControllerTests : IDisposable
         _settings.SyncedIndexers.Add(new SyncedIndexerConfig(1, "Nyaa", "http://p/1/api", "indexer-key", [7030], "torrent", true));
         _settings.MetronPassword = "metron-pw";
 
-        var ok = Assert.IsType<Ok<API.Settings.SettingsResponse>>(CreateController().GetSettings(new API.Downloads.IndexerCooldown(new API.Platform.SystemClock())));
+        var ok = Assert.IsType<Ok<API.Settings.SettingsResponse>>(CreateController().GetSettings(new API.Search.Indexers.IndexerCooldown(new API.Platform.SystemClock())));
         string json = System.Text.Json.JsonSerializer.Serialize(ok.Value,
             new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
 

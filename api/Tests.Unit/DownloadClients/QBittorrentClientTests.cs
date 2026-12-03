@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text;
 using Xunit;
-using API.Downloads;
 using API.Downloads.QBittorrent;
+using API.Downloads;
 
 namespace API.Tests.Unit.DownloadClients;
 

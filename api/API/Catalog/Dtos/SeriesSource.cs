@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace API.Catalog.Dtos;
 
-public sealed record SeriesSource(string Name, bool Enabled, string IconUrl, string[] SupportedLanguages, API.Downloads.AcquisitionKind Kind, API.Catalog.Sources.ContentType ContentType) : Identifiable(Name)
+public sealed record SeriesSource(string Name, bool Enabled, string IconUrl, string[] SupportedLanguages, API.Search.Sources.AcquisitionKind Kind, API.Search.Sources.ContentType ContentType) : Identifiable(Name)
 {
     /// <summary>
     /// Whether Connector is used for Searches and Downloads
@@ -32,7 +32,7 @@ public sealed record SeriesSource(string Name, bool Enabled, string IconUrl, str
     /// </summary>
     [Required]
     [Description("How chapters from this source are acquired; Torrent marks the comics/indexer path.")]
-    public API.Downloads.AcquisitionKind Kind { get; init; } = Kind;
+    public API.Search.Sources.AcquisitionKind Kind { get; init; } = Kind;
 
     /// <summary>
     /// What the source serves (manga or comic), independent of how it acquires it. The UI diverges
@@ -40,5 +40,5 @@ public sealed record SeriesSource(string Name, bool Enabled, string IconUrl, str
     /// </summary>
     [Required]
     [Description("What the source serves (manga or comic), independent of how it acquires it.")]
-    public API.Catalog.Sources.ContentType ContentType { get; init; } = ContentType;
+    public API.Search.Sources.ContentType ContentType { get; init; } = ContentType;
 }

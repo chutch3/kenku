@@ -1,6 +1,5 @@
 using API.Tests.Unit.JobRuntime;
-using API.Downloads;
-using API.Downloads.Torznab;
+using API.Search.Indexers;
 using System.Net;
 using System.Text;
 using Xunit;

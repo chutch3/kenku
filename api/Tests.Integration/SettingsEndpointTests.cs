@@ -36,7 +36,7 @@ public class SettingsEndpointTests : IAsyncLifetime
         var settings = _app.Services.GetRequiredService<KenkuSettings>();
         settings.AddOrUpdateSyncedIndexer(new SyncedIndexerConfig(0, "Nyaa", "https://nyaa.si", "key", [], "torrent", true));
         settings.AddOrUpdateSyncedIndexer(new SyncedIndexerConfig(0, "Calm", "https://calm.example", "key", [], "torrent", true));
-        _app.Services.GetRequiredService<API.Downloads.IndexerCooldown>()
+        _app.Services.GetRequiredService<API.Search.Indexers.IndexerCooldown>()
             .RecordRateLimited("Nyaa", TimeSpan.FromMinutes(10));
 
         using var client = _app.CreateClient();

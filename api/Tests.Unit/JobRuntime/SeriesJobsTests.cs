@@ -1,8 +1,8 @@
 using System.Text.Json;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog;
 using API.Platform.Jobs;
+using API.Catalog;
 using Xunit;
 
 namespace API.Tests.Unit.JobRuntime;

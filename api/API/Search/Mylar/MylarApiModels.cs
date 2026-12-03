@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace API.Downloads.Mylar;
+namespace API.Search.Mylar;
 
 // The Mylar-emulating endpoint's responses are serialized by the MVC pipeline, which is configured
 // for Newtonsoft (AddNewtonsoftJson in Program.cs). Prowlarr keys off the exact lowercase wire names

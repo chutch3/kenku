@@ -1,5 +1,5 @@
 using Xunit;
-using API.Downloads;
+using API.Search.Indexers;
 
 namespace API.Tests.Unit.Indexers;
 

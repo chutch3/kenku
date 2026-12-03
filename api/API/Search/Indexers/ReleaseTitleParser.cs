@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace API.Downloads;
+namespace API.Search.Indexers;
 
 /// <summary>
 /// Decomposition of a torrent/usenet release title into series + issue + year. A pack release

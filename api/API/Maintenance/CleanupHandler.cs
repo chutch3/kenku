@@ -3,9 +3,9 @@ using API.Schema.JobsContext;
 using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Sources;
 using API.Platform;
 using API.Platform.Jobs;
+using API.Search.Sources;
 
 namespace API.Maintenance;
 

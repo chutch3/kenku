@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Xunit;
 using API;
-using API.Downloads.Mylar;
+using API.Search.Mylar;
 
 namespace API.Tests.Unit.Controllers;
 
