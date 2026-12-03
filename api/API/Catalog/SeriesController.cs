@@ -112,9 +112,9 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
     public async Task<Results<Ok, NotFound<string>, InternalServerError<string>>> DeleteSeries (string SeriesId,
-        [FromServices] API.Catalog.SeriesLibraryService libraryService, [FromServices] Schema.JobsContext.JobsContext jobsContext)
+        [FromServices] API.Catalog.SeriesService seriesService, [FromServices] Schema.JobsContext.JobsContext jobsContext)
     {
-        if (!await libraryService.DeleteAsync(context, jobsContext, SeriesId, HttpContext.RequestAborted))
+        if (!await seriesService.DeleteAsync(context, jobsContext, SeriesId, HttpContext.RequestAborted))
             return TypedResults.NotFound(nameof(SeriesId));
         return TypedResults.Ok();
     }
@@ -233,11 +233,11 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType<string>(Status500InternalServerError,  "text/plain")]
     public async Task<Results<Ok, NotFound<string>, InternalServerError<string>>> ChangeLibrary(string SeriesId, string LibraryId,
-        [FromServices] API.Catalog.SeriesLibraryService libraryService,
+        [FromServices] API.Catalog.SeriesService seriesService,
         [FromQuery] string? connectorName = null, [FromQuery] string? connectorSeriesId = null, [FromQuery] bool download = false,
         [FromQuery] string? coverUrl = null, [FromQuery] API.Schema.SeriesContext.LibraryLayout? layout = null)
     {
-        (API.Catalog.ChangeLibraryStatus status, string? error) = await libraryService.ChangeLibraryAsync(
+        (API.Catalog.ChangeLibraryStatus status, string? error) = await seriesService.ChangeLibraryAsync(
             context, actionsContext, SeriesId, LibraryId, connectorName, connectorSeriesId, download, HttpContext.RequestAborted, coverUrl, layout);
         return status switch
         {

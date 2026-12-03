@@ -18,12 +18,12 @@ namespace API.Tests.Unit.Catalog;
 
 public class SeriesControllerTests
 {
-    private static API.Catalog.SeriesLibraryService LibraryService(IEnumerable<API.Sources.SeriesSource> connectors)
+    private static API.Catalog.SeriesService CreateSeriesService(IEnumerable<API.Sources.SeriesSource> connectors)
     {
         var settings = new KenkuSettings();
         var store = new InMemoryJobStore();
         var clock = new SystemClock();
-        return new API.Catalog.SeriesLibraryService(new SourceRegistry(connectors), store, clock, new SeriesJobs(store, clock, settings),
+        return new API.Catalog.SeriesService(new SourceRegistry(connectors), store, clock, new SeriesJobs(store, clock, settings),
             new RunningJobRegistry());
     }
 
@@ -84,9 +84,9 @@ public class SeriesControllerTests
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
-        var libraryService = LibraryService([mockConnector.Object]);
+        var seriesService = CreateSeriesService([mockConnector.Object]);
 
-        var result = await controller.ChangeLibrary(manga.Key, library.Key, libraryService, "MangaDex", "ext-id");
+        var result = await controller.ChangeLibrary(manga.Key, library.Key, seriesService, "MangaDex", "ext-id");
 
         Assert.IsType<Ok>(result.Result);
         var mangaInDb = await ctx.Series.FirstOrDefaultAsync(m => m.Key == manga.Key);
@@ -111,9 +111,9 @@ public class SeriesControllerTests
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
-        var libraryService = LibraryService([mockConnector.Object]);
+        var seriesService = CreateSeriesService([mockConnector.Object]);
 
-        var result = await controller.ChangeLibrary(manga.Key, library.Key, libraryService, "MangaDex", "ext-id",
+        var result = await controller.ChangeLibrary(manga.Key, library.Key, seriesService, "MangaDex", "ext-id",
             coverUrl: "https://discover/feed-cover.jpg");
 
         Assert.IsType<Ok>(result.Result);
@@ -137,9 +137,9 @@ public class SeriesControllerTests
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
-        var libraryService = LibraryService([mockConnector.Object]);
+        var seriesService = CreateSeriesService([mockConnector.Object]);
 
-        var result = await controller.ChangeLibrary(manga.Key, library.Key, libraryService, "MangaDex", "ext-id",
+        var result = await controller.ChangeLibrary(manga.Key, library.Key, seriesService, "MangaDex", "ext-id",
             layout: LibraryLayout.VolumeFolder);
 
         Assert.IsType<Ok>(result.Result);
