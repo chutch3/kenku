@@ -17,26 +17,7 @@ public record SettingsResponse(
     IReadOnlyList<string> DiscoveryRails,
     IReadOnlyList<SyncedIndexerResponse> SyncedIndexers,
     IReadOnlyList<ManualIndexerResponse> ManualIndexers,
-    IReadOnlyList<DownloadClientResponse> DownloadClients)
-{
-    public static SettingsResponse From(KenkuSettings s, API.Downloads.IndexerCooldown cooldowns) => new(
-        s.ApiKey,
-        !string.IsNullOrWhiteSpace(s.MetronUsername),
-        s.TorrentEnabled,
-        s.DiscoveryGenres,
-        s.DiscoveryFeeds,
-        s.DiscoveryRails,
-        s.SnapshotSyncedIndexers()
-            .Select(i => new SyncedIndexerResponse(i.Id, i.Name, i.Url, i.Categories, i.Protocol, i.Enabled,
-                cooldowns.CooldownUntil(i.Name)))
-            .ToList(),
-        s.SnapshotManualIndexers()
-            .Select(i => new ManualIndexerResponse(i.Name, i.Url, i.Categories, cooldowns.CooldownUntil(i.Name)))
-            .ToList(),
-        s.SnapshotDownloadClients()
-            .Select(c => new DownloadClientResponse(c.Id, c.Name, c.Type, c.BaseUrl, c.Username, c.Category, c.Enabled, c.Priority))
-            .ToList());
-}
+    IReadOnlyList<DownloadClientResponse> DownloadClients);
 
 /// <summary>A manually-added indexer without its API key. CooldownUntil is set while it is
 /// rate-limited (HTTP 429) and skipped from searches.</summary>

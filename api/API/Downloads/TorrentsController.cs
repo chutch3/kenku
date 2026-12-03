@@ -25,6 +25,6 @@ public class TorrentsController : ControllerBase
             return TypedResults.Ok(new List<TorrentResponse>());
 
         var entries = await client.List(HttpContext.RequestAborted);
-        return TypedResults.Ok(entries.Select(TorrentResponse.From).ToList());
+        return TypedResults.Ok(entries.Select(e => e.ToDto()).ToList());
     }
 }

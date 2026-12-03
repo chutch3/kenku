@@ -30,8 +30,4 @@ public record QueuedJob(string Key, string Type, JobStatus Status, JobFailureKin
     public DateTime? FinishedAt { get; init; } = FinishedAt;
     [Description("Latest progress message from a running job.")] public string? Progress { get; init; } = Progress;
     [Required] [Description("Higher runs first.")] public int Priority { get; init; } = Priority;
-
-    public static QueuedJob From(JobEntity job) => new(job.Key, job.Type, job.Status, job.FailureKind, job.Attempts,
-        job.MaxAttempts, job.ResourceKey, job.Error, job.CreatedAt, job.ScheduledFor, job.StartedAt, job.FinishedAt,
-        job.Progress, job.Payload, job.Priority);
 }

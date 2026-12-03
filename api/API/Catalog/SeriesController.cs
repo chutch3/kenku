@@ -5,6 +5,7 @@ using API;
 using API.Catalog.Dtos;
 using API.Catalog.Sources;
 using API.Library.Dtos;
+using API.Platform.Jobs;
 using API.Platform.Jobs.Dtos;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -214,7 +215,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
             return TypedResults.StatusCode(Status412PreconditionFailed);
 
         var job = await seriesJobs.EnqueueCoverRefreshAsync(source, HttpContext.RequestAborted);
-        return TypedResults.Accepted($"/v2/JobQueue/{job.Key}", QueuedJob.From(job));
+        return TypedResults.Accepted($"/v2/JobQueue/{job.Key}", job.ToDto());
     }
 
     /// <summary>
