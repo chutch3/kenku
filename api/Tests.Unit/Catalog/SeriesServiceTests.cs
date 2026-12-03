@@ -3,11 +3,12 @@ using API.Schema.ActionsContext.Actions;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog;
 using API.Schema.SeriesContext.MetadataFetchers;
 using API.Jobs;
 using API.Platform;
 using API.Sources;
+using API.Catalog;
+using API.Chapters;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

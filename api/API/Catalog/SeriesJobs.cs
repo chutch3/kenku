@@ -4,6 +4,7 @@ using API;
 using API.Platform;
 using API.Jobs;
 using API.Catalog.Covers;
+using API.Chapters;
 
 namespace API.Catalog;
 

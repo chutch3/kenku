@@ -3,10 +3,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using API;
 using API.Platform.Http;
-using API.Downloads;
 using API.Torrents.Indexers;
 using API.Torrents;
 using API.Sources;
+using API.Chapters.Acquisition;
 
 namespace API;
 

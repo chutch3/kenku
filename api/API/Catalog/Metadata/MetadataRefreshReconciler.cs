@@ -2,7 +2,7 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Platform;
 using API.Jobs;
-using API.Catalog;
+using API.Chapters;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Catalog.Metadata;

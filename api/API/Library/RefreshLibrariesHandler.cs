@@ -9,7 +9,7 @@ namespace API.Library;
 
 /// <summary>
 /// Triggers a rescan on every configured external library connector (Kavita/Komga/...). Replaces the
-/// RefreshLibrariesWorker; enqueued by <see cref="API.Downloads.ChapterDownloadService"/> after a download
+/// RefreshLibrariesWorker; enqueued by <see cref="API.Chapters.Acquisition.ChapterDownloadService"/> after a download
 /// per the user's <see cref="API.Workers.LibraryRefreshSetting"/>.
 /// </summary>
 public class RefreshLibrariesHandler(LibraryContext libraryContext, IEnumerable<ILibraryServerClient> clients) : IJobHandler

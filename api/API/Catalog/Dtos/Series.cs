@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using API.Schema.SeriesContext;
 using API.Sources.Dtos;
+using API.Chapters.Dtos;
 
 namespace API.Catalog.Dtos;
 

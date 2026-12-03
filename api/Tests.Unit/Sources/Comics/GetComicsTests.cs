@@ -3,9 +3,9 @@ using System.Text;
 using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
-using API.Downloads;
 using API.Sources;
 using API.Sources.Comics;
+using API.Chapters.Acquisition;
 using Moq;
 using Xunit;
 

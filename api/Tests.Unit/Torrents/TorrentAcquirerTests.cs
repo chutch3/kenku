@@ -1,10 +1,10 @@
 using API.Tests;
 using API.Schema.SeriesContext;
 using API;
-using API.Downloads;
 using API.Torrents.Indexers;
 using API.Torrents;
 using API.Sources;
+using API.Chapters.Acquisition;
 using Moq;
 using Xunit;
 

@@ -222,7 +222,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Returns the latest API.Catalog.Dtos.Chapter of requested API.Schema.SeriesContext.Series",
+        "summary": "Returns the latest API.Chapters.Dtos.Chapter of requested API.Schema.SeriesContext.Series",
         "parameters": [
           {
             "name": "SeriesId",
@@ -267,7 +267,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Returns the latest API.Catalog.Dtos.Chapter of requested API.Schema.SeriesContext.Series that is downloaded",
+        "summary": "Returns the latest API.Chapters.Dtos.Chapter of requested API.Schema.SeriesContext.Series that is downloaded",
         "parameters": [
           {
             "name": "SeriesId",
@@ -334,7 +334,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Configure the API.Catalog.Dtos.Chapter cut-off for API.Schema.SeriesContext.Series",
+        "summary": "Configure the API.Chapters.Dtos.Chapter cut-off for API.Schema.SeriesContext.Series",
         "parameters": [
           {
             "name": "SeriesId",
@@ -347,7 +347,7 @@
           }
         ],
         "requestBody": {
-          "description": "Threshold (API.Catalog.Dtos.Chapter ChapterNumber)",
+          "description": "Threshold (API.Chapters.Dtos.Chapter ChapterNumber)",
           "content": {
             "application/json-patch+json; x-version=2.0": {
               "schema": {
@@ -410,12 +410,12 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Returns API.Catalog.Dtos.Chapter with ChapterId",
+        "summary": "Returns API.Chapters.Dtos.Chapter with ChapterId",
         "parameters": [
           {
             "name": "ChapterId",
             "in": "path",
-            "description": "API.Catalog.Dtos.Chapter.Key",
+            "description": "API.Chapters.Dtos.Chapter.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -434,7 +434,7 @@
             }
           },
           "404": {
-            "description": "API.Catalog.Dtos.Chapter with ChapterId not found",
+            "description": "API.Chapters.Dtos.Chapter with ChapterId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -449,12 +449,12 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Updates mutable metadata (API.Schema.SeriesContext.Chapter.FileName and API.Schema.SeriesContext.Chapter.VolumeNumber) on a API.Catalog.Dtos.Chapter",
+        "summary": "Updates mutable metadata (API.Schema.SeriesContext.Chapter.FileName and API.Schema.SeriesContext.Chapter.VolumeNumber) on a API.Chapters.Dtos.Chapter",
         "parameters": [
           {
             "name": "ChapterId",
             "in": "path",
-            "description": "API.Catalog.Dtos.Chapter.Key",
+            "description": "API.Chapters.Dtos.Chapter.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -491,7 +491,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Catalog.Dtos.Chapter with ChapterId not found",
+            "description": "API.Chapters.Dtos.Chapter with ChapterId not found",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -516,12 +516,12 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Deletes API.Catalog.Dtos.Chapter with ChapterId",
+        "summary": "Deletes API.Chapters.Dtos.Chapter with ChapterId",
         "parameters": [
           {
             "name": "ChapterId",
             "in": "path",
-            "description": "API.Catalog.Dtos.Chapter.Key",
+            "description": "API.Chapters.Dtos.Chapter.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -533,7 +533,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Catalog.Dtos.Chapter with ChapterId not found",
+            "description": "API.Chapters.Dtos.Chapter with ChapterId not found",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -676,7 +676,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Forces a (re)download of a API.Catalog.Dtos.Chapter from its current download source, rebuilding even\nan on-disk chapter (the acquirer overwrites atomically). Used to recover a chapter that was saved\nwith missing pages once the source has the pages.",
+        "summary": "Forces a (re)download of a API.Chapters.Dtos.Chapter from its current download source, rebuilding even\nan on-disk chapter (the acquirer overwrites atomically). Used to recover a chapter that was saved\nwith missing pages once the source has the pages.",
         "parameters": [
           {
             "name": "ChapterId",
@@ -860,7 +860,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Enqueues a download pinned to one of the chapter's API.Downloads.DownloadOptionsResponse\noptions. The URL is re-validated against a live resolve, so a stale pick is rejected rather\nthan fetching something the post no longer offers.",
+        "summary": "Enqueues a download pinned to one of the chapter's API.Chapters.Acquisition.DownloadOptionsResponse\noptions. The URL is re-validated against a live resolve, so a stale pick is rejected rather\nthan fetching something the post no longer offers.",
         "parameters": [
           {
             "name": "ChapterSourceKey",
@@ -7067,7 +7067,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "The pickable downloads for a chapter whose post bundles several, resolved live from the post.\nEmpty options with a API.Downloads.DownloadOptionsResponse.Reason means the post genuinely needs manual handling."
+        "description": "The pickable downloads for a chapter whose post bundles several, resolved live from the post.\nEmpty options with a API.Chapters.Acquisition.DownloadOptionsResponse.Reason means the post genuinely needs manual handling."
       },
       "EnqueueJobRequest": {
         "required": [
@@ -7607,7 +7607,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "A user-chosen download URL from API.Downloads.DownloadOptionsResponse."
+        "description": "A user-chosen download URL from API.Chapters.Acquisition.DownloadOptionsResponse."
       },
       "ProblemDetails": {
         "type": "object",

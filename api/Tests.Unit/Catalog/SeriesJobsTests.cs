@@ -2,8 +2,9 @@ using System.Text.Json;
 using API.Schema.SeriesContext;
 using API;
 using API.Jobs;
-using API.Catalog;
 using API.Catalog.Covers;
+using API.Catalog;
+using API.Chapters;
 using Xunit;
 
 namespace API.Tests.Unit.Catalog;
