@@ -1,17 +1,19 @@
 using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
-using API.Maintenance;
+using API;
+using API.Library;
+using API.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace API.Tests.Unit.Maintenance;
+namespace API.Tests.Unit.Library;
 
-public class DataMoveServiceTests : IDisposable
+public class LibraryServiceTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"DataMoveTest_{Guid.NewGuid()}");
     private readonly ActionsContext _context;
 
-    public DataMoveServiceTests()
+    public LibraryServiceTests()
     {
         Directory.CreateDirectory(_root);
         _context = new ActionsContext(new DbContextOptionsBuilder<ActionsContext>()
@@ -25,7 +27,7 @@ public class DataMoveServiceTests : IDisposable
     }
 
     private Task Move(string from, string to) =>
-        new DataMoveService().MoveAsync(_context, from, to, CancellationToken.None);
+        new LibraryService(new KenkuSettings(), new InMemoryJobStore(), new FakeClock()).MoveAsync(_context, from, to, CancellationToken.None);
 
     [Fact]
     public async Task Move_WhenSourceIsFile_MovesFileSuccessfully()

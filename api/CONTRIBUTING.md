@@ -78,7 +78,7 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 - `Sources/` Finding series outside Kenku: the `SeriesSource` base class, the `Global` aggregator, `SearchController`, and the connectors split into `Manga/` and `Comics/`
 - `Downloads/` The generic download tooling: chapter acquirers for page lists and direct archives, download state, and the download jobs
 - `Torrents/` The whole torrent pipeline: `Indexers/` (Torznab, aggregate search, release selection), `Mylar/` (the Prowlarr sync endpoint), `QBittorrent/`, the torrent acquirer, finalization and completion reconcilers, and the indexer-backed source
-- `Library/` File libraries and library servers (`Kavita/`, `Komga/`); `Layout/` and `Volumes/` for on-disk layout and volume handling
+- `Library/` File libraries, `LibraryService` (file moves, reorganize and layout changes) and library servers (`Kavita/`, `Komga/`); `Layout/` and `Volumes/` for on-disk layout and volume handling
 - `Metadata/` External metadata matching and refresh (`AniList/`)
 - `Discovery/` Discover rails (`Reddit/`)
 - `Notifications/`, `Maintenance/`, `Settings/` Notifications, cleanup and data moves, application settings

@@ -2,6 +2,7 @@ using System.Text.Json;
 using API.Schema.ActionsContext;
 using API.Schema.JobsContext;
 using API.Jobs;
+using API.Library;
 
 namespace API.Maintenance;
 
@@ -9,10 +10,10 @@ namespace API.Maintenance;
 public record MoveDataPayload(string From, string To);
 
 /// <summary>
-/// Moves one file or folder on disk via <see cref="DataMoveService"/> — replacing the MoveFileOrFolder
+/// Moves one file or folder on disk via <see cref="LibraryService"/> — replacing the MoveFileOrFolder
 /// worker (chapter renames, series-library moves, merges).
 /// </summary>
-public class MoveDataHandler(DataMoveService dataMoveService, ActionsContext actionsContext) : IJobHandler
+public class MoveDataHandler(LibraryService libraryService, ActionsContext actionsContext) : IJobHandler
 {
     public const string Type = "MoveData";
 
@@ -25,7 +26,7 @@ public class MoveDataHandler(DataMoveService dataMoveService, ActionsContext act
     {
         MoveDataPayload payload = JsonSerializer.Deserialize<MoveDataPayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
-        await dataMoveService.MoveAsync(
+        await libraryService.MoveAsync(
             actionsContext, payload.From, payload.To, ct);
     }
 }

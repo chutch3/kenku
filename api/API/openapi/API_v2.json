@@ -1696,6 +1696,164 @@
         }
       }
     },
+    "/v2/Series/{SeriesId}/reorganize/preview": {
+      "get": {
+        "tags": [
+          "Layout"
+        ],
+        "summary": "Returns a dry-run preview of all file moves needed to bring files in line with current metadata.",
+        "parameters": [
+          {
+            "name": "SeriesId",
+            "in": "path",
+            "description": "API.Catalog.Dtos.Series.Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preview with moves, directories to create, and empty directories to delete",
+            "content": {
+              "application/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReorganizePreviewResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Series not found",
+            "content": {
+              "text/plain; x-version=2.0": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/Series/{SeriesId}/reorganize": {
+      "post": {
+        "tags": [
+          "Layout"
+        ],
+        "summary": "Enqueues a PlaceChapterFile job for each file that needs moving.",
+        "parameters": [
+          {
+            "name": "SeriesId",
+            "in": "path",
+            "description": "API.Catalog.Dtos.Series.Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Jobs enqueued; returns first job key as jobId",
+            "content": {
+              "application/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReorganizeJobResult"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Nothing to reorganize",
+            "content": {
+              "application/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReorganizeJobResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Series not found",
+            "content": {
+              "text/plain; x-version=2.0": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/Series/{SeriesId}/libraryLayout": {
+      "put": {
+        "tags": [
+          "Layout"
+        ],
+        "summary": "Stores the layout preference and returns a reorganize preview using the new layout.\nDoes NOT execute any file moves.",
+        "parameters": [
+          {
+            "name": "SeriesId",
+            "in": "path",
+            "description": "API.Schema.SeriesContext.Series.Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "New layout preference",
+          "content": {
+            "application/json-patch+json; x-version=2.0": {
+              "schema": {
+                "$ref": "#/components/schemas/PutLibraryLayoutRecord"
+              }
+            },
+            "application/json; x-version=2.0": {
+              "schema": {
+                "$ref": "#/components/schemas/PutLibraryLayoutRecord"
+              }
+            },
+            "text/json; x-version=2.0": {
+              "schema": {
+                "$ref": "#/components/schemas/PutLibraryLayoutRecord"
+              }
+            },
+            "application/*+json; x-version=2.0": {
+              "schema": {
+                "$ref": "#/components/schemas/PutLibraryLayoutRecord"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Layout stored; response includes reorganize preview with new layout paths",
+            "content": {
+              "application/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryLayoutResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Series not found",
+            "content": {
+              "text/plain; x-version=2.0": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v2/Library/unresolved": {
       "get": {
         "tags": [
@@ -5855,164 +6013,6 @@
         }
       }
     },
-    "/v2/Series/{SeriesId}/reorganize/preview": {
-      "get": {
-        "tags": [
-          "Volume"
-        ],
-        "summary": "Returns a dry-run preview of all file moves needed to bring files in line with current metadata.",
-        "parameters": [
-          {
-            "name": "SeriesId",
-            "in": "path",
-            "description": "API.Catalog.Dtos.Series.Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Preview with moves, directories to create, and empty directories to delete",
-            "content": {
-              "application/json; x-version=2.0": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReorganizePreviewResult"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Series not found",
-            "content": {
-              "text/plain; x-version=2.0": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v2/Series/{SeriesId}/reorganize": {
-      "post": {
-        "tags": [
-          "Volume"
-        ],
-        "summary": "Enqueues a PlaceChapterFile job for each file that needs moving.",
-        "parameters": [
-          {
-            "name": "SeriesId",
-            "in": "path",
-            "description": "API.Catalog.Dtos.Series.Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "202": {
-            "description": "Jobs enqueued; returns first job key as jobId",
-            "content": {
-              "application/json; x-version=2.0": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReorganizeJobResult"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Nothing to reorganize",
-            "content": {
-              "application/json; x-version=2.0": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReorganizeJobResult"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Series not found",
-            "content": {
-              "text/plain; x-version=2.0": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v2/Series/{SeriesId}/libraryLayout": {
-      "put": {
-        "tags": [
-          "Volume"
-        ],
-        "summary": "Stores the layout preference and returns a reorganize preview using the new layout.\nDoes NOT execute any file moves.",
-        "parameters": [
-          {
-            "name": "SeriesId",
-            "in": "path",
-            "description": "API.Schema.SeriesContext.Series.Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "New layout preference",
-          "content": {
-            "application/json-patch+json; x-version=2.0": {
-              "schema": {
-                "$ref": "#/components/schemas/PutLibraryLayoutRecord"
-              }
-            },
-            "application/json; x-version=2.0": {
-              "schema": {
-                "$ref": "#/components/schemas/PutLibraryLayoutRecord"
-              }
-            },
-            "text/json; x-version=2.0": {
-              "schema": {
-                "$ref": "#/components/schemas/PutLibraryLayoutRecord"
-              }
-            },
-            "application/*+json; x-version=2.0": {
-              "schema": {
-                "$ref": "#/components/schemas/PutLibraryLayoutRecord"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Layout stored; response includes reorganize preview with new layout paths",
-            "content": {
-              "application/json; x-version=2.0": {
-                "schema": {
-                  "$ref": "#/components/schemas/LibraryLayoutResult"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Series not found",
-            "content": {
-              "text/plain; x-version=2.0": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v2/Series/{SeriesId}/volumes/assignments": {
       "post": {
         "tags": [
@@ -8524,6 +8524,9 @@
     },
     {
       "name": "JobQueue"
+    },
+    {
+      "name": "Layout"
     },
     {
       "name": "Library"
