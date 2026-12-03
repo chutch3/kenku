@@ -9,6 +9,7 @@ using Xunit;
 using API.Volumes.Matching;
 using API;
 using API.Sources.Manga;
+using API.Sources.Wikipedia;
 using API.Sources.AniList;
 using SchemaChapter = API.Schema.SeriesContext.Chapter;
 using SchemaFileLibrary = API.Schema.SeriesContext.FileLibrary;
@@ -37,12 +38,19 @@ public class VolumeServiceTests : IDisposable
     }
 
     internal static VolumeService CreateService(KenkuSettings settings, IJobStore jobStore,
-        IMangaDex? mangaDex = null, SourceRegistry? sources = null)
+        IMangaDex? mangaDex = null, SourceRegistry? sources = null, IWikipediaClient? wikipedia = null)
     {
         mangaDex ??= Mock.Of<IMangaDex>();
+        if (wikipedia is null)
+        {
+            var empty = new Mock<IWikipediaClient>();
+            empty.Setup(w => w.GetVolumeMapAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new Dictionary<string, int>());
+            wikipedia = empty.Object;
+        }
         return new VolumeService(settings, jobStore, new SystemClock(), new VolumeBundler(settings),
             new SeriesMatcher(mangaDex, Mock.Of<IAniListClient>()),
-            new ExactVolumeSources(mangaDex),
+            new ExactVolumeSources(mangaDex, wikipedia),
             new ColorVolumeHeuristic(new ArchiveCoverColorDetector()), sources);
     }
 

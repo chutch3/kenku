@@ -114,7 +114,6 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
                 UseInMemory<global::API.Schema.DiscoveryContext.DiscoveryContext>(services);
             }
 
-            RouteOutboundHttp<WikipediaVolumeResolver>(services);
 
             if (ConnectorHttpRequester is not null)
             {

@@ -3,7 +3,7 @@ using API.Schema.SeriesContext;
 using API.Platform.Http;
 using Newtonsoft.Json.Linq;
 
-namespace API.Volumes;
+namespace API.Sources.Wikipedia;
 
 /// <summary>
 /// Resolves volumes from a Wikipedia "List of &lt;series&gt; chapters" article. These pages use the
@@ -12,22 +12,18 @@ namespace API.Volumes;
 /// volumes aren't tagged on MangaDex. Parsing the wikitext (via the MediaWiki API) is far more robust
 /// than scraping rendered HTML. Any failure (no such page, unexpected markup) yields an empty map.
 /// </summary>
-public class WikipediaVolumeResolver(HttpClient httpClient) : IVolumeResolver
+public class WikipediaClient(HttpClient httpClient) : IWikipediaClient
 {
     private readonly HttpClient _httpClient = httpClient.WithKenkuUserAgent();
-
-    public string SourceName => "Wikipedia";
-    public MetadataConfidence Confidence => MetadataConfidence.Exact;
 
     private static readonly Regex VolumeNumberRegex = new(@"VolumeNumber\s*=\s*(\d+)", RegexOptions.Compiled);
     private static readonly Regex StartRegex = new(@"start\s*=\s*(\d+)", RegexOptions.Compiled);
 
-    public async Task<IReadOnlyDictionary<string, int>> ResolveAsync(
-        Series manga, IReadOnlyList<Chapter> chapters, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<string, int>> GetVolumeMapAsync(string seriesName, CancellationToken cancellationToken)
     {
         try
         {
-            string pageTitle = $"List of {manga.Name} chapters";
+            string pageTitle = $"List of {seriesName} chapters";
             string url = $"https://en.wikipedia.org/w/api.php?action=parse&page={Uri.EscapeDataString(pageTitle)}" +
                          "&prop=wikitext&format=json&redirects=1";
 

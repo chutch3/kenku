@@ -1,5 +1,6 @@
 using API.Schema.SeriesContext;
 using API.Sources.Manga;
+using API.Sources.Wikipedia;
 using log4net;
 
 namespace API.Volumes;
@@ -7,12 +8,12 @@ namespace API.Volumes;
 /// <summary>
 /// Gathers chapter-to-volume maps from the external catalogues that know them exactly and applies them.
 /// </summary>
-public class ExactVolumeSources(IMangaDex mangaDex, IEnumerable<IVolumeResolver>? volumeResolvers = null)
+public class ExactVolumeSources(IMangaDex mangaDex, IWikipediaClient wikipedia)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(ExactVolumeSources));
 
     /// <summary>
-    /// Runs the exact metadata sources (currently MangaDex), merges them by confidence, and applies
+    /// Runs the exact metadata sources (MangaDex and Wikipedia), merges them by confidence, and applies
     /// the resulting changes. Manual assignments are never touched and a stronger existing assignment
     /// is never downgraded — see <see cref="VolumeAssignmentMerger"/>.
     /// </summary>
@@ -34,20 +35,17 @@ public class ExactVolumeSources(IMangaDex mangaDex, IEnumerable<IVolumeResolver>
             Log.Error($"MangaDex volume resolution failed for {manga.Name}: {ex.Message}");
         }
 
-        // Additional sources (e.g. Wikipedia) fill chapters MangaDex doesn't cover. MangaDex is listed
-        // first, so it wins ties within the same confidence; the others contribute the holes.
-        foreach (var resolver in volumeResolvers ?? [])
+        // Wikipedia fills chapters MangaDex doesn't cover. MangaDex is listed first, so it wins ties
+        // within the same confidence; Wikipedia contributes the holes.
+        try
         {
-            try
-            {
-                var map = await resolver.ResolveAsync(manga, chapters, ct);
-                if (map.Count > 0)
-                    results.Add(new VolumeResolverResult(resolver.Confidence, map));
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"{resolver.SourceName} volume resolution failed for {manga.Name}: {ex.Message}");
-            }
+            var wikipediaMap = await wikipedia.GetVolumeMapAsync(manga.Name, ct);
+            if (wikipediaMap.Count > 0)
+                results.Add(new VolumeResolverResult(MetadataConfidence.Exact, wikipediaMap));
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Wikipedia volume resolution failed for {manga.Name}: {ex.Message}");
         }
 
         if (results.Count == 0)

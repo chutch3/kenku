@@ -1,5 +1,6 @@
 using API.Schema.SeriesContext;
 using API.Sources.Manga;
+using API.Sources.Wikipedia;
 using API.Volumes;
 using Moq;
 using Xunit;
@@ -15,8 +16,13 @@ namespace API.Tests.Unit.Volumes;
 public class ExactVolumeSourcesTests
 {
     private readonly Mock<IMangaDex> _mangaDex = new();
+    private readonly Mock<IWikipediaClient> _wikipedia = new();
 
-    private ExactVolumeSources Sources() => new(_mangaDex.Object);
+    public ExactVolumeSourcesTests() =>
+        _wikipedia.Setup(w => w.GetVolumeMapAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int>());
+
+    private ExactVolumeSources Sources() => new(_mangaDex.Object, _wikipedia.Object);
 
     private void MapIs(string id, params (string chapter, int volume)[] map) =>
         _mangaDex.Setup(m => m.GetVolumeMapAsync(id, VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
@@ -104,5 +110,63 @@ public class ExactVolumeSourcesTests
         await Sources().ApplyAsync(series, chapters, CancellationToken.None);
 
         Assert.Null(chapters[0].VolumeNumber);
+    }
+
+    [Fact]
+    public async Task Wikipedia_FillsTheChaptersMangaDexLeavesOut_AndMangaDexWinsTheRest()
+    {
+        MapIs("ext-id", ("1", 1));
+        _wikipedia.Setup(w => w.GetVolumeMapAsync("Dandadan", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int> { ["1"] = 9, ["2"] = 2 });
+        SchemaSeries series = Series(MetadataSourceStatus.Confirmed, externalId: "ext-id");
+        List<SchemaChapter> chapters = Chapters(series, "1", "2");
+
+        await Sources().ApplyAsync(series, chapters, CancellationToken.None);
+
+        Assert.Equal([1, 2], chapters.Select(c => c.VolumeNumber));
+        Assert.All(chapters, c => Assert.Equal(MetadataConfidence.Exact, c.MetadataConfidence));
+    }
+
+    [Fact]
+    public async Task Wikipedia_IsConsultedEvenWhenMangaDexHasNoEntryForTheSeries()
+    {
+        _wikipedia.Setup(w => w.GetVolumeMapAsync("Dandadan", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int> { ["1"] = 3 });
+        SchemaSeries series = Series();
+        List<SchemaChapter> chapters = Chapters(series, "1");
+
+        await Sources().ApplyAsync(series, chapters, CancellationToken.None);
+
+        Assert.Equal(3, chapters[0].VolumeNumber);
+        _mangaDex.Verify(m => m.GetVolumeMapAsync(It.IsAny<string>(), It.IsAny<VolumeLanguages>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task WhenWikipediaFails_MangaDexVolumesStillApply()
+    {
+        MapIs("ext-id", ("1", 1));
+        _wikipedia.Setup(w => w.GetVolumeMapAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("down"));
+        SchemaSeries series = Series(MetadataSourceStatus.Confirmed, externalId: "ext-id");
+        List<SchemaChapter> chapters = Chapters(series, "1");
+
+        await Sources().ApplyAsync(series, chapters, CancellationToken.None);
+
+        Assert.Equal(1, chapters[0].VolumeNumber);
+    }
+
+    [Fact]
+    public async Task WhenMangaDexFails_WikipediaVolumesStillApply()
+    {
+        _mangaDex.Setup(m => m.GetVolumeMapAsync(It.IsAny<string>(), It.IsAny<VolumeLanguages>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("down"));
+        _wikipedia.Setup(w => w.GetVolumeMapAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int> { ["1"] = 5 });
+        SchemaSeries series = Series(MetadataSourceStatus.Confirmed, externalId: "ext-id");
+        List<SchemaChapter> chapters = Chapters(series, "1");
+
+        await Sources().ApplyAsync(series, chapters, CancellationToken.None);
+
+        Assert.Equal(5, chapters[0].VolumeNumber);
     }
 }

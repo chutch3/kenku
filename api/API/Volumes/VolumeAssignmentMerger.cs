@@ -72,3 +72,10 @@ public static class VolumeAssignmentMerger
         return changes;
     }
 }
+
+/// <summary>One source's result, paired with the confidence it carries, in priority order.</summary>
+public readonly record struct VolumeResolverResult(
+    MetadataConfidence Confidence, IReadOnlyDictionary<string, int> Map);
+
+/// <summary>A single volume assignment the merger decided should be written.</summary>
+public readonly record struct VolumeChange(Chapter Chapter, int Volume, MetadataConfidence Confidence);

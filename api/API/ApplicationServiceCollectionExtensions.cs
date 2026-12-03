@@ -18,6 +18,7 @@ using API.Jobs;
 using API.Sources;
 using API.Sources.Comics;
 using API.Sources.Manga;
+using API.Sources.Wikipedia;
 using API.Catalog.Covers;
 using API.Catalog.Metadata;
 using API.Catalog;
@@ -114,8 +115,8 @@ public static class ApplicationServiceCollectionExtensions
     /// <summary>Volume/search metadata resolvers, each on its own typed HttpClient.</summary>
     public static IServiceCollection AddMetadataResolvers(this IServiceCollection services)
     {
-        services.AddHttpClient<WikipediaVolumeResolver>();
-        services.AddSingleton<IVolumeResolver>(sp => sp.GetRequiredService<WikipediaVolumeResolver>());
+        services.AddSingleton<IWikipediaClient>(sp => new WikipediaClient(
+            new HttpClient(sp.GetRequiredService<API.Platform.Http.RateLimitHandler>(), disposeHandler: false)));
         return services;
     }
 
