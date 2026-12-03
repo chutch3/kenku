@@ -21,10 +21,10 @@ public record ReconcileVolumeBundlePayload(string SeriesKey, int Volume, BundleA
 
 /// <summary>
 /// The single home for VolumeCBZ bundling: reconcile (bundle / rebuild / no-op), force-bundle, or unbundle
-/// one volume via <see cref="VolumeBundler"/> — replacing the BundleVolume / UnbundleVolume /
+/// one volume via <see cref="VolumeService"/> — replacing the BundleVolume / UnbundleVolume /
 /// EnsureReadyVolumesBundled / EnsureBundledVolumesFresh workers.
 /// </summary>
-public class ReconcileVolumeBundleHandler(SeriesContext seriesContext, VolumeBundler volumeBundler) : IJobHandler
+public class ReconcileVolumeBundleHandler(SeriesContext seriesContext, VolumeService volumes) : IJobHandler
 {
     public const string Type = "ReconcileVolumeBundle";
 
@@ -36,12 +36,6 @@ public class ReconcileVolumeBundleHandler(SeriesContext seriesContext, VolumeBun
         ReconcileVolumeBundlePayload payload = JsonSerializer.Deserialize<ReconcileVolumeBundlePayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
 
-        Task work = payload.Action switch
-        {
-            BundleAction.Bundle => volumeBundler.BundleAsync(seriesContext, payload.SeriesKey, payload.Volume, ct),
-            BundleAction.Unbundle => volumeBundler.UnbundleAsync(seriesContext, payload.SeriesKey, payload.Volume, ct),
-            _ => volumeBundler.ReconcileAsync(seriesContext, payload.SeriesKey, payload.Volume, ct)
-        };
-        await work;
+        await volumes.RunBundleActionAsync(seriesContext, payload.SeriesKey, payload.Volume, payload.Action, ct);
     }
 }

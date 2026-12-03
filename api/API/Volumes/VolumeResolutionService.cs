@@ -148,7 +148,7 @@ public class VolumeResolutionService(
 
         var changes = VolumeAssignmentMerger.ComputeChanges(chapters, results);
         foreach (var change in changes)
-            AssignVolume(change.Chapter, change.Volume, change.Confidence);
+            change.Chapter.AssignVolume(change.Volume, change.Confidence);
 
         if (changes.Count > 0)
             Log.Info($"Applied {changes.Count} exact volume assignment(s) for {manga.Name}.");
@@ -274,7 +274,7 @@ public class VolumeResolutionService(
                     continue;
                 if (map.TryGetValue(chapter.ChapterNumber, out int vol))
                 {
-                    AssignVolume(chapter, vol, MetadataConfidence.Exact);
+                    chapter.AssignVolume(vol, MetadataConfidence.Exact);
                     mapped++;
                 }
             }
@@ -309,7 +309,7 @@ public class VolumeResolutionService(
         void CommitPending()
         {
             foreach (var c in pendingVolumeChapters)
-                AssignVolume(c, currentVolume, MetadataConfidence.Heuristic);
+                c.AssignVolume(currentVolume, MetadataConfidence.Heuristic);
             pendingVolumeChapters.Clear();
         }
 
@@ -406,12 +406,6 @@ public class VolumeResolutionService(
 
         // Commit the trailing volume. The size guard above guarantees it is plausibly sized.
         CommitPending();
-    }
-
-    private static void AssignVolume(Chapter chapter, int volume, MetadataConfidence confidence)
-    {
-        chapter.VolumeNumber = volume;
-        chapter.MetadataConfidence = confidence;
     }
 
     private static float JaroWinkler(string s1, string s2)

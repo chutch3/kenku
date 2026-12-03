@@ -146,6 +146,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<TorrentFinalizationService>();
         services.AddScoped<VolumeBundler>();
         services.AddScoped<VolumeResolutionService>();
+        services.AddScoped<VolumeService>();
 
         // Discovery rails: edge clients own their HTTP; results cache for an hour per rail.
         services.AddSingleton<API.Discovery.DiscoveryCache>();

@@ -43,7 +43,7 @@ public class VolumeControllerBundleTests : IDisposable
     {
         var settings = new KenkuSettings { AppData = _tempDir };
         var jobStore = new InMemoryJobStore();
-        var controller = new VolumeController(ctx, settings, jobStore, new SystemClock());
+        var controller = new VolumeController(ctx, VolumeServiceTests.CreateService(settings, jobStore));
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()

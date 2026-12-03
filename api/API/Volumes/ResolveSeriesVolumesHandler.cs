@@ -9,10 +9,10 @@ namespace API.Volumes;
 public record ResolveSeriesVolumesPayload(string SeriesKey);
 
 /// <summary>
-/// Resolves one series' chapter→volume assignments via <see cref="VolumeResolutionService"/> (auto-match,
+/// Resolves one series' chapter→volume assignments via <see cref="VolumeService"/> (auto-match,
 /// exact sources, colour heuristic) — replacing the ResolveMissingVolumesForSeries worker.
 /// </summary>
-public class ResolveSeriesVolumesHandler(SeriesContext seriesContext, VolumeResolutionService volumeResolutionService) : IJobHandler
+public class ResolveSeriesVolumesHandler(SeriesContext seriesContext, VolumeService volumes) : IJobHandler
 {
     public const string Type = "ResolveSeriesVolumes";
 
@@ -23,6 +23,6 @@ public class ResolveSeriesVolumesHandler(SeriesContext seriesContext, VolumeReso
     {
         ResolveSeriesVolumesPayload payload = JsonSerializer.Deserialize<ResolveSeriesVolumesPayload>(job.Payload)
             ?? throw new InvalidOperationException($"Invalid {Type} payload: {job.Payload}");
-        await volumeResolutionService.ResolveAsync(seriesContext, payload.SeriesKey, ct);
+        await volumes.ResolveAsync(seriesContext, payload.SeriesKey, ct);
     }
 }

@@ -1,19 +1,10 @@
 using API.Schema.SeriesContext;
-using API;
-using API.Library.Layout;
-using API.Library.Layout.Dtos;
-using API.Platform;
-using API.Jobs;
-using API.Catalog.Dtos;
-using API.Chapters.Dtos;
 using API.Volumes.Dtos;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using static Microsoft.AspNetCore.Http.StatusCodes;
 using SchemaSeries = API.Schema.SeriesContext.Series;
-using JobEntity = API.Schema.JobsContext.Job;
 
 // ReSharper disable InconsistentNaming
 
@@ -22,7 +13,7 @@ namespace API.Volumes;
 [ApiVersion(2)]
 [ApiController]
 [Route("v{v:apiVersion}/Series/{SeriesId}")]
-public class VolumeController(SeriesContext context, KenkuSettings settings, IJobStore jobStore, IClock clock)
+public class VolumeController(SeriesContext context, VolumeService volumes)
     : ControllerBase
 {
     /// <summary>
@@ -36,99 +27,8 @@ public class VolumeController(SeriesContext context, KenkuSettings settings, IJo
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public async Task<Results<Ok<VolumeListResult>, NotFound<string>>> GetVolumes(string SeriesId)
     {
-        var manga = await context.Series
-            .Include(m => m.Library)
-            .Include(m => m.Chapters)
-            .ThenInclude(c => c.SourceIds)
-            .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted);
-
-        if (manga is null)
+        if (await volumes.GetVolumesAsync(context, SeriesId, HttpContext.RequestAborted) is not { } result)
             return TypedResults.NotFound(nameof(SeriesId));
-
-        // Load VolumeMetadata rows for this manga (keyed by VolumeNumber)
-        var volumeMetaByNumber = await context.VolumeMetadata
-            .Where(v => v.SeriesId == SeriesId)
-            .ToDictionaryAsync(v => v.VolumeNumber, HttpContext.RequestAborted);
-
-        string namingScheme = settings.ChapterNamingScheme;
-
-        // Attach ParentSeries to each chapter (needed for GetArchiveFileName, FullArchiveFilePath)
-        foreach (var chapter in manga.Chapters)
-        {
-            chapter.ParentSeries = manga;
-        }
-
-        // Count chapters whose stored FileName differs from what the naming scheme would produce.
-        // This is a pure string comparison — no File.Exists calls here.
-        int filesNeedReorganizing = manga.Chapters
-            .Where(c => !c.IsBundled && c.FileName != null)
-            .Count(c => c.FileName != c.GetArchiveFileName(namingScheme));
-
-        // Per-volume bundling status (state + reason + downloaded count) so a "mixed" library is explainable.
-        var bundleStatusByVolume = VolumeBundlePolicy.Classify(manga).ToDictionary(s => s.VolumeNumber);
-
-        // Group chapters by VolumeNumber
-        var assignedChapters = manga.Chapters
-            .Where(c => c.VolumeNumber.HasValue)
-            .GroupBy(c => c.VolumeNumber!.Value)
-            .OrderBy(g => g.Key)
-            .ToList();
-
-        var volumes = assignedChapters.Select(group =>
-        {
-            int volNum = group.Key;
-            volumeMetaByNumber.TryGetValue(volNum, out var meta);
-            bundleStatusByVolume.TryGetValue(volNum, out var bundleStatus);
-
-            bool isBundled = meta?.ArchiveFileName != null;
-            string? archiveFileName = meta?.ArchiveFileName;
-            string? title = meta?.Title;
-
-            var chapters = group
-                .OrderBy(c => c.ChapterNumber, StringComparer.OrdinalIgnoreCase)
-                .Select(c => new ChapterFileEntry(
-                    ChapterId: c.Key,
-                    ChapterNumber: c.ChapterNumber,
-                    FileName: c.FileName,
-                    FileExistsOnDisk: c.FullArchiveFilePath != null && System.IO.File.Exists(c.FullArchiveFilePath),
-                    IsBundled: c.IsBundled,
-                    MetadataConfidence: c.MetadataConfidence?.ToString()
-                ))
-                .ToList();
-
-            return new VolumeEntry(
-                VolumeNumber: volNum,
-                Title: title,
-                IsBundled: isBundled,
-                ArchiveFileName: archiveFileName,
-                ChapterCount: chapters.Count,
-                Chapters: chapters,
-                DownloadedChapterCount: bundleStatus?.DownloadedChapters ?? group.Count(c => c.Downloaded),
-                BundleState: bundleStatus?.State ?? VolumeBundleState.NotApplicable,
-                BundleReason: bundleStatus?.Reason ?? string.Empty
-            );
-        }).ToList();
-
-        var unassigned = manga.Chapters
-            .Where(c => !c.VolumeNumber.HasValue)
-            .OrderBy(c => c.ChapterNumber, StringComparer.OrdinalIgnoreCase)
-            .Select(c => new ChapterFileEntry(
-                ChapterId: c.Key,
-                ChapterNumber: c.ChapterNumber,
-                FileName: c.FileName,
-                FileExistsOnDisk: c.FullArchiveFilePath != null && System.IO.File.Exists(c.FullArchiveFilePath),
-                IsBundled: c.IsBundled,
-                MetadataConfidence: null
-            ))
-            .ToList();
-
-        var result = new VolumeListResult(
-            FilesNeedReorganizing: filesNeedReorganizing,
-            Layout: manga.LibraryLayout,
-            Volumes: volumes,
-            Unassigned: unassigned
-        );
-
         return TypedResults.Ok(result);
     }
 
@@ -147,42 +47,9 @@ public class VolumeController(SeriesContext context, KenkuSettings settings, IJo
     public async Task<Results<Ok<BulkAssignmentResult>, NotFound<string>>> PostBulkAssignment(
         string SeriesId, [FromBody] BulkAssignmentRecord request)
     {
-        var manga = await context.Series
-            .Include(m => m.Chapters)
-            .Include(m => m.MetadataSource)
-            .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted);
-
-        if (manga is null)
+        if (await volumes.AssignVolumesAsync(context, SeriesId, request.Assignments, HttpContext.RequestAborted) is not { } result)
             return TypedResults.NotFound(nameof(SeriesId));
-
-        var notFound = new List<string>();
-        int applied = 0;
-
-        foreach (var (chapterNumber, volumeNumber) in request.Assignments)
-        {
-            var chapter = manga.Chapters
-                .FirstOrDefault(c => string.Equals(c.ChapterNumber, chapterNumber, StringComparison.OrdinalIgnoreCase));
-
-            if (chapter is null)
-            {
-                notFound.Add(chapterNumber);
-                continue;
-            }
-
-            chapter.VolumeNumber = volumeNumber;
-            chapter.MetadataConfidence = Schema.SeriesContext.MetadataConfidence.Manual;
-            applied++;
-        }
-
-        if (manga.MetadataSource is not null)
-        {
-            manga.MetadataSource.SourceType = MetadataSourceType.Manual;
-            manga.MetadataSource.Status = MetadataSourceStatus.Confirmed;
-        }
-
-        await context.Sync(HttpContext.RequestAborted, GetType(), nameof(PostBulkAssignment));
-
-        return TypedResults.Ok(new BulkAssignmentResult(applied, notFound));
+        return TypedResults.Ok(result);
     }
 
     /// <summary>
@@ -199,26 +66,13 @@ public class VolumeController(SeriesContext context, KenkuSettings settings, IJo
     [ProducesResponseType<string>(Status409Conflict, "text/plain")]
     public async Task<Results<Accepted<BundleJobResult>, NotFound<string>, Conflict<string>>> PostBundle(string SeriesId, int VolumeNumber)
     {
-        var manga = await context.Series
-            .Include(m => m.Library)
-            .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted);
-        if (manga is null)
-            return TypedResults.NotFound(nameof(SeriesId));
-
-        // VolumeMetadata is derived on demand by the bundler, so its absence is not a 404 —
-        // what matters is whether there are unbundled chapters with files to bundle.
-        bool hasUnbundledChapters = await context.Chapters
-            .AnyAsync(c => c.ParentSeriesId == SeriesId
-                           && c.VolumeNumber == VolumeNumber
-                           && !c.IsBundled
-                           && c.FileName != null, HttpContext.RequestAborted);
-        if (!hasUnbundledChapters)
-            return TypedResults.Conflict("No unbundled chapters with files exist for this volume");
-
-        JobEntity job = await jobStore.EnqueueAsync(new JobEntity(ReconcileVolumeBundleHandler.Type,
-            ReconcileVolumeBundleHandler.PayloadFor(SeriesId, VolumeNumber, BundleAction.Bundle), clock.UtcNow,
-            resourceKey: SeriesId), HttpContext.RequestAborted);
-        return TypedResults.Accepted<BundleJobResult>((string?)null, new BundleJobResult(job.Key));
+        VolumeJobOutcome outcome = await volumes.RequestBundleAsync(context, SeriesId, VolumeNumber, HttpContext.RequestAborted);
+        return outcome.Status switch
+        {
+            VolumeJobStatus.Accepted => TypedResults.Accepted<BundleJobResult>((string?)null, new BundleJobResult(outcome.JobKey!)),
+            VolumeJobStatus.Conflict => TypedResults.Conflict(outcome.Message!),
+            _ => TypedResults.NotFound(nameof(SeriesId))
+        };
     }
 
     /// <summary>
@@ -235,31 +89,14 @@ public class VolumeController(SeriesContext context, KenkuSettings settings, IJo
     [ProducesResponseType<string>(Status409Conflict, "text/plain")]
     public async Task<Results<Accepted<UnbundleJobResult>, NotFound<string>, Conflict<string>>> DeleteBundle(string SeriesId, int VolumeNumber)
     {
-        var manga = await context.Series
-            .Include(m => m.Library)
-            .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted);
-        if (manga is null)
-            return TypedResults.NotFound(nameof(SeriesId));
-
-        var volumeMetadata = await context.VolumeMetadata
-            .FirstOrDefaultAsync(v => v.SeriesId == SeriesId && v.VolumeNumber == VolumeNumber, HttpContext.RequestAborted);
-        if (volumeMetadata is null)
-            return TypedResults.NotFound(nameof(VolumeNumber));
-
-        if (volumeMetadata.ArchiveFileName is null)
-            return TypedResults.Conflict("Volume is not bundled");
-
-        bool hasMaps = await context.BundleChapterMaps
-            .AnyAsync(m => m.VolumeKey == volumeMetadata.Key, HttpContext.RequestAborted);
-
-        string? warning = hasMaps
-            ? null
-            : "No chapter map found; unbundle may be incomplete";
-
-        JobEntity job = await jobStore.EnqueueAsync(new JobEntity(ReconcileVolumeBundleHandler.Type,
-            ReconcileVolumeBundleHandler.PayloadFor(SeriesId, VolumeNumber, BundleAction.Unbundle), clock.UtcNow,
-            resourceKey: SeriesId), HttpContext.RequestAborted);
-        return TypedResults.Accepted<UnbundleJobResult>((string?)null, new UnbundleJobResult(job.Key, warning));
+        VolumeJobOutcome outcome = await volumes.RequestUnbundleAsync(context, SeriesId, VolumeNumber, HttpContext.RequestAborted);
+        return outcome.Status switch
+        {
+            VolumeJobStatus.Accepted => TypedResults.Accepted<UnbundleJobResult>((string?)null, new UnbundleJobResult(outcome.JobKey!, outcome.Message)),
+            VolumeJobStatus.Conflict => TypedResults.Conflict(outcome.Message!),
+            VolumeJobStatus.VolumeNotFound => TypedResults.NotFound(nameof(VolumeNumber)),
+            _ => TypedResults.NotFound(nameof(SeriesId))
+        };
     }
 
     // ─── Private helpers ──────────────────────────────────────────────────────

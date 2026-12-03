@@ -1,5 +1,5 @@
 using API.Schema.SeriesContext;
-using API.Library;
+using API.Volumes;
 using API.Catalog.Dtos;
 using API.Volumes.Dtos;
 using Microsoft.AspNetCore.Http;
@@ -10,13 +10,13 @@ using SchemaSeries = API.Schema.SeriesContext.Series;
 using SchemaFileLibrary = API.Schema.SeriesContext.FileLibrary;
 using SchemaChapter = API.Schema.SeriesContext.Chapter;
 
-namespace API.Tests.Unit.Library;
+namespace API.Tests.Unit.Volumes;
 
-public class LibraryControllerTests : IDisposable
+public class UnresolvedControllerTests : IDisposable
 {
     private readonly string _tempDir;
 
-    public LibraryControllerTests()
+    public UnresolvedControllerTests()
     {
         _tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
         Directory.CreateDirectory(_tempDir);
@@ -36,9 +36,9 @@ public class LibraryControllerTests : IDisposable
         return new SeriesContext(options);
     }
 
-    private LibraryController CreateController(SeriesContext ctx)
+    private UnresolvedController CreateController(SeriesContext ctx)
     {
-        var controller = new LibraryController(ctx);
+        var controller = new UnresolvedController(ctx, VolumeServiceTests.CreateService(new KenkuSettings { AppData = _tempDir }, new API.Jobs.InMemoryJobStore()));
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()

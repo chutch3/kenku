@@ -1854,26 +1854,6 @@
         }
       }
     },
-    "/v2/Library/unresolved": {
-      "get": {
-        "tags": [
-          "Library"
-        ],
-        "summary": "Returns a dashboard of manga with unresolved chapters or missing files.\nUnresolved: Downloaded == true && VolumeNumber == null.\nMissing: Downloaded == true && FileName == null.\nOnly manga with FileLibraryId != null are included.",
-        "responses": {
-          "200": {
-            "description": "Dashboard result; manga list may be empty",
-            "content": {
-              "application/json; x-version=2.0": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnresolvedDashboardResult"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v2/LibraryConnector": {
       "get": {
         "tags": [
@@ -5952,6 +5932,26 @@
         }
       }
     },
+    "/v2/Library/unresolved": {
+      "get": {
+        "tags": [
+          "Unresolved"
+        ],
+        "summary": "Returns a dashboard of manga with unresolved chapters or missing files.\nUnresolved: Downloaded == true && VolumeNumber == null.\nMissing: Downloaded == true && FileName == null.\nOnly manga with FileLibraryId != null are included.",
+        "responses": {
+          "200": {
+            "description": "Dashboard result; manga list may be empty",
+            "content": {
+              "application/json; x-version=2.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnresolvedDashboardResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v2/Version": {
       "get": {
         "tags": [
@@ -5982,7 +5982,7 @@
           {
             "name": "SeriesId",
             "in": "path",
-            "description": "API.Catalog.Dtos.Series.Key",
+            "description": "API.Schema.SeriesContext.Series.Key",
             "required": true,
             "schema": {
               "type": "string"
@@ -8529,9 +8529,6 @@
       "name": "Layout"
     },
     {
-      "name": "Library"
-    },
-    {
       "name": "LibraryConnector"
     },
     {
@@ -8563,6 +8560,9 @@
     },
     {
       "name": "Torrents"
+    },
+    {
+      "name": "Unresolved"
     },
     {
       "name": "Version"

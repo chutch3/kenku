@@ -349,31 +349,15 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, S
     [ProducesResponseType<Volumes.Dtos.ChapterVolumeAssignmentResult>(Status200OK, "application/json")]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
-    public async Task<Results<Ok<Volumes.Dtos.ChapterVolumeAssignmentResult>, NotFound<string>, InternalServerError<string>>> AssignChapterVolume(string ChapterId, [FromBody] PatchChapterVolumeRecord patch)
+    public async Task<Results<Ok<Volumes.Dtos.ChapterVolumeAssignmentResult>, NotFound<string>, InternalServerError<string>>> AssignChapterVolume(string ChapterId, [FromBody] PatchChapterVolumeRecord patch,
+        [FromServices] API.Volumes.VolumeService volumes)
     {
-        if (await context.Chapters.FirstOrDefaultAsync(c => c.Key == ChapterId, HttpContext.RequestAborted) is not { } chapter)
+        var (result, error) = await volumes.AssignChapterVolumeAsync(context, ChapterId, patch.VolumeNumber, HttpContext.RequestAborted);
+        if (error is not null)
+            return TypedResults.InternalServerError(error);
+        if (result is null)
             return TypedResults.NotFound(nameof(ChapterId));
-
-        if (patch.VolumeNumber is not null)
-        {
-            chapter.VolumeNumber = patch.VolumeNumber;
-            chapter.MetadataConfidence = Schema.SeriesContext.MetadataConfidence.Manual;
-        }
-        else
-        {
-            chapter.VolumeNumber = null;
-            chapter.MetadataConfidence = null;
-        }
-
-        if (await context.Sync(HttpContext.RequestAborted, GetType(), System.Reflection.MethodBase.GetCurrentMethod()?.Name) is { success: false } result)
-            return TypedResults.InternalServerError(result.exceptionMessage);
-
-        return TypedResults.Ok(new Volumes.Dtos.ChapterVolumeAssignmentResult(
-            chapter.Key,
-            chapter.ChapterNumber,
-            chapter.VolumeNumber,
-            chapter.MetadataConfidence?.ToString()
-        ));
+        return TypedResults.Ok(result);
     }
 
     /// <summary>

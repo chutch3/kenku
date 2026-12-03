@@ -53,7 +53,7 @@ public class ChaptersControllerMetadataTests
         await ctx.SaveChangesAsync();
 
         var request = new PatchChapterVolumeRecord(7);
-        var result = await CreateController(ctx).AssignChapterVolume(chapter.Key, request);
+        var result = await CreateController(ctx).AssignChapterVolume(chapter.Key, request, API.Tests.Unit.Volumes.VolumeServiceTests.CreateService(new KenkuSettings(), new API.Jobs.InMemoryJobStore()));
 
         var ok = Assert.IsType<Ok<ChapterVolumeAssignmentResult>>(result.Result);
         Assert.NotNull(ok.Value);
@@ -78,7 +78,7 @@ public class ChaptersControllerMetadataTests
         await ctx.SaveChangesAsync();
 
         var request = new PatchChapterVolumeRecord(null);
-        var result = await CreateController(ctx).AssignChapterVolume(chapter.Key, request);
+        var result = await CreateController(ctx).AssignChapterVolume(chapter.Key, request, API.Tests.Unit.Volumes.VolumeServiceTests.CreateService(new KenkuSettings(), new API.Jobs.InMemoryJobStore()));
 
         var ok = Assert.IsType<Ok<ChapterVolumeAssignmentResult>>(result.Result);
         Assert.NotNull(ok.Value);
@@ -95,7 +95,7 @@ public class ChaptersControllerMetadataTests
     {
         using var ctx = CreateContext();
         var request = new PatchChapterVolumeRecord(5);
-        var result = await CreateController(ctx).AssignChapterVolume("nonexistent-id", request);
+        var result = await CreateController(ctx).AssignChapterVolume("nonexistent-id", request, API.Tests.Unit.Volumes.VolumeServiceTests.CreateService(new KenkuSettings(), new API.Jobs.InMemoryJobStore()));
 
         Assert.IsType<NotFound<string>>(result.Result);
     }
