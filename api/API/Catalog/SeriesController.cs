@@ -78,9 +78,9 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [HttpGet("Rollup")]
     [ProducesResponseType<List<SeriesRollup>>(Status200OK, "application/json")]
     public async Task<Ok<List<SeriesRollup>>> GetSeriesRollup(
-        [FromServices] Schema.JobsContext.JobsContext jobsContext, [FromServices] API.Catalog.SeriesRollupService rollups)
+        [FromServices] Schema.JobsContext.JobsContext jobsContext, [FromServices] API.Catalog.SeriesService seriesService)
     {
-        return TypedResults.Ok(await rollups.GetAsync(context, jobsContext, actionsContext, HttpContext.RequestAborted));
+        return TypedResults.Ok(await seriesService.GetRollupAsync(context, jobsContext, actionsContext, HttpContext.RequestAborted));
     }
 
     /// <summary>

@@ -143,7 +143,6 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<MetadataRefreshService>();
         services.AddScoped<SeriesChapterSyncService>();
         services.AddScoped<SeriesService>();
-        services.AddScoped<SeriesRollupService>();
         services.AddScoped<TorrentFinalizationService>();
         services.AddScoped<VolumeBundler>();
         services.AddScoped<VolumeResolutionService>();

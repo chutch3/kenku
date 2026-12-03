@@ -43,7 +43,7 @@ public class DownloadReconcilerZombieJobTests : IAsyncLifetime
     }
 
     private static async Task<SeriesRollup> RollupFor(IServiceScope scope, string seriesKey) =>
-        (await scope.ServiceProvider.GetRequiredService<SeriesRollupService>().GetAsync(
+        (await scope.ServiceProvider.GetRequiredService<SeriesService>().GetRollupAsync(
             scope.ServiceProvider.GetRequiredService<SeriesContext>(),
             scope.ServiceProvider.GetRequiredService<JobsContext>(),
             scope.ServiceProvider.GetRequiredService<ActionsContext>(), default))

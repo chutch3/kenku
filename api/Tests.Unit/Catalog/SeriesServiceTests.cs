@@ -2,13 +2,17 @@ using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
+using API;
 using API.Catalog;
+using API.Jobs;
+using API.Platform;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace API.Tests.Unit.Catalog;
 
-public class SeriesRollupServiceTests : IDisposable
+public class SeriesServiceTests : IDisposable
 {
     private readonly SeriesContext _series = new(new DbContextOptionsBuilder<SeriesContext>()
         .UseInMemoryDatabase("rollup-" + Guid.NewGuid().ToString("N")).Options);
@@ -16,6 +20,14 @@ public class SeriesRollupServiceTests : IDisposable
         .UseInMemoryDatabase("rollup-jobs-" + Guid.NewGuid().ToString("N")).Options);
     private readonly ActionsContext _actions = new(new DbContextOptionsBuilder<ActionsContext>()
         .UseInMemoryDatabase("rollup-actions-" + Guid.NewGuid().ToString("N")).Options);
+
+    private static SeriesService Service()
+    {
+        var store = new InMemoryJobStore();
+        var clock = new FakeClock();
+        return new SeriesService(new SourceRegistry([]), store, clock, new SeriesJobs(store, clock, new KenkuSettings()),
+            new RunningJobRegistry());
+    }
 
     public void Dispose()
     {
@@ -37,7 +49,7 @@ public class SeriesRollupServiceTests : IDisposable
     {
         var manga = await SeedSeries("Empty");
 
-        var rollups = await new SeriesRollupService().GetAsync(_series, _jobs, _actions, CancellationToken.None);
+        var rollups = await Service().GetRollupAsync(_series, _jobs, _actions, CancellationToken.None);
 
         var rollup = Assert.Single(rollups, r => r.SeriesId == manga.Key);
         Assert.Equal(0, rollup.WantedChapters);
@@ -57,7 +69,7 @@ public class SeriesRollupServiceTests : IDisposable
         _jobs.JobQueue.AddRange(older, newer);
         await _jobs.SaveChangesAsync();
 
-        var rollups = await new SeriesRollupService().GetAsync(_series, _jobs, _actions, CancellationToken.None);
+        var rollups = await Service().GetRollupAsync(_series, _jobs, _actions, CancellationToken.None);
 
         Assert.Equal("newer error", Assert.Single(rollups).LastError);
     }
@@ -70,7 +82,7 @@ public class SeriesRollupServiceTests : IDisposable
         _actions.Actions.Add(new ChaptersRetrievedActionRecord(manga, 22) { PerformedAt = new DateTime(2026, 2, 1) });
         await _actions.SaveChangesAsync();
 
-        var rollups = await new SeriesRollupService().GetAsync(_series, _jobs, _actions, CancellationToken.None);
+        var rollups = await Service().GetRollupAsync(_series, _jobs, _actions, CancellationToken.None);
 
         var rollup = Assert.Single(rollups);
         Assert.Equal(new DateTime(2026, 2, 1), rollup.LastSyncAt);
