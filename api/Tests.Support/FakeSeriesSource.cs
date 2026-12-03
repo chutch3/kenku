@@ -1,7 +1,7 @@
 using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
-using API.Search.Sources;
+using API.Sources;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 

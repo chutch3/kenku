@@ -7,7 +7,7 @@ using API.Library.Volumes;
 using API.Platform;
 using API.Jobs;
 using API.Downloads;
-using API.Search.Sources;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;

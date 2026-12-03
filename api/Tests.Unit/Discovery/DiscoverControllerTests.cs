@@ -2,7 +2,7 @@ using API.Schema.DiscoveryContext;
 using API;
 using API.Discovery;
 using API.Metadata;
-using API.Search.Sources;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -26,7 +26,7 @@ public class DiscoverControllerTests
     private sealed class FakeRailSource(KenkuSettings s, List<DiscoveryEntry> entries, ContentType contentType = ContentType.Comic)
         : SeriesSource("FakeComics", ["en"], ["fake.test"], "icon", s), IDiscoveryRailProvider
     {
-        public override API.Search.Sources.AcquisitionKind Kind => API.Search.Sources.AcquisitionKind.DirectArchive;
+        public override API.Sources.AcquisitionKind Kind => API.Sources.AcquisitionKind.DirectArchive;
         public IReadOnlyList<DiscoveryRail> Rails => [new("fake-rail", "Fake", contentType, 1)];
         public Task<List<DiscoveryEntry>> GetRailAsync(string railId, CancellationToken ct) => Task.FromResult(entries);
         public override Task<(API.Schema.SeriesContext.Series, API.Schema.SeriesContext.SourceId<API.Schema.SeriesContext.Series>)[]> SearchSeries(string m) => throw new NotSupportedException();
@@ -40,7 +40,7 @@ public class DiscoverControllerTests
     private sealed class FakeImageSource(KenkuSettings s, byte[]? image)
         : SeriesSource("SeriesFake", ["en"], ["mangafake.test"], "icon", s)
     {
-        public override API.Search.Sources.AcquisitionKind Kind => API.Search.Sources.AcquisitionKind.ImageList;
+        public override API.Sources.AcquisitionKind Kind => API.Sources.AcquisitionKind.ImageList;
         public override Task<Stream?> DownloadImage(string imageUrl, CancellationToken ct) =>
             Task.FromResult<Stream?>(image is null ? null : new MemoryStream(image));
         public override Task<(API.Schema.SeriesContext.Series, API.Schema.SeriesContext.SourceId<API.Schema.SeriesContext.Series>)[]> SearchSeries(string m) => throw new NotSupportedException();

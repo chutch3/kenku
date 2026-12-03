@@ -1,8 +1,8 @@
 using API.Schema.SeriesContext;
 using API;
 using API.Jobs;
-using API.Search.Sources;
 using API.Torrents;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;

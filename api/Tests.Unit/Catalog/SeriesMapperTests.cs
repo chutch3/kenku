@@ -48,7 +48,7 @@ public class SeriesMapperTests
     public void ToDto_WithSourceIds_UsesThoseInsteadOfTheEntitys()
     {
         Series series = PopulatedSeries();
-        API.Catalog.Dtos.SourceId<API.Catalog.Dtos.Series> fromConnector =
+        API.Sources.Dtos.SourceId<API.Catalog.Dtos.Series> fromConnector =
             new("k", "Comix", "series-key", "comix-id", null, false);
 
         API.Catalog.Dtos.Series dto = series.ToDto([fromConnector]);
@@ -86,7 +86,7 @@ public class SeriesMapperTests
     {
         Series series = PopulatedSeries();
 
-        API.Catalog.Dtos.SourceId<API.Catalog.Dtos.Series> dto = series.SourceIds.Single().ToDto();
+        API.Sources.Dtos.SourceId<API.Catalog.Dtos.Series> dto = series.SourceIds.Single().ToDto();
 
         Assert.Equal("MangaDex", dto.SeriesSourceName);
         Assert.Equal("series-key", dto.ObjId);

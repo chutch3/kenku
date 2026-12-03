@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using API;
 using API.Schema;
-using API.Search.Sources;
+using API.Sources;
 
 namespace API.Schema.SeriesContext;
 

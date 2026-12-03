@@ -3,8 +3,9 @@ using API;
 using API.Library.Volumes;
 using API.Downloads;
 using API.Torrents;
-using API.Catalog.Dtos;
 using API.Platform;
+using API.Catalog.Dtos;
+using API.Sources.Dtos;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using static Microsoft.AspNetCore.Http.StatusCodes;
 using Chapter = API.Catalog.Dtos.Chapter;
-using SeriesSourceImpl = API.Search.Sources.SeriesSource;
+using SeriesSourceImpl = API.Sources.SeriesSource;
 
 
 // ReSharper disable InconsistentNaming
@@ -222,30 +223,30 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
     }
 
     /// <summary>
-    /// Returns the <see cref="Dtos.SourceId{Chapter}"/> with <see cref="Dtos.SourceId{Chapter}"/>.Key
+    /// Returns the <see cref="Sources.Dtos.SourceId{Chapter}"/> with <see cref="Sources.Dtos.SourceId{Chapter}"/>.Key
     /// </summary>
-    /// <param name="SeriesSourceIdId">Key of <see cref="Dtos.SourceId{Chapter}"/></param>
+    /// <param name="SeriesSourceIdId">Key of <see cref="Sources.Dtos.SourceId{Chapter}"/></param>
     /// <response code="200"></response>
-    /// <response code="404"><see cref="Dtos.SourceId{Chapter}"/> with <paramref name="SeriesSourceIdId"/> not found</response>
+    /// <response code="404"><see cref="Sources.Dtos.SourceId{Chapter}"/> with <paramref name="SeriesSourceIdId"/> not found</response>
     [HttpGet("ConnectorId/{SeriesSourceIdId}")]
-    [ProducesResponseType<Dtos.SourceId<Chapter>>(Status200OK, "application/json")]
+    [ProducesResponseType<Sources.Dtos.SourceId<Chapter>>(Status200OK, "application/json")]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
-    public async Task<Results<Ok<Dtos.SourceId<Chapter>>, NotFound<string>>> GetChapterSourceId (string SeriesSourceIdId)
+    public async Task<Results<Ok<Sources.Dtos.SourceId<Chapter>>, NotFound<string>>> GetChapterSourceId (string SeriesSourceIdId)
     {
         if (await context.ChapterSourceIds.FirstOrDefaultAsync(c => c.Key == SeriesSourceIdId, HttpContext.RequestAborted) is not { } mcIdSeries)
             return TypedResults.NotFound(nameof(SeriesSourceIdId));
 
-        Dtos.SourceId<Chapter> result = new (mcIdSeries.Key, mcIdSeries.SeriesSourceName, mcIdSeries.ObjId, mcIdSeries.IdOnConnectorSite, mcIdSeries.WebsiteUrl, mcIdSeries.UseForDownload);
+        Sources.Dtos.SourceId<Chapter> result = new (mcIdSeries.Key, mcIdSeries.SeriesSourceName, mcIdSeries.ObjId, mcIdSeries.IdOnConnectorSite, mcIdSeries.WebsiteUrl, mcIdSeries.UseForDownload);
 
         return TypedResults.Ok(result);
     }
 
     /// <summary>
-    /// Deletes the <see cref="Dtos.SourceId{Chapter}"/> with <see cref="Dtos.SourceId{Chapter}"/>.Key
+    /// Deletes the <see cref="Sources.Dtos.SourceId{Chapter}"/> with <see cref="Sources.Dtos.SourceId{Chapter}"/>.Key
     /// </summary>
-    /// <param name="SeriesSourceIdId">Key of <see cref="Dtos.SourceId{Chapter}"/></param>
+    /// <param name="SeriesSourceIdId">Key of <see cref="Sources.Dtos.SourceId{Chapter}"/></param>
     /// <response code="200"></response>
-    /// <response code="404"><see cref="Dtos.SourceId{Chapter}"/> with <paramref name="SeriesSourceIdId"/> not found</response>
+    /// <response code="404"><see cref="Sources.Dtos.SourceId{Chapter}"/> with <paramref name="SeriesSourceIdId"/> not found</response>
     [HttpDelete("ConnectorId/{SeriesSourceIdId}")]
     [ProducesResponseType(Status200OK)]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]

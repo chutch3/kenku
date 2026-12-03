@@ -2,13 +2,14 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using API.Schema.SeriesContext;
 using API.Platform;
+using API.Sources.Dtos;
 
 namespace API.Catalog.Dtos;
 
 /// <summary>
 /// Shortened Version of <see cref="Series"/>
 /// </summary>
-public record MinimalSeries(string Key, string Name, string Description, SeriesReleaseStatus ReleaseStatus, IEnumerable<SourceId<Series>> SourceIds, string? FileLibraryId = null, string? Language = null, string CoverUrl = "", string? CoverFileName = null) : Identifiable(Key)
+public record MinimalSeries(string Key, string Name, string Description, SeriesReleaseStatus ReleaseStatus, IEnumerable<Sources.Dtos.SourceId<Series>> SourceIds, string? FileLibraryId = null, string? Language = null, string CoverUrl = "", string? CoverFileName = null) : Identifiable(Key)
 {
     /// <summary>
     /// Name of the Series
@@ -36,7 +37,7 @@ public record MinimalSeries(string Key, string Name, string Description, SeriesR
     /// </summary>
     [Required]
     [Description("Ids of the Series on SeriesSources")]
-    public IEnumerable<SourceId<Series>> SourceIds { get; init; } = SourceIds;
+    public IEnumerable<Sources.Dtos.SourceId<Series>> SourceIds { get; init; } = SourceIds;
 
     /// <summary>
     /// External cover image URL from the connector

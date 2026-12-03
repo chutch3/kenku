@@ -47,8 +47,8 @@ bool retVal = xyz?
 
 ### If you want to add a new source connector:
 
-1. Copy one of the existing connectors in `API/Search/Sources/Manga/` or `API/Search/Sources/Comics/`, or start from scratch and inherit from
-   `API.Search.Sources.SeriesSource` (override `SearchManga`, `GetMangaFromUrl`, `GetMangaFromId`,
+1. Copy one of the existing connectors in `API/Sources/Manga/` or `API/Sources/Comics/`, or start from scratch and inherit from
+   `API.Sources.SeriesSource` (override `SearchManga`, `GetMangaFromUrl`, `GetMangaFromId`,
    `GetChapters`, and `GetChapterImageUrls` for page-reader sources).
 2. Register it in `API/ApplicationServiceCollectionExtensions.cs` as
    `services.AddSingleton<SeriesSource, YourConnector>();`. It is then picked up everywhere connectors
@@ -75,7 +75,7 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 
 - `Program.cs`, `StartupTasks.cs`, `ServiceCollectionExtensions.cs`, `ApplicationServiceCollectionExtensions.cs`, `NamedSwaggerGenOptions.cs` Application entry point, startup (migrations, seeding), dependency-injection registration and Swagger configuration
 - `Catalog/` Series, chapters and their endpoints
-- `Search/` Finding series outside Kenku: `SearchController`, and `Sources/` with the `SeriesSource` base class, the `Global` aggregator, and the connectors split into `Manga/` and `Comics/`
+- `Sources/` Finding series outside Kenku: the `SeriesSource` base class, the `Global` aggregator, `SearchController`, and the connectors split into `Manga/` and `Comics/`
 - `Downloads/` The generic download tooling: chapter acquirers for page lists and direct archives, download state, and the download jobs
 - `Torrents/` The whole torrent pipeline: `Indexers/` (Torznab, aggregate search, release selection), `Mylar/` (the Prowlarr sync endpoint), `QBittorrent/`, the torrent acquirer, finalization and completion reconcilers, and the indexer-backed source
 - `Library/` File libraries and library servers (`Kavita/`, `Komga/`); `Layout/` and `Volumes/` for on-disk layout and volume handling

@@ -4,9 +4,9 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Maintenance;
 using API.Platform;
-using API.Search.Sources;
 using API.Torrents;
 using API.Jobs;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Catalog;

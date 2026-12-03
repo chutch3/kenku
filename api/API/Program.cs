@@ -9,7 +9,7 @@ using Microsoft.OpenApi;
 using Newtonsoft.Json.Converters;
 using API;
 using API.Platform.Http;
-using API.Search.Sources.Manga;
+using API.Sources.Manga;
 
 string kenkuBanner =
     "\n\n" +

@@ -5,7 +5,7 @@ using API;
 using API.Jobs;
 using API.Tests.Integration;
 using API.Downloads;
-using API.Search.Sources;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;

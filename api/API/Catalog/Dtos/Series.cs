@@ -1,13 +1,14 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using API.Schema.SeriesContext;
+using API.Sources.Dtos;
 
 namespace API.Catalog.Dtos;
 
 /// <summary>
 /// <see cref="Schema.SeriesContext.Series"/> DTO
 /// </summary>
-public sealed record Series(string Key, string Name, string Description, SeriesReleaseStatus ReleaseStatus, IEnumerable<SourceId<Series>> SourceIds, float IgnoreChaptersBefore, uint? Year, string? OriginalLanguage, IEnumerable<Author> Authors, IEnumerable<string> Tags, IEnumerable<Link> Links, IEnumerable<AltTitle> AltTitles, string? FileLibraryId, string CoverUrl = "", string? CoverFileName = null)
+public sealed record Series(string Key, string Name, string Description, SeriesReleaseStatus ReleaseStatus, IEnumerable<Sources.Dtos.SourceId<Series>> SourceIds, float IgnoreChaptersBefore, uint? Year, string? OriginalLanguage, IEnumerable<Author> Authors, IEnumerable<string> Tags, IEnumerable<Link> Links, IEnumerable<AltTitle> AltTitles, string? FileLibraryId, string CoverUrl = "", string? CoverFileName = null)
     : MinimalSeries(Key, Name, Description, ReleaseStatus, SourceIds, FileLibraryId, OriginalLanguage, CoverUrl, CoverFileName)
 {
     /// <summary>

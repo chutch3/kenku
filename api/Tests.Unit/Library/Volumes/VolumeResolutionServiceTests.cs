@@ -83,8 +83,8 @@ public class VolumeResolutionServiceTests : IDisposable
         _mangaContext.Series.Add(manga);
         _mangaContext.Chapters.Add(new Chapter(manga, "1", null, null) { Downloaded = true });
         await _mangaContext.SaveChangesAsync();
-        API.Search.Sources.SeriesSource[] connectors =
-            [new FakeSeriesSource("FakeComics", settings, contentType: API.Search.Sources.ContentType.Comic)];
+        API.Sources.SeriesSource[] connectors =
+            [new FakeSeriesSource("FakeComics", settings, contentType: API.Sources.ContentType.Comic)];
 
         await new VolumeResolutionService(settings, _mockMangaDexResolver.Object, _mockSearchService.Object,
                 connectors: connectors)
