@@ -19,6 +19,4 @@ public sealed record FileLibrary(string Key, string BasePath, string LibraryName
     [Required]
     [Description("The Name of the library")]
     public string LibraryName { get; internal set; } = LibraryName;
-
-    public static FileLibrary From(Schema.SeriesContext.FileLibrary f) => new(f.Key, f.BasePath, f.LibraryName);
 }

@@ -46,7 +46,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
             { } result)
             return TypedResults.InternalServerError();
         
-        return TypedResults.Ok(result.Select(MinimalSeries.From).ToList());
+        return TypedResults.Ok(result.Select(m => m.ToMinimalDto()).ToList());
     }
     
     /// <summary>
@@ -66,7 +66,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
                 .ToArrayAsync(HttpContext.RequestAborted) is not { } result)
             return TypedResults.InternalServerError();
 
-        return TypedResults.Ok(result.Select(MinimalSeries.From).ToList());
+        return TypedResults.Ok(result.Select(m => m.ToMinimalDto()).ToList());
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         if (await context.SeriesWithMetadata().Include(m => m.SourceIds).FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
         
-        return TypedResults.Ok(Series.From(manga));
+        return TypedResults.Ok(manga.ToDto());
     }
 
     /// <summary>
@@ -313,7 +313,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
 
         await seriesJobs.EnqueueCoverAndSyncAsync(replacement, HttpContext.RequestAborted);
 
-        return TypedResults.Ok(Dtos.SourceId<Series>.From(replacement));
+        return TypedResults.Ok(replacement.ToDto());
     }
 
     /// <summary>
@@ -414,7 +414,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
                 .ToListAsync(HttpContext.RequestAborted) is not { } result)
             return TypedResults.InternalServerError();
 
-        return TypedResults.Ok(result.Select(m => Series.From(m)).ToList());
+        return TypedResults.Ok(result.Select(m => m.ToDto()).ToList());
     }
     
     /// <summary>
@@ -438,7 +438,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
                 .ToListAsync(HttpContext.RequestAborted) is not { } result)
             return TypedResults.InternalServerError();
         
-        return TypedResults.Ok(result.Select(MinimalSeries.From).ToList());
+        return TypedResults.Ok(result.Select(m => m.ToMinimalDto()).ToList());
     }
 
     /// <summary>

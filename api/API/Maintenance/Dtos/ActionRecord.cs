@@ -7,21 +7,8 @@ using API.Catalog.Dtos;
 
 namespace API.Maintenance.Dtos;
 
-public sealed record ActionRecord : Identifiable
+public sealed record ActionRecord(string Key) : Identifiable(Key)
 {
-    public ActionRecord(Schema.ActionsContext.ActionRecord actionRecord) : base(actionRecord.Key)
-    {
-        Action = actionRecord.Action;
-        PerformedAt = actionRecord.PerformedAt;
-        SeriesId = actionRecord is IActionWithSeriesRecord manga ? manga.SeriesId : null;
-        ChapterId = actionRecord is IActionWithChapterRecord chapter ? chapter.ChapterId : null;
-        From = actionRecord is DataMovedActionRecord from ? from.From : null;
-        To = actionRecord is DataMovedActionRecord to ? to.To : null;
-        Filename = actionRecord is CoverDownloadedActionRecord filename ? filename.Filename : null;
-        MetadataFetcher = actionRecord is MetadataUpdatedActionRecord metadata ? metadata.MetadataFetcher : null;
-        ChapterCount = actionRecord is ChaptersRetrievedActionRecord retrieved ? retrieved.ChapterCount : null;
-    }
-    
     /// <summary>
     /// <inheritdoc cref="Schema.ActionsContext.ActionRecord.Action" />
     /// </summary>

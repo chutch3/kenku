@@ -29,7 +29,7 @@ public class LibraryConnectorController(LibraryContext context, IEnumerable<ILib
         if (await context.LibraryConnectors.ToListAsync(HttpContext.RequestAborted) is not { } connectors)
             return TypedResults.InternalServerError();
 
-        List<LibraryConnector> libraryConnectors = connectors.Select(LibraryConnector.From).ToList();
+        List<LibraryConnector> libraryConnectors = connectors.Select(c => c.ToDto()).ToList();
 
         return TypedResults.Ok(libraryConnectors);
     }
@@ -48,7 +48,7 @@ public class LibraryConnectorController(LibraryContext context, IEnumerable<ILib
         if (await context.LibraryConnectors.FirstOrDefaultAsync(l => l.Key == LibraryConnectorId) is not { } connector)
             return TypedResults.NotFound(nameof(LibraryConnectorId));
         
-        return TypedResults.Ok(LibraryConnector.From(connector));
+        return TypedResults.Ok(connector.ToDto());
     }
     
     /// <summary>

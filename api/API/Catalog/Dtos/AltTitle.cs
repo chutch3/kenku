@@ -21,6 +21,4 @@ public sealed record AltTitle(string Language, string Title)
     [Required]
     [Description("Title")]
     public string Title { get; init; } = Title;
-
-    public static AltTitle From(API.Schema.SeriesContext.AltTitle a) => new(a.Language, a.Title);
 }

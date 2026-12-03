@@ -21,6 +21,4 @@ public record LibraryConnector(string Key, string BaseUrl, LibraryType Type) : I
     [Required]
     [Description("The Library Type")]
     public LibraryType Type { get; init; } = Type;
-
-    public static LibraryConnector From(Schema.LibraryContext.LibraryConnectors.LibraryConnector c) => new(c.Key, c.BaseUrl, c.LibraryType);
 }

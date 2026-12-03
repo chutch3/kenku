@@ -56,7 +56,4 @@ public sealed record SourceId<T>(string Key, string SeriesSourceName, string Obj
     /// </summary>
     [Description("Translated language of this upload, when the connector exposes it")]
     public string? Language { get; init; } = Language;
-
-    public static SourceId<T> From<TEntity>(Schema.SeriesContext.SourceId<TEntity> id) where TEntity : Schema.Identifiable =>
-        new(id.Key, id.SeriesSourceName, id.ObjId, id.IdOnConnectorSite, id.WebsiteUrl, id.UseForDownload, id.ScanGroup, id.Language);
 }

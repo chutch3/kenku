@@ -74,7 +74,7 @@ public class SearchController(
             {
                 Series m = group.First().manga;
                 IEnumerable<Dtos.SourceId<Dtos.Series>> ids =
-                    group.Select(kv => Dtos.SourceId<Dtos.Series>.From(kv.id)).ToList();
+                    group.Select(kv => kv.id.ToDto()).ToList();
                 string cover = group.Select(kv => kv.manga.CoverUrl).FirstOrDefault(c => !string.IsNullOrEmpty(c)) ?? m.CoverUrl;
                 return new MinimalSeries(
                     m.Key, m.Name, m.Description, m.ReleaseStatus, ids,
@@ -100,7 +100,7 @@ public class SearchController(
     {
         if (await LookupFromConnector(SeriesSourceName, ConnectorSeriesId) is not ({ } manga, { } id))
             return TypedResults.NotFound(nameof(ConnectorSeriesId));
-        return TypedResults.Ok(Dtos.Series.From(manga, [Dtos.SourceId<Dtos.Series>.From(id)]));
+        return TypedResults.Ok(manga.ToDto([id.ToDto()]));
     }
 
     /// <summary>
@@ -171,7 +171,7 @@ public class SearchController(
         await seriesJobs.EnqueueCoverAndSyncAsync(added.id, HttpContext.RequestAborted);
 
         IEnumerable<Dtos.SourceId<Dtos.Series>> ids = added.manga.SourceIds.Select(id =>
-            Dtos.SourceId<Dtos.Series>.From(id));
+            id.ToDto());
         MinimalSeries result = new(
             added.manga.Key, added.manga.Name, added.manga.Description, added.manga.ReleaseStatus, ids,
             FileLibraryId: added.manga.Library?.Key,
