@@ -5,6 +5,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Library.Volumes;
 using API.Metadata;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -83,11 +84,11 @@ public class VolumeResolutionServiceTests : IDisposable
         _mangaContext.Series.Add(manga);
         _mangaContext.Chapters.Add(new Chapter(manga, "1", null, null) { Downloaded = true });
         await _mangaContext.SaveChangesAsync();
-        API.Search.Sources.SeriesSource[] connectors =
-            [new FakeSeriesSource("FakeComics", settings, contentType: API.Search.Sources.ContentType.Comic)];
+        API.Sources.SeriesSource[] connectors =
+            [new FakeSeriesSource("FakeComics", settings, contentType: API.Sources.ContentType.Comic)];
 
         await new VolumeResolutionService(settings, _mockMangaDexResolver.Object, _mockSearchService.Object,
-                connectors: connectors)
+                sources: new SourceRegistry(connectors))
             .ResolveAsync(_mangaContext, manga.Key, CancellationToken.None);
 
         _mockSearchService.Verify(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);

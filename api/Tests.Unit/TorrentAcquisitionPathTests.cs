@@ -2,8 +2,8 @@ using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using API;
-using API.Search.Sources;
 using API.Torrents.Indexers;
+using API.Sources;
 
 namespace API.Tests.Unit;
 

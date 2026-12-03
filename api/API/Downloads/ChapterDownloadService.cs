@@ -8,8 +8,8 @@ using API.Library;
 using API.Library.Layout;
 using API.Library.Volumes;
 using API.Platform;
-using API.Search.Sources;
 using API.Jobs;
+using API.Sources;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,7 +32,7 @@ public enum DownloadOutcome
 /// </summary>
 public class ChapterDownloadService(
     KenkuSettings settings,
-    IEnumerable<SeriesSource> connectors,
+    SourceRegistry sources,
     IJobStore jobStore,
     IClock clock,
     IEnumerable<IChapterAcquirer> acquirers,
@@ -65,7 +65,7 @@ public class ChapterDownloadService(
             return DownloadOutcome.AlreadyDownloaded;
         }
 
-        SeriesSource? seriesSource = connectors.FirstOrDefault(c => c.Name.Equals(mangaConnectorId.SeriesSourceName, StringComparison.InvariantCultureIgnoreCase));
+        SeriesSource? seriesSource = sources.Find(mangaConnectorId.SeriesSourceName);
         if (seriesSource is null)
             throw new InvalidOperationException($"SeriesSource '{mangaConnectorId.SeriesSourceName}' is not registered.");
 

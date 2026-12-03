@@ -6,6 +6,7 @@ using API.Library.Volumes;
 using API.Maintenance;
 using API.Platform;
 using API.Jobs;
+using API.Sources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -129,7 +130,7 @@ public class MaintenanceControllerTests
         await mangaCtx.SaveChangesAsync();
 
         var controller = CreateController(mangaCtx, actionsCtx);
-        var result = await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, new InMemoryJobStore(), new KenkuSettings(), [], new SystemClock()));
+        var result = await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, new InMemoryJobStore(), new KenkuSettings(), new SourceRegistry([]), new SystemClock()));
 
         Assert.IsType<Ok>(result.Result);
         var chapters = await mangaCtx.Chapters.ToListAsync();
@@ -151,7 +152,7 @@ public class MaintenanceControllerTests
 
         var jobStore = new InMemoryJobStore();
         var controller = CreateController(mangaCtx, actionsCtx);
-        var result = await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, jobStore, new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.Disabled }, [], new SystemClock()));
+        var result = await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, jobStore, new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.Disabled }, new SourceRegistry([]), new SystemClock()));
 
         Assert.IsType<Ok>(result.Result);
         Assert.All(await mangaCtx.Chapters.ToListAsync(), c => Assert.Null(c.VolumeNumber));
@@ -174,7 +175,7 @@ public class MaintenanceControllerTests
         await mangaCtx.SaveChangesAsync();
 
         var controller = CreateController(mangaCtx, actionsCtx);
-        await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, new InMemoryJobStore(), new KenkuSettings(), [], new SystemClock()));
+        await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, new InMemoryJobStore(), new KenkuSettings(), new SourceRegistry([]), new SystemClock()));
 
         var chapters = await mangaCtx.Chapters.ToListAsync();
         Assert.All(chapters, c => Assert.Null(c.VolumeNumber));
@@ -208,7 +209,7 @@ public class MaintenanceControllerTests
 
         var jobStore = new InMemoryJobStore();
         var controller = CreateController(mangaCtx, actionsCtx);
-        var result = await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, jobStore, new KenkuSettings(), [], new SystemClock()));
+        var result = await controller.ResetAndResolveVolumes(new VolumeResolutionReconciler(mangaCtx, jobStore, new KenkuSettings(), new SourceRegistry([]), new SystemClock()));
 
         Assert.IsType<Ok>(result.Result);
         Assert.Single(await jobStore.GetAllAsync());

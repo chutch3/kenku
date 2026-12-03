@@ -4,7 +4,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
 using API.Downloads;
-using API.Search.Sources;
+using API.Sources;
 using Xunit;
 
 namespace API.Tests.Unit.Downloads;

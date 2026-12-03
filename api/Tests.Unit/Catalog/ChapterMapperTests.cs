@@ -40,7 +40,7 @@ public class ChapterMapperTests
     [Fact]
     public void ToDto_MapsTheChaptersSourceIds()
     {
-        API.Catalog.Dtos.SourceId<API.Catalog.Dtos.Chapter> id = Assert.Single(PopulatedChapter(1).ToDto().SourceIds);
+        API.Sources.Dtos.SourceId<API.Catalog.Dtos.Chapter> id = Assert.Single(PopulatedChapter(1).ToDto().SourceIds);
 
         Assert.Equal("MangaDex", id.SeriesSourceName);
         Assert.Equal("chapter-site-id", id.IdOnConnectorSite);

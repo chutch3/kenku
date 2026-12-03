@@ -1,8 +1,9 @@
 using API.Schema.SeriesContext;
-using API.Catalog.Dtos;
 using API.Library.Volumes;
 using API.Library.Volumes.Dtos;
 using API.Catalog;
+using API.Catalog.Dtos;
+using API.Sources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -28,9 +29,9 @@ public class ChaptersControllerMetadataTests
     private static ChaptersController CreateController(SeriesContext ctx)
     {
         var testSettings = new API.KenkuSettings { AppData = Path.GetTempPath() };
-        var connectors = Enumerable.Empty<API.Search.Sources.SeriesSource>();
+        var connectors = Enumerable.Empty<API.Sources.SeriesSource>();
         var mockThumbnailService = new Mock<API.Catalog.IChapterThumbnailService>();
-        var controller = new ChaptersController(ctx, testSettings, connectors, mockThumbnailService.Object);
+        var controller = new ChaptersController(ctx, testSettings, new SourceRegistry(connectors), mockThumbnailService.Object);
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()

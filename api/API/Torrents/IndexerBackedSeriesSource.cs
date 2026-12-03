@@ -1,8 +1,8 @@
 using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
-using API.Search.Sources;
 using API.Torrents.Indexers;
+using API.Sources;
 
 namespace API.Torrents;
 

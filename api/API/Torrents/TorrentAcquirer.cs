@@ -1,7 +1,7 @@
 using API.Schema.SeriesContext;
 using API.Downloads;
-using API.Search.Sources;
 using API.Torrents.Indexers;
+using API.Sources;
 using log4net;
 
 namespace API.Torrents;

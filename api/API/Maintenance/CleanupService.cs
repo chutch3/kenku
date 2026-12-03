@@ -2,7 +2,7 @@ using API.Schema.JobsContext;
 using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext;
 using API;
-using API.Search.Sources;
+using API.Sources;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 

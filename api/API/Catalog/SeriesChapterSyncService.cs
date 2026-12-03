@@ -1,7 +1,7 @@
 using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.SeriesContext;
-using API.Search.Sources;
+using API.Sources;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +13,7 @@ namespace API.Catalog;
 /// tracked. The domain core behind the SyncSeriesChapters job handler. Additive only —
 /// a connector parse miss adds nothing and never deletes local chapters (§4.1).
 /// </summary>
-public class SeriesChapterSyncService(IEnumerable<SeriesSource> connectors)
+public class SeriesChapterSyncService(SourceRegistry sources)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(SeriesChapterSyncService));
 
@@ -30,7 +30,7 @@ public class SeriesChapterSyncService(IEnumerable<SeriesSource> connectors)
                 .FirstOrDefaultAsync(c => c.Key == sourceIdKey, ct) is not { } mangaConnectorId)
             throw new InvalidOperationException($"SourceId '{sourceIdKey}' not found.");
 
-        SeriesSource? seriesSource = connectors.FirstOrDefault(c => c.Name.Equals(mangaConnectorId.SeriesSourceName, StringComparison.InvariantCultureIgnoreCase));
+        SeriesSource? seriesSource = sources.Find(mangaConnectorId.SeriesSourceName);
         if (seriesSource is null)
             throw new InvalidOperationException($"SeriesSource '{mangaConnectorId.SeriesSourceName}' is not registered.");
         Log.DebugFormat("Getting Chapters for SourceId {0}...", mangaConnectorId);

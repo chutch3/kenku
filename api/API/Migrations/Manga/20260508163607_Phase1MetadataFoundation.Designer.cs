@@ -340,35 +340,35 @@ namespace API.Migrations.Manga
                     b.ToTable("MangaTagToManga");
                 });
 
-            modelBuilder.Entity("API.Search.Sources.Manga.AsuraComic", b =>
+            modelBuilder.Entity("API.Sources.Manga.AsuraComic", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 
                     b.HasDiscriminator().HasValue("AsuraComic");
                 });
 
-            modelBuilder.Entity("API.Search.Sources.Global", b =>
+            modelBuilder.Entity("API.Sources.Global", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 
                     b.HasDiscriminator().HasValue("Global");
                 });
 
-            modelBuilder.Entity("API.Search.Sources.Manga.MangaDex", b =>
+            modelBuilder.Entity("API.Sources.Manga.MangaDex", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 
                     b.HasDiscriminator().HasValue("MangaDex");
                 });
 
-            modelBuilder.Entity("API.Search.Sources.Manga.Mangaworld", b =>
+            modelBuilder.Entity("API.Sources.Manga.Mangaworld", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 
                     b.HasDiscriminator().HasValue("Mangaworld");
                 });
 
-            modelBuilder.Entity("API.Search.Sources.Manga.WeebCentral", b =>
+            modelBuilder.Entity("API.Sources.Manga.WeebCentral", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 

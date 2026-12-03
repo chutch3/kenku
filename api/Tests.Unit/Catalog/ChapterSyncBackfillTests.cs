@@ -1,6 +1,6 @@
 using API.Schema.SeriesContext;
 using API.Catalog;
-using API.Search.Sources.Manga;
+using API.Sources.Manga;
 using Xunit;
 
 namespace API.Tests.Unit.Catalog;

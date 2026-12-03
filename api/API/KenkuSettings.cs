@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using API.Library;
 using API.Library.Volumes;
-using API.Search.Sources;
+using API.Sources;
 
 namespace API;
 
@@ -87,8 +87,8 @@ public class KenkuSettings
     public int RefreshLibraryWhileDownloadingEveryMinutes { get; set; } = 10;
 
     /// <summary>
-    /// Explicit on/off choices for <see cref="API.Search.Sources.SeriesSource"/>s, by name. A source without an entry
-    /// uses its <see cref="API.Search.Sources.SeriesSource.EnabledByDefault"/>.
+    /// Explicit on/off choices for <see cref="API.Sources.SeriesSource"/>s, by name. A source without an entry
+    /// uses its <see cref="API.Sources.SeriesSource.EnabledByDefault"/>.
     /// </summary>
     public Dictionary<string, bool> ConnectorEnabled { get; set; } = new();
 

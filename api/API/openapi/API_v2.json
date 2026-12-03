@@ -550,12 +550,12 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Returns the API.Catalog.Dtos.SourceId`1 with API.Catalog.Dtos.SourceId`1.Key",
+        "summary": "Returns the API.Sources.Dtos.SourceId`1 with API.Sources.Dtos.SourceId`1.Key",
         "parameters": [
           {
             "name": "SeriesSourceIdId",
             "in": "path",
-            "description": "Key of API.Catalog.Dtos.SourceId`1",
+            "description": "Key of API.Sources.Dtos.SourceId`1",
             "required": true,
             "schema": {
               "type": "string"
@@ -574,7 +574,7 @@
             }
           },
           "404": {
-            "description": "API.Catalog.Dtos.SourceId`1 with SeriesSourceIdId not found",
+            "description": "API.Sources.Dtos.SourceId`1 with SeriesSourceIdId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -589,12 +589,12 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Deletes the API.Catalog.Dtos.SourceId`1 with API.Catalog.Dtos.SourceId`1.Key",
+        "summary": "Deletes the API.Sources.Dtos.SourceId`1 with API.Sources.Dtos.SourceId`1.Key",
         "parameters": [
           {
             "name": "SeriesSourceIdId",
             "in": "path",
-            "description": "Key of API.Catalog.Dtos.SourceId`1",
+            "description": "Key of API.Sources.Dtos.SourceId`1",
             "required": true,
             "schema": {
               "type": "string"
@@ -606,7 +606,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Catalog.Dtos.SourceId`1 with SeriesSourceIdId not found",
+            "description": "API.Sources.Dtos.SourceId`1 with SeriesSourceIdId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -3230,12 +3230,12 @@
         "tags": [
           "Search"
         ],
-        "summary": "Initiate a search for a API.Schema.SeriesContext.Series on API.Catalog.Dtos.SeriesSource with searchTerm",
+        "summary": "Initiate a search for a API.Schema.SeriesContext.Series on API.Sources.SeriesSource with searchTerm",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Catalog.Dtos.SeriesSource.Name",
+            "description": "API.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -3283,7 +3283,7 @@
             }
           },
           "404": {
-            "description": "API.Catalog.Dtos.SeriesSource with Name not found",
+            "description": "API.Sources.SeriesSource with Name not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -3313,7 +3313,7 @@
             }
           },
           "412": {
-            "description": "API.Catalog.Dtos.SeriesSource with Name is disabled"
+            "description": "API.Sources.SeriesSource with Name is disabled"
           }
         }
       }
@@ -3323,12 +3323,12 @@
         "tags": [
           "Search"
         ],
-        "summary": "Returns full API.Schema.SeriesContext.Series detail from a API.Catalog.Dtos.SeriesSource by its site ID, without saving to the database",
+        "summary": "Returns full API.Schema.SeriesContext.Series detail from a API.Sources.SeriesSource by its site ID, without saving to the database",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Catalog.Dtos.SeriesSource.Name",
+            "description": "API.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -3372,12 +3372,12 @@
         "tags": [
           "Search"
         ],
-        "summary": "Live chapter list from a API.Catalog.Dtos.SeriesSource, without saving anything — lets the add flow\nshow what a source will actually yield before the user commits to it.",
+        "summary": "Live chapter list from a API.Sources.SeriesSource, without saving anything — lets the add flow\nshow what a source will actually yield before the user commits to it.",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Catalog.Dtos.SeriesSource.Name",
+            "description": "API.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -3434,7 +3434,7 @@
         "tags": [
           "Search"
         ],
-        "summary": "Returns API.Schema.SeriesContext.Series from the API.Catalog.Dtos.SeriesSource associated with url",
+        "summary": "Returns API.Schema.SeriesContext.Series from the API.Sources.SeriesSource associated with url",
         "parameters": [
           {
             "name": "url",
@@ -3510,7 +3510,7 @@
         "tags": [
           "Series"
         ],
-        "summary": "Returns all API.Schema.SeriesContext.Series that are being downloaded from at least one API.Search.Sources.SeriesSource",
+        "summary": "Returns all API.Schema.SeriesContext.Series that are being downloaded from at least one API.Sources.SeriesSource",
         "responses": {
           "200": {
             "description": "API.Catalog.Dtos.MinimalSeries exert of API.Schema.SeriesContext.Series. Use M:API.Catalog.SeriesController.GetSeries(System.String) for more information",
@@ -4015,7 +4015,7 @@
         },
         "responses": {
           "200": {
-            "description": "The replacement API.Catalog.Dtos.SourceId`1",
+            "description": "The replacement API.Sources.Dtos.SourceId`1",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -4052,7 +4052,7 @@
         "tags": [
           "Series"
         ],
-        "summary": "(Un-)Marks API.Catalog.Dtos.Series as requested for Download from API.Search.Sources.SeriesSource",
+        "summary": "(Un-)Marks API.Catalog.Dtos.Series as requested for Download from API.Sources.SeriesSource",
         "parameters": [
           {
             "name": "SeriesId",
@@ -4066,7 +4066,7 @@
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Search.Sources.SeriesSource with SeriesSourceName",
+            "description": "API.Sources.SeriesSource with SeriesSourceName",
             "required": true,
             "schema": {
               "type": "string"
@@ -4107,7 +4107,7 @@
             }
           },
           "412": {
-            "description": "API.Catalog.Dtos.Series was not linked to API.Search.Sources.SeriesSource, so nothing changed",
+            "description": "API.Catalog.Dtos.Series was not linked to API.Sources.SeriesSource, so nothing changed",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4117,7 +4117,7 @@
             }
           },
           "428": {
-            "description": "API.Catalog.Dtos.Series is not linked to API.Search.Sources.SeriesSource yet. Search for API.Catalog.Dtos.Series on API.Search.Sources.SeriesSource first (to create a API.Catalog.Dtos.SourceId`1).",
+            "description": "API.Catalog.Dtos.Series is not linked to API.Sources.SeriesSource yet. Search for API.Catalog.Dtos.Series on API.Sources.SeriesSource first (to create a API.Sources.Dtos.SourceId`1).",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4134,7 +4134,7 @@
         "tags": [
           "Series"
         ],
-        "summary": "Initiate a search for API.Schema.SeriesContext.Series on a different API.Search.Sources.SeriesSource",
+        "summary": "Initiate a search for API.Schema.SeriesContext.Series on a different API.Sources.SeriesSource",
         "parameters": [
           {
             "name": "SeriesId",
@@ -4148,7 +4148,7 @@
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Search.Sources.SeriesSource.Name",
+            "description": "API.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -4170,7 +4170,7 @@
             }
           },
           "404": {
-            "description": "API.Search.Sources.SeriesSource with Name not found",
+            "description": "API.Sources.SeriesSource with Name not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4200,7 +4200,7 @@
             }
           },
           "412": {
-            "description": "API.Search.Sources.SeriesSource with Name is disabled"
+            "description": "API.Sources.SeriesSource with Name is disabled"
           }
         }
       }
@@ -4351,12 +4351,12 @@
         "tags": [
           "Series"
         ],
-        "summary": "Returns the API.Catalog.Dtos.SourceId`1 with API.Catalog.Dtos.SourceId`1.Key",
+        "summary": "Returns the API.Sources.Dtos.SourceId`1 with API.Sources.Dtos.SourceId`1.Key",
         "parameters": [
           {
             "name": "SeriesSourceIdId",
             "in": "path",
-            "description": "Key of API.Catalog.Dtos.SourceId`1",
+            "description": "Key of API.Sources.Dtos.SourceId`1",
             "required": true,
             "schema": {
               "type": "string"
@@ -4375,7 +4375,7 @@
             }
           },
           "404": {
-            "description": "API.Catalog.Dtos.SourceId`1 with SeriesSourceIdId not found",
+            "description": "API.Sources.Dtos.SourceId`1 with SeriesSourceIdId not found",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4477,10 +4477,10 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Get all API.Search.Sources.SeriesSource (Scanlation-Sites)",
+        "summary": "Get all API.Sources.SeriesSource (Scanlation-Sites)",
         "responses": {
           "200": {
-            "description": "Names of API.Search.Sources.SeriesSource (Scanlation-Sites)",
+            "description": "Names of API.Sources.SeriesSource (Scanlation-Sites)",
             "content": {
               "application/json; x-version=2.0": {
                 "schema": {
@@ -4500,12 +4500,12 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Returns the API.Search.Sources.SeriesSource (Scanlation-Sites) with the requested Name",
+        "summary": "Returns the API.Sources.SeriesSource (Scanlation-Sites) with the requested Name",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Search.Sources.SeriesSource.Name",
+            "description": "API.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -4524,7 +4524,7 @@
             }
           },
           "404": {
-            "description": "API.Catalog.Dtos.SeriesSource (Scanlation-Sites) with Name not found.",
+            "description": "API.Sources.Dtos.SeriesSource (Scanlation-Sites) with Name not found.",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -4541,7 +4541,7 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Get all API.Search.Sources.SeriesSource (Scanlation-Sites) with Enabled-Status",
+        "summary": "Get all API.Sources.SeriesSource (Scanlation-Sites) with Enabled-Status",
         "parameters": [
           {
             "name": "Enabled",
@@ -4574,12 +4574,12 @@
         "tags": [
           "SeriesSource"
         ],
-        "summary": "Enabled or disables API.Search.Sources.SeriesSource (Scanlation-Sites) with Name",
+        "summary": "Enabled or disables API.Sources.SeriesSource (Scanlation-Sites) with Name",
         "parameters": [
           {
             "name": "SeriesSourceName",
             "in": "path",
-            "description": "API.Search.Sources.SeriesSource.Name",
+            "description": "API.Sources.SeriesSource.Name",
             "required": true,
             "schema": {
               "type": "string"
@@ -4600,7 +4600,7 @@
             "description": ""
           },
           "404": {
-            "description": "API.Search.Sources.SeriesSource (Scanlation-Sites) with Name not found.",
+            "description": "API.Sources.SeriesSource (Scanlation-Sites) with Name not found.",
             "content": {
               "text/plain; x-version=2.0": {
                 "schema": {
@@ -6658,7 +6658,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "API.Catalog.Dtos.SourceId`1 DTO. Field names mirror the schema entity exactly — ObjId is the key of\n            the referenced object, IdOnConnectorSite is the object's id on the connector site. (They were\n            historically swapped on the wire, which made connector-id bugs invisible.)"
+        "description": "API.Sources.Dtos.SourceId`1 DTO. Field names mirror the schema entity exactly — ObjId is the key of\n            the referenced object, IdOnConnectorSite is the object's id on the connector site. (They were\n            historically swapped on the wire, which made connector-id bugs invisible.)"
       },
       "ChapterVolumeAssignmentResult": {
         "type": "object",
@@ -6690,7 +6690,7 @@
           "Comic"
         ],
         "type": "string",
-        "description": "What a source serves — independent of HOW it delivers it (API.Search.Sources.AcquisitionKind).\nA page-reader comic site is still a comic source; the UI diverges the comic experience on this."
+        "description": "What a source serves — independent of HOW it delivers it (API.Sources.AcquisitionKind).\nA page-reader comic site is still a comic source; the UI diverges the comic experience on this."
       },
       "CoverSize": {
         "enum": [
@@ -8096,7 +8096,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "API.Catalog.Dtos.SourceId`1 DTO. Field names mirror the schema entity exactly — ObjId is the key of\n            the referenced object, IdOnConnectorSite is the object's id on the connector site. (They were\n            historically swapped on the wire, which made connector-id bugs invisible.)"
+        "description": "API.Sources.Dtos.SourceId`1 DTO. Field names mirror the schema entity exactly — ObjId is the key of\n            the referenced object, IdOnConnectorSite is the object's id on the connector site. (They were\n            historically swapped on the wire, which made connector-id bugs invisible.)"
       },
       "SetDownloadClientRecord": {
         "type": "object",

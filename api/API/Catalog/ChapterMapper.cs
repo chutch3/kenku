@@ -1,7 +1,9 @@
 using ChapterEntity = API.Schema.SeriesContext.Chapter;
 using SourceIdEntity = API.Schema.SeriesContext.SourceId<API.Schema.SeriesContext.Chapter>;
 
+
 using API.Catalog.Dtos;
+using API.Sources.Dtos;
 
 namespace API.Catalog;
 

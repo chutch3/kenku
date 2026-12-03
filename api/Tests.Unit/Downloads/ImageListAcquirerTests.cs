@@ -3,7 +3,7 @@ using System.IO.Compression;
 using API.Schema.SeriesContext;
 using API;
 using API.Downloads;
-using API.Search.Sources;
+using API.Sources;
 using Moq;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;

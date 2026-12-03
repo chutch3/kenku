@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
 using API.Platform.Http;
-using API.Search.Sources;
+using API.Sources;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection; // Required for GetRequiredService
@@ -19,12 +19,10 @@ public class Kenku
     private readonly RateLimitHandler _rateLimitHandler;
     private readonly KenkuSettings _settings;
 
-    public IEnumerable<SeriesSource> Connectors { get; }
     public IEnumerable<MetadataFetcher> MetadataFetchers { get; }
 
     public Kenku(
         IServiceProvider serviceProvider,
-        IEnumerable<SeriesSource> connectors,
         IEnumerable<MetadataFetcher> fetchers,
         RateLimitHandler rateLimitHandler,
         KenkuSettings settings)
@@ -32,14 +30,7 @@ public class Kenku
         _serviceProvider = serviceProvider;
         _settings = settings;
         _rateLimitHandler = rateLimitHandler;
-        Connectors = connectors;
         MetadataFetchers = fetchers;
-    }
-
-    internal bool TryGetSeriesSource(string name, [NotNullWhen(true)]out SeriesSource? seriesSource)
-    {
-        seriesSource = Connectors.FirstOrDefault(c => c.Name.Equals(name, StringComparison.InvariantCultureIgnoreCase));
-        return seriesSource != null;
     }
 
     // 5. Removed 'this' from SeriesContext. It is now just a normal method you call on Kenku.

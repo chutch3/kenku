@@ -3,11 +3,11 @@ using API.Schema.ActionsContext.Actions;
 using API.Schema.SeriesContext;
 using API;
 using API.Library.Dtos;
-using API.Search;
-using API.Search.Sources;
-using API.Catalog.Dtos;
 using API.Jobs;
 using API.Jobs.Dtos;
+using API.Catalog.Dtos;
+using API.Sources;
+using API.Sources.Dtos;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +20,6 @@ using Author = API.Catalog.Dtos.Author;
 using Chapter = API.Schema.SeriesContext.Chapter;
 using Link = API.Catalog.Dtos.Link;
 using Series = API.Catalog.Dtos.Series;
-using SeriesSourceImpl = API.Search.Sources.SeriesSource;
 
 // ReSharper disable InconsistentNaming
 
@@ -29,7 +28,7 @@ namespace API.Catalog;
 [ApiVersion(2)]
 [ApiController]
 [Route("v{v:apiVersion}/[controller]")]
-public class SeriesController(SeriesContext context, ActionsContext actionsContext, KenkuSettings settings, IEnumerable<SeriesSourceImpl> connectors) : ControllerBase
+public class SeriesController(SeriesContext context, ActionsContext actionsContext, KenkuSettings settings, SourceRegistry sources) : ControllerBase
 {
     
     /// <summary>
@@ -52,7 +51,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     }
     
     /// <summary>
-    /// Returns all <see cref="Schema.SeriesContext.Series"/> that are being downloaded from at least one <see cref="API.Search.Sources.SeriesSource"/>
+    /// Returns all <see cref="Schema.SeriesContext.Series"/> that are being downloaded from at least one <see cref="API.Sources.SeriesSource"/>
     /// </summary>
     /// <response code="200"><see cref="MinimalSeries"/> exert of <see cref="Schema.SeriesContext.Series"/>. Use <see cref="GetSeries"/> for more information</response>
     /// <response code="500">Error during Database Operation</response>
@@ -285,14 +284,14 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     /// when a stored id is wrong and syncs fail or yield nothing. The link is replaced (its key derives
     /// from the site id), the download preference carries over, and a fresh chapter sync is queued.
     /// </summary>
-    /// <response code="200">The replacement <see cref="Dtos.SourceId{T}"/></response>
+    /// <response code="200">The replacement <see cref="Sources.Dtos.SourceId{T}"/></response>
     /// <response code="400">Empty idOnConnectorSite</response>
     /// <response code="404">Series or source link not found, or the link belongs to another series</response>
     [HttpPost("{SeriesId}/Source/{SourceIdKey}/Rematch")]
-    [ProducesResponseType<Dtos.SourceId<Series>>(Status200OK, "application/json")]
+    [ProducesResponseType<Sources.Dtos.SourceId<Series>>(Status200OK, "application/json")]
     [ProducesResponseType<string>(Status400BadRequest, "text/plain")]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
-    public async Task<Results<Ok<Dtos.SourceId<Series>>, BadRequest<string>, NotFound<string>>> RematchSource(
+    public async Task<Results<Ok<Sources.Dtos.SourceId<Series>>, BadRequest<string>, NotFound<string>>> RematchSource(
         string SeriesId, string SourceIdKey, [FromBody] Metadata.RematchSourceRecord requestData,
         [FromServices] API.Catalog.SeriesJobs seriesJobs)
     {
@@ -319,15 +318,15 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     }
 
     /// <summary>
-    /// (Un-)Marks <see cref="Series"/> as requested for Download from <see cref="API.Search.Sources.SeriesSource"/>
+    /// (Un-)Marks <see cref="Series"/> as requested for Download from <see cref="API.Sources.SeriesSource"/>
     /// </summary>
     /// <param name="SeriesId"><see cref="Series"/> with <paramref name="SeriesId"/></param>
-    /// <param name="SeriesSourceName"><see cref="API.Search.Sources.SeriesSource"/> with <paramref name="SeriesSourceName"/></param>
+    /// <param name="SeriesSourceName"><see cref="API.Sources.SeriesSource"/> with <paramref name="SeriesSourceName"/></param>
     /// <param name="IsRequested">true to mark as requested, false to mark as not-requested</param>
     /// <response code="200"></response>
     /// <response code="404"><paramref name="SeriesId"/> or <paramref name="SeriesSourceName"/> not found</response>
-    /// <response code="412"><see cref="Series"/> was not linked to <see cref="API.Search.Sources.SeriesSource"/>, so nothing changed</response>
-    /// <response code="428"><see cref="Series"/> is not linked to <see cref="API.Search.Sources.SeriesSource"/> yet. Search for <see cref="Series"/> on <see cref="API.Search.Sources.SeriesSource"/> first (to create a <see cref="Dtos.SourceId{T}"/>).</response>
+    /// <response code="412"><see cref="Series"/> was not linked to <see cref="API.Sources.SeriesSource"/>, so nothing changed</response>
+    /// <response code="428"><see cref="Series"/> is not linked to <see cref="API.Sources.SeriesSource"/> yet. Search for <see cref="Series"/> on <see cref="API.Sources.SeriesSource"/> first (to create a <see cref="Sources.Dtos.SourceId{T}"/>).</response>
     /// <response code="500">Error during Database Operation</response>
     [HttpPatch("{SeriesId}/DownloadFrom/{SeriesSourceName}/{IsRequested}")]
     [ProducesResponseType(Status200OK)]
@@ -343,7 +342,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
                 .Include(m => m.SourceIds.Where(mId => mId.SeriesSourceName == SeriesSourceName))
                 .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
-        if(!connectors.Any(c => c.Name.Equals(SeriesSourceName, StringComparison.InvariantCultureIgnoreCase)))
+        if(!sources.Contains(SeriesSourceName))
             return TypedResults.NotFound(nameof(SeriesSourceName));
 
         if (manga.SourceIds.FirstOrDefault(mId => mId.SeriesSourceName == SeriesSourceName) is not { } mcId)
@@ -376,13 +375,13 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     }
     
     /// <summary>
-    /// Initiate a search for <see cref="API.Schema.SeriesContext.Series"/> on a different <see cref="API.Search.Sources.SeriesSource"/>
+    /// Initiate a search for <see cref="API.Schema.SeriesContext.Series"/> on a different <see cref="API.Sources.SeriesSource"/>
     /// </summary>
     /// <param name="SeriesId"><see cref="API.Schema.SeriesContext.Series"/> with <paramref name="SeriesId"/></param>
-    /// <param name="SeriesSourceName"><see cref="API.Search.Sources.SeriesSource"/>.Name</param>
+    /// <param name="SeriesSourceName"><see cref="API.Sources.SeriesSource"/>.Name</param>
     /// <response code="200"><see cref="MinimalSeries"/> exert of <see cref="Schema.SeriesContext.Series"/></response>
-    /// <response code="404"><see cref="API.Search.Sources.SeriesSource"/> with Name not found</response>
-    /// <response code="412"><see cref="API.Search.Sources.SeriesSource"/> with Name is disabled</response>
+    /// <response code="404"><see cref="API.Sources.SeriesSource"/> with Name not found</response>
+    /// <response code="412"><see cref="API.Sources.SeriesSource"/> with Name is disabled</response>
     [HttpGet("{SeriesId}/OnSeriesSource/{SeriesSourceName}")]
     [ProducesResponseType<List<MinimalSeries>>(Status200OK, "application/json")]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
@@ -392,7 +391,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         if (await context.Series.FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
 
-        return await new SearchController(context, connectors).SearchSeries(SeriesSourceName, manga.Name);
+        return await new SearchController(context, sources).SearchSeries(SeriesSourceName, manga.Name);
     }
     
     /// <summary>
@@ -474,20 +473,20 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     }
 
     /// <summary>
-    /// Returns the <see cref="Dtos.SourceId{T}"/> with <see cref="Dtos.SourceId{T}"/>.Key
+    /// Returns the <see cref="Sources.Dtos.SourceId{T}"/> with <see cref="Sources.Dtos.SourceId{T}"/>.Key
     /// </summary>
-    /// <param name="SeriesSourceIdId">Key of <see cref="Dtos.SourceId{T}"/></param>
+    /// <param name="SeriesSourceIdId">Key of <see cref="Sources.Dtos.SourceId{T}"/></param>
     /// <response code="200"></response>
-    /// <response code="404"><see cref="Dtos.SourceId{T}"/> with <paramref name="SeriesSourceIdId"/> not found</response>
+    /// <response code="404"><see cref="Sources.Dtos.SourceId{T}"/> with <paramref name="SeriesSourceIdId"/> not found</response>
     [HttpGet("ConnectorId/{SeriesSourceIdId}")]
-    [ProducesResponseType<Dtos.SourceId<Series>>(Status200OK, "application/json")]
+    [ProducesResponseType<Sources.Dtos.SourceId<Series>>(Status200OK, "application/json")]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
-    public async Task<Results<Ok<Dtos.SourceId<Series>>, NotFound<string>>> GetSeriesSourceId (string SeriesSourceIdId)
+    public async Task<Results<Ok<Sources.Dtos.SourceId<Series>>, NotFound<string>>> GetSeriesSourceId (string SeriesSourceIdId)
     {
         if (await context.SeriesSourceIds.FirstOrDefaultAsync(c => c.Key == SeriesSourceIdId, HttpContext.RequestAborted) is not { } mcIdSeries)
             return TypedResults.NotFound(nameof(SeriesSourceIdId));
 
-        Dtos.SourceId<Series> result = new (mcIdSeries.Key, mcIdSeries.SeriesSourceName, mcIdSeries.ObjId, mcIdSeries.IdOnConnectorSite, mcIdSeries.WebsiteUrl, mcIdSeries.UseForDownload);
+        Sources.Dtos.SourceId<Series> result = new (mcIdSeries.Key, mcIdSeries.SeriesSourceName, mcIdSeries.ObjId, mcIdSeries.IdOnConnectorSite, mcIdSeries.WebsiteUrl, mcIdSeries.UseForDownload);
         
         return TypedResults.Ok(result);
     }

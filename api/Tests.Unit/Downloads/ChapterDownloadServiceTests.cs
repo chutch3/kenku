@@ -7,7 +7,7 @@ using API.Library.Volumes;
 using API.Platform;
 using API.Jobs;
 using API.Downloads;
-using API.Search.Sources;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -48,7 +48,7 @@ public class ChapterDownloadServiceTests
     {
         using var scope = sp.CreateScope();
         var p = scope.ServiceProvider;
-        var service = new ChapterDownloadService(settings, [connector], p.GetRequiredService<IJobStore>(),
+        var service = new ChapterDownloadService(settings, new SourceRegistry([connector]), p.GetRequiredService<IJobStore>(),
             p.GetRequiredService<IClock>(), [new ImageListAcquirer(settings)], new LibraryLayoutResolver(), dispatcher);
         await service.DownloadAsync(p.GetRequiredService<SeriesContext>(),
             p.GetRequiredService<API.Schema.ActionsContext.ActionsContext>(), chapterKey, CancellationToken.None);
@@ -418,7 +418,7 @@ public class ChapterDownloadServiceTests
             BuildAcquirerFixture(new AcquireResult.Deferred(), "DownloadNoAcquirer");
         using var scope = provider.CreateScope();
         var p = scope.ServiceProvider;
-        var service = new ChapterDownloadService(settings, [connector.Object], p.GetRequiredService<IJobStore>(),
+        var service = new ChapterDownloadService(settings, new SourceRegistry([connector.Object]), p.GetRequiredService<IJobStore>(),
             p.GetRequiredService<IClock>(), [], new LibraryLayoutResolver());
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.DownloadAsync(context,
@@ -434,7 +434,7 @@ public class ChapterDownloadServiceTests
             BuildAcquirerFixture(new AcquireResult.Deferred(), "DownloadDeferred");
         using var scope = provider.CreateScope();
         var p = scope.ServiceProvider;
-        var service = new ChapterDownloadService(settings, [connector.Object], p.GetRequiredService<IJobStore>(),
+        var service = new ChapterDownloadService(settings, new SourceRegistry([connector.Object]), p.GetRequiredService<IJobStore>(),
             p.GetRequiredService<IClock>(), [new StubAcquirer(new AcquireResult.Deferred())], new LibraryLayoutResolver());
 
         DownloadOutcome outcome = await service.DownloadAsync(context,
@@ -452,7 +452,7 @@ public class ChapterDownloadServiceTests
             BuildAcquirerFixture(new AcquireResult.Acquired("/tmp/ch.cbz", MissingPages: 2), "DownloadIncomplete");
         using var scope = provider.CreateScope();
         var p = scope.ServiceProvider;
-        var service = new ChapterDownloadService(settings, [connector.Object], p.GetRequiredService<IJobStore>(),
+        var service = new ChapterDownloadService(settings, new SourceRegistry([connector.Object]), p.GetRequiredService<IJobStore>(),
             p.GetRequiredService<IClock>(), [new StubAcquirer(new AcquireResult.Acquired("/tmp/ch.cbz", MissingPages: 2))], new LibraryLayoutResolver());
 
         DownloadOutcome outcome = await service.DownloadAsync(context,
@@ -500,7 +500,7 @@ public class ChapterDownloadServiceTests
             services.AddSingleton<IJobStore, InMemoryJobStore>();
             var p = services.BuildServiceProvider();
             var actions = p.GetRequiredService<API.Schema.ActionsContext.ActionsContext>();
-            ChapterDownloadService Service() => new(settings, [connector.Object], p.GetRequiredService<IJobStore>(),
+            ChapterDownloadService Service() => new(settings, new SourceRegistry([connector.Object]), p.GetRequiredService<IJobStore>(),
                 p.GetRequiredService<IClock>(), [new StubAcquirer(new AcquireResult.Acquired(onDisk))], new LibraryLayoutResolver());
 
             Assert.Equal(DownloadOutcome.AlreadyDownloaded,
@@ -522,7 +522,7 @@ public class ChapterDownloadServiceTests
             BuildAcquirerFixture(new AcquireResult.Failed("no seeders to be found"), "DownloadFailedReason");
         using var scope = provider.CreateScope();
         var p = scope.ServiceProvider;
-        var service = new ChapterDownloadService(settings, [connector.Object], p.GetRequiredService<IJobStore>(),
+        var service = new ChapterDownloadService(settings, new SourceRegistry([connector.Object]), p.GetRequiredService<IJobStore>(),
             p.GetRequiredService<IClock>(), [new StubAcquirer(new AcquireResult.Failed("no seeders to be found"))], new LibraryLayoutResolver());
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => service.DownloadAsync(context,
@@ -539,7 +539,7 @@ public class ChapterDownloadServiceTests
         using var scope = provider.CreateScope();
         var p = scope.ServiceProvider;
         var stub = new StubAcquirer(new AcquireResult.Deferred());
-        var service = new ChapterDownloadService(settings, [connector.Object], p.GetRequiredService<IJobStore>(),
+        var service = new ChapterDownloadService(settings, new SourceRegistry([connector.Object]), p.GetRequiredService<IJobStore>(),
             p.GetRequiredService<IClock>(), [stub], new LibraryLayoutResolver());
 
         await service.DownloadAsync(context,

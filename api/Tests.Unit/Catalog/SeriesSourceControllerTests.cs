@@ -1,14 +1,15 @@
-using ConnectorDto = API.Catalog.Dtos.SeriesSource;
+using ConnectorDto = API.Sources.Dtos.SeriesSource;
 using API.Schema.SeriesContext;
 using API;
 using API.Catalog;
-using API.Search.Sources.Manga;
+using API.Sources.Manga;
+using API.Sources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using SeriesSourceImpl = API.Search.Sources.SeriesSource;
+using SeriesSourceImpl = API.Sources.SeriesSource;
 
 namespace API.Tests.Unit.Catalog;
 
@@ -33,7 +34,7 @@ public class SeriesSourceControllerTests
 
     private SeriesSourceController CreateController(SeriesContext ctx, IEnumerable<SeriesSourceImpl> connectors, KenkuSettings settings)
     {
-        var controller = new SeriesSourceController(ctx, connectors, settings);
+        var controller = new SeriesSourceController(ctx, new SourceRegistry(connectors), settings);
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()
@@ -62,13 +63,13 @@ public class SeriesSourceControllerTests
         using var ctx = CreateContext();
         var manga = MakeConnector("MangaDex");
         var comics = MakeConnector("Indexers");
-        comics.Setup(c => c.Kind).Returns(API.Search.Sources.AcquisitionKind.Torrent);
+        comics.Setup(c => c.Kind).Returns(API.Sources.AcquisitionKind.Torrent);
 
         var result = CreateController(ctx, [manga.Object, comics.Object], _settings).GetConnectors();
 
         var ok = Assert.IsType<Ok<List<ConnectorDto>>>(result);
-        Assert.Equal(API.Search.Sources.AcquisitionKind.ImageList, ok.Value!.Single(c => c.Name == "MangaDex").Kind);
-        Assert.Equal(API.Search.Sources.AcquisitionKind.Torrent, ok.Value!.Single(c => c.Name == "Indexers").Kind);
+        Assert.Equal(API.Sources.AcquisitionKind.ImageList, ok.Value!.Single(c => c.Name == "MangaDex").Kind);
+        Assert.Equal(API.Sources.AcquisitionKind.Torrent, ok.Value!.Single(c => c.Name == "Indexers").Kind);
     }
 
     [Fact]

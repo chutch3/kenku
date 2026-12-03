@@ -1,10 +1,11 @@
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Dtos;
 using API.Platform;
 using API.Jobs;
 using API.Catalog;
+using API.Catalog.Dtos;
+using API.Sources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -17,12 +18,12 @@ namespace API.Tests.Unit.Catalog;
 
 public class SeriesControllerTests
 {
-    private static API.Catalog.SeriesLibraryService LibraryService(IEnumerable<API.Search.Sources.SeriesSource> connectors)
+    private static API.Catalog.SeriesLibraryService LibraryService(IEnumerable<API.Sources.SeriesSource> connectors)
     {
         var settings = new KenkuSettings();
         var store = new InMemoryJobStore();
         var clock = new SystemClock();
-        return new API.Catalog.SeriesLibraryService(connectors, store, clock, new SeriesJobs(store, clock, settings),
+        return new API.Catalog.SeriesLibraryService(new SourceRegistry(connectors), store, clock, new SeriesJobs(store, clock, settings),
             new RunningJobRegistry());
     }
 
@@ -40,11 +41,11 @@ public class SeriesControllerTests
     private static SeriesController CreateController(
         SeriesContext ctx, 
         ActionsContext actionsCtx, 
-        IEnumerable<API.Search.Sources.SeriesSource>? connectors = null)
+        IEnumerable<API.Sources.SeriesSource>? connectors = null)
     {
         var settings = new KenkuSettings { AppData = Path.GetTempPath() };
-        var connectorsList = connectors ?? Enumerable.Empty<API.Search.Sources.SeriesSource>();
-        var controller = new SeriesController(ctx, actionsCtx, settings, connectorsList);
+        var connectorsList = connectors ?? Enumerable.Empty<API.Sources.SeriesSource>();
+        var controller = new SeriesController(ctx, actionsCtx, settings, new SourceRegistry(connectorsList));
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()
@@ -79,7 +80,7 @@ public class SeriesControllerTests
         var manga = MakeTestSeries("New Series");
         var connectorId = new ConnectorId(manga, "MangaDex", "ext-id", null);
 
-        var mockConnector = new Mock<API.Search.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
@@ -106,7 +107,7 @@ public class SeriesControllerTests
         // that feed cover must win and stick (User rank), so the cover doesn't swap on the first sync.
         var manga = MakeTestSeries("New Series", "https://connector/cover.jpg");
         var connectorId = new ConnectorId(manga, "MangaDex", "ext-id", null);
-        var mockConnector = new Mock<API.Search.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
@@ -132,7 +133,7 @@ public class SeriesControllerTests
 
         var manga = MakeTestSeries("New Series");
         var connectorId = new ConnectorId(manga, "MangaDex", "ext-id", null);
-        var mockConnector = new Mock<API.Search.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
