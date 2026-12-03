@@ -75,6 +75,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<SeriesSource, MangaDex>();
         services.AddSingleton<SeriesSource, Mangaworld>();
         services.AddSingleton<SeriesSource, WeebCentral>();
+        services.AddSingleton<SourceRegistry>();
         return services;
     }
 

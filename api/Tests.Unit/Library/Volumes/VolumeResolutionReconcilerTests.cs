@@ -2,6 +2,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Library.Volumes;
 using API.Jobs;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -48,7 +49,7 @@ public class VolumeResolutionReconcilerTests : IDisposable
         using var ctx = await SeedSeriesWithUnresolvedChapters(3);
         var store = new InMemoryJobStore();
 
-        int enqueued = await new VolumeResolutionReconciler(ctx, store, new KenkuSettings(), [], new FakeClock()).ReconcileAsync(default);
+        int enqueued = await new VolumeResolutionReconciler(ctx, store, new KenkuSettings(), new SourceRegistry([]), new FakeClock()).ReconcileAsync(default);
 
         Assert.Equal(3, enqueued);
         var jobs = await store.GetAllAsync();
@@ -64,7 +65,7 @@ public class VolumeResolutionReconcilerTests : IDisposable
         var store = new InMemoryJobStore();
 
         int enqueued = await new VolumeResolutionReconciler(ctx, store, new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.Disabled },
-            [], new FakeClock()).ReconcileAsync(default);
+            new SourceRegistry([]), new FakeClock()).ReconcileAsync(default);
 
         Assert.Equal(0, enqueued);
         Assert.Empty(await store.GetAllAsync());
@@ -77,8 +78,8 @@ public class VolumeResolutionReconcilerTests : IDisposable
         var store = new InMemoryJobStore();
         var settings = new KenkuSettings();
 
-        await new VolumeResolutionReconciler(ctx, store, settings, [], new FakeClock()).ReconcileAsync(default);
-        await new VolumeResolutionReconciler(ctx, store, settings, [], new FakeClock()).ReconcileAsync(default);
+        await new VolumeResolutionReconciler(ctx, store, settings, new SourceRegistry([]), new FakeClock()).ReconcileAsync(default);
+        await new VolumeResolutionReconciler(ctx, store, settings, new SourceRegistry([]), new FakeClock()).ReconcileAsync(default);
 
         Assert.Equal(2, (await store.GetAllAsync()).Count); // second tick coalesced on dedup key
     }
@@ -105,7 +106,7 @@ public class VolumeResolutionReconcilerTests : IDisposable
             new FakeSeriesSource("FakeSeries", settings),
         ];
 
-        int enqueued = await new VolumeResolutionReconciler(ctx, store, settings, connectors, new FakeClock()).ReconcileAsync(default);
+        int enqueued = await new VolumeResolutionReconciler(ctx, store, settings, new SourceRegistry(connectors), new FakeClock()).ReconcileAsync(default);
 
         Assert.Equal(1, enqueued);
         var job = Assert.Single(await store.GetAllAsync());

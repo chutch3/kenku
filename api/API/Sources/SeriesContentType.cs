@@ -8,8 +8,7 @@ namespace API.Sources;
 /// </summary>
 public static class SeriesContentType
 {
-    public static bool IsComic(Schema.SeriesContext.Series series, IEnumerable<SeriesSource> connectors) =>
+    public static bool IsComic(Schema.SeriesContext.Series series, SourceRegistry sources) =>
         series.SourceIds.Count > 0 && series.SourceIds.All(id =>
-            connectors.FirstOrDefault(c => c.Name.Equals(id.SeriesSourceName, StringComparison.OrdinalIgnoreCase))
-                ?.ContentType == ContentType.Comic);
+            sources.Find(id.SeriesSourceName)?.ContentType == ContentType.Comic);
 }
