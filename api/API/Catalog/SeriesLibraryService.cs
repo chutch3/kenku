@@ -5,8 +5,8 @@ using API.Schema.SeriesContext;
 using API.Maintenance;
 using API.Platform;
 using API.Platform.Jobs;
-using API.Downloads;
 using API.Search.Sources;
+using API.Torrents;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Catalog;

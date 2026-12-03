@@ -1,4 +1,4 @@
 namespace API.Downloads;
 
-/// <summary>A user-chosen download URL from <see cref="Downloads.DownloadOptionsResponse"/>.</summary>
+/// <summary>A user-chosen download URL from <see cref="DownloadOptionsResponse"/>.</summary>
 public record PinnedDownloadRequest(string Url);

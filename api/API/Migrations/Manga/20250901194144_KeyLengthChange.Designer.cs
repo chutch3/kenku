@@ -348,7 +348,7 @@ namespace API.Migrations.Manga
                     b.HasDiscriminator().HasValue("Global");
                 });
 
-            modelBuilder.Entity("API.Search.Sources.MangaDex", b =>
+            modelBuilder.Entity("API.Search.Sources.Manga.MangaDex", b =>
                 {
                     b.HasBaseType("API.Connectors.MangaConnector");
 

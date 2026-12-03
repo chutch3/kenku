@@ -1,7 +1,7 @@
 
 using API;
-using API.Downloads;
-using API.Search.Indexers;
+using API.Torrents.Indexers;
+using API.Torrents;
 
 namespace API.Settings;
 

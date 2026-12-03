@@ -5,6 +5,8 @@ using API.Platform.Jobs;
 using API.Catalog;
 using API.Downloads;
 using API.Search.Sources;
+using API.Search.Sources.Comics;
+using API.Search.Sources.Manga;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
