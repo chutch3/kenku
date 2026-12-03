@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Text.RegularExpressions;
 using API.Schema.SeriesContext;
 using API;
@@ -6,9 +5,6 @@ using API.Metadata;
 using API.Volumes.Matching;
 using log4net;
 using Microsoft.EntityFrameworkCore;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
 
 namespace API.Volumes;
 
@@ -22,6 +18,7 @@ public class VolumeResolutionService(
     KenkuSettings settings,
     IMangaDexVolumeResolver mangaDexVolumeResolver,
     IMangaDexSearchService mangaDexSearchService,
+    ColorVolumeHeuristic heuristic,
     IEnumerable<IVolumeResolver>? volumeResolvers = null,
     Sources.SourceRegistry? sources = null)
 {
@@ -100,7 +97,7 @@ public class VolumeResolutionService(
             {
                 int startVolume = chapters.Where(c => c.VolumeNumber != null)
                     .Select(c => c.VolumeNumber!.Value).DefaultIfEmpty(0).Max();
-                await TryResolveWithColorHeuristic(stillUnresolved, startVolume, ct);
+                await heuristic.ApplyAsync(stillUnresolved, startVolume, ct);
             }
         }
 
@@ -288,125 +285,6 @@ public class VolumeResolutionService(
         }
 
         await context.Sync(ct, typeof(VolumeResolutionService), nameof(TryAutoMatch));
-    }
-
-    // No real tankōbon volume holds anywhere near this many chapters. If the heuristic groups
-    // more than this without finding a new color cover, it has lost the volume boundary (e.g. a
-    // long run of black-and-white covers) and must not fabricate a giant trailing volume.
-    private const int MaxPlausibleVolumeChapters = 40;
-
-    private async Task TryResolveWithColorHeuristic(List<Chapter> chapters, int startVolume, CancellationToken ct)
-    {
-        int currentVolume = startVolume;
-        bool isFirstChapter = true;
-        bool prevWasColor = false;
-
-        // Chapters are buffered into the current volume and only committed once that volume is
-        // closed by the next color cover (or, for the trailing volume, at the end of the list).
-        // This lets us discard an implausibly large group instead of dumping every unresolved
-        // chapter into one bogus volume.
-        var pendingVolumeChapters = new List<Chapter>();
-
-        void CommitPending()
-        {
-            foreach (var c in pendingVolumeChapters)
-                c.AssignVolume(currentVolume, MetadataConfidence.Heuristic);
-            pendingVolumeChapters.Clear();
-        }
-
-        foreach (var chapter in chapters)
-        {
-            string? filePath = chapter.FullArchiveFilePath;
-            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
-            {
-                Log.Warn($"File not found for chapter {chapter.ChapterNumber}, skipping.");
-                continue;
-            }
-
-            try
-            {
-                using var archive = ZipFile.OpenRead(filePath);
-                var images = archive.Entries
-                    .Where(e => e.FullName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                                e.FullName.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
-                                e.FullName.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
-                                e.FullName.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
-                    .OrderBy(e => Path.GetFileNameWithoutExtension(e.FullName).Equals("cover", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
-                    .ThenBy(e => e.FullName)
-                    .ToList();
-
-                if (images.Count == 0) continue;
-
-                using var stream = images[0].Open();
-                using var image = await Image.LoadAsync<Rgb24>(stream, ct);
-                image.Mutate(x => x.Resize(new ResizeOptions { Size = new Size(200, 200), Mode = ResizeMode.Max }));
-
-                long colorDiffSum = 0;
-                int pixelCount = image.Width * image.Height;
-                image.ProcessPixelRows(accessor =>
-                {
-                    for (int y = 0; y < accessor.Height; y++)
-                    {
-                        Span<Rgb24> row = accessor.GetRowSpan(y);
-                        for (int x = 0; x < row.Length; x++)
-                        {
-                            ref Rgb24 pixel = ref row[x];
-                            colorDiffSum += Math.Abs(pixel.R - pixel.G) +
-                                            Math.Abs(pixel.G - pixel.B) +
-                                            Math.Abs(pixel.B - pixel.R);
-                        }
-                    }
-                });
-
-                double avgDiff = (double)colorDiffSum / pixelCount;
-                bool isColor = avgDiff > 10;
-
-                if (isFirstChapter)
-                {
-                    isFirstChapter = false;
-                    if (!isColor && currentVolume == 0)
-                    {
-                        Log.Info($"First chapter ({chapter.ChapterNumber}) has no color cover. Aborting heuristic.");
-                        break;
-                    }
-                }
-                else if (isColor && prevWasColor)
-                {
-                    Log.Info($"Consecutive color covers at chapter {chapter.ChapterNumber}. Aborting heuristic.");
-                    break;
-                }
-
-                prevWasColor = isColor;
-
-                if (isColor)
-                {
-                    // A new color cover closes the previous volume — commit it, then open the next.
-                    CommitPending();
-                    currentVolume++;
-                    Log.Debug($"Color cover on chapter {chapter.ChapterNumber} (avgDiff={avgDiff:F2}). Starting volume {currentVolume}.");
-                }
-
-                if (currentVolume > 0)
-                {
-                    pendingVolumeChapters.Add(chapter);
-                    if (pendingVolumeChapters.Count > MaxPlausibleVolumeChapters)
-                    {
-                        Log.Info($"Heuristic volume {currentVolume} exceeded {MaxPlausibleVolumeChapters} chapters without a new color cover; aborting to avoid a bogus volume.");
-                        pendingVolumeChapters.Clear();
-                        break;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"Error in color heuristic for chapter {chapter.ChapterNumber}: {ex.Message}");
-                if (currentVolume > 0)
-                    pendingVolumeChapters.Add(chapter);
-            }
-        }
-
-        // Commit the trailing volume. The size guard above guarantees it is plausibly sized.
-        CommitPending();
     }
 
     private static float ScoreCandidate(string normalizedSeriesTitle, int ourChapterCount, MangaDexSearchResult candidate)

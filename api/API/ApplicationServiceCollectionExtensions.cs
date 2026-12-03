@@ -145,6 +145,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<SeriesService>();
         services.AddScoped<TorrentFinalizationService>();
         services.AddScoped<VolumeBundler>();
+        services.AddSingleton<ICoverColorDetector, ArchiveCoverColorDetector>();
+        services.AddScoped<ColorVolumeHeuristic>();
         services.AddScoped<VolumeResolutionService>();
         services.AddScoped<VolumeService>();
 

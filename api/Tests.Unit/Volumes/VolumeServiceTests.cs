@@ -34,7 +34,8 @@ public class VolumeServiceTests : IDisposable
 
     internal static VolumeService CreateService(KenkuSettings settings, IJobStore jobStore) =>
         new(settings, jobStore, new SystemClock(),
-            new VolumeResolutionService(settings, Mock.Of<IMangaDexVolumeResolver>(), Mock.Of<IMangaDexSearchService>()),
+            new VolumeResolutionService(settings, Mock.Of<IMangaDexVolumeResolver>(), Mock.Of<IMangaDexSearchService>(),
+                new ColorVolumeHeuristic(new ArchiveCoverColorDetector())),
             new VolumeBundler(settings));
 
     private VolumeService Service() => CreateService(new KenkuSettings { AppData = _tempDir }, _jobs);
