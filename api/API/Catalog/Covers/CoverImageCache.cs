@@ -7,7 +7,7 @@ using log4net;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
 
-namespace API.Catalog;
+namespace API.Catalog.Covers;
 
 /// <summary>
 /// Fetches a series cover and writes the original plus the three resized variants into the cover

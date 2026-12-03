@@ -1,6 +1,6 @@
 using API.Discovery;
-using API.Metadata;
 using API.Sources;
+using API.Metadata;
 using Moq;
 using Xunit;
 

@@ -5,7 +5,7 @@ using API.Platform;
 using API.Jobs;
 using Microsoft.EntityFrameworkCore;
 
-namespace API.Catalog;
+namespace API.Catalog.Covers;
 
 /// <summary>
 /// Enqueues a <see cref="DownloadCoverHandler"/> job for each wanted series whose cover is not in the cache.

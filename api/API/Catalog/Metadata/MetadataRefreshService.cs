@@ -5,7 +5,7 @@ using API.Schema.SeriesContext.MetadataFetchers;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 
-namespace API.Metadata;
+namespace API.Catalog.Metadata;
 
 /// <summary>
 /// Refreshes one series' external metadata: runs each of its <see cref="MetadataEntry"/>'s fetcher and

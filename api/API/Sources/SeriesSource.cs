@@ -87,7 +87,7 @@ public abstract class SeriesSource(string name, string[] supportedLanguages, str
     public bool UrlMatchesConnector(string url) => BaseUris.Any(baseUri => Regex.IsMatch(url, "https?://" + baseUri + "/.*"));
 
     internal Task<string?> SaveCoverImageToCache(SourceId<Series> seriesId, int retries = 3) =>
-        Catalog.CoverImageCache.SaveAsync(settings, downloadClient, seriesId, retries);
+        Catalog.Covers.CoverImageCache.SaveAsync(settings, downloadClient, seriesId, retries);
 
     public virtual async Task<Stream?> DownloadImage(string imageUrl, CancellationToken ct)
     {

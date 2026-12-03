@@ -1,11 +1,11 @@
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Platform;
-using API.Catalog;
 using API.Jobs;
+using API.Catalog;
 using Microsoft.EntityFrameworkCore;
 
-namespace API.Metadata;
+namespace API.Catalog.Metadata;
 
 /// <summary>
 /// Periodically enqueues a <see cref="RefreshExternalMetadataHandler"/> job for every tracked series.

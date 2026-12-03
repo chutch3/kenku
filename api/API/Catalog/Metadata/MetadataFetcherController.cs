@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using static Microsoft.AspNetCore.Http.StatusCodes;
 // ReSharper disable InconsistentNaming
 
-namespace API.Metadata;
+namespace API.Catalog.Metadata;
 
 [ApiVersion(2)]
 [ApiController]

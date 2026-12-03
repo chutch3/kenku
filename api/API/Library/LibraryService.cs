@@ -5,6 +5,7 @@ using API.Platform;
 using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.SeriesContext;
+using API;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 using JobEntity = API.Schema.JobsContext.Job;

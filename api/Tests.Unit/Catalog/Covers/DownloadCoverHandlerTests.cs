@@ -4,13 +4,13 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
-using API.Catalog;
 using API.Sources;
+using API.Catalog.Covers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace API.Tests.Unit.Catalog;
+namespace API.Tests.Unit.Catalog.Covers;
 
 public class DownloadCoverHandlerTests : IDisposable
 {

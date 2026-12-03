@@ -6,7 +6,7 @@ using API.Sources;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 
-namespace API.Catalog;
+namespace API.Catalog.Covers;
 
 /// <summary>How a cover refresh ended; the job records this so a missing cover is explainable.</summary>
 public enum CoverOutcome

@@ -3,6 +3,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Jobs;
 using API.Catalog;
+using API.Catalog.Covers;
 using Xunit;
 
 namespace API.Tests.Unit.Catalog;

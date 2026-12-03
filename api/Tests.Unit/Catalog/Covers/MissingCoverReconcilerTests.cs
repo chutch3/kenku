@@ -1,11 +1,11 @@
 using API.Schema.SeriesContext;
 using API;
 using API.Jobs;
-using API.Catalog;
+using API.Catalog.Covers;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace API.Tests.Unit.Catalog;
+namespace API.Tests.Unit.Catalog.Covers;
 
 /// <summary>
 /// Covers are fetched once: the reconciler only enqueues a DownloadCover job for a series whose cover

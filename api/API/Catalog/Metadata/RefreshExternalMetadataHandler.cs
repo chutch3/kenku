@@ -5,7 +5,7 @@ using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
 using API.Jobs;
 
-namespace API.Metadata;
+namespace API.Catalog.Metadata;
 
 /// <summary>Payload for <see cref="RefreshExternalMetadataHandler"/>.</summary>
 public record RefreshExternalMetadataPayload(string SeriesId);

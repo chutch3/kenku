@@ -1,5 +1,6 @@
 using API.Library.Layout.Dtos;
 using API.Schema.SeriesContext;
+using API.Library;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
