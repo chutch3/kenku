@@ -52,6 +52,6 @@ public class ActionsController(ActionsContext context) : ControllerBase
             is not { } result)
             return TypedResults.InternalServerError();
         
-        return TypedResults.Ok(result.ToType(a => new ActionRecord(a)));
+        return TypedResults.Ok(result.ToType(a => a.ToDto()));
     }
 }

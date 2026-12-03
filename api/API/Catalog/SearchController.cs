@@ -74,7 +74,7 @@ public class SearchController(
             {
                 Series m = group.First().manga;
                 IEnumerable<Dtos.SourceId<Dtos.Series>> ids =
-                    group.Select(kv => Dtos.SourceId<Dtos.Series>.From(kv.id)).ToList();
+                    group.Select(kv => kv.id.ToDto()).ToList();
                 string cover = group.Select(kv => kv.manga.CoverUrl).FirstOrDefault(c => !string.IsNullOrEmpty(c)) ?? m.CoverUrl;
                 return new MinimalSeries(
                     m.Key, m.Name, m.Description, m.ReleaseStatus, ids,
@@ -100,23 +100,7 @@ public class SearchController(
     {
         if (await LookupFromConnector(SeriesSourceName, ConnectorSeriesId) is not ({ } manga, { } id))
             return TypedResults.NotFound(nameof(ConnectorSeriesId));
-        IEnumerable<Dtos.SourceId<Dtos.Series>> ids =
-        [
-            Dtos.SourceId<Dtos.Series>.From(id)
-        ];
-        IEnumerable<Dtos.Author> authors = manga.Authors.Select(a => new Dtos.Author(a.Key, a.AuthorName));
-        IEnumerable<string> tags = manga.SeriesTags.Select(t => t.Tag);
-        IEnumerable<Dtos.Link> links = manga.Links.Select(l => new Dtos.Link(l.Key, l.LinkProvider, l.LinkUrl));
-        IEnumerable<Dtos.AltTitle> altTitles = manga.AltTitles.Select(a => new Dtos.AltTitle(a.Language, a.Title));
-
-        Dtos.Series result = new(
-            manga.Key, manga.Name, manga.Description, manga.ReleaseStatus, ids,
-            manga.IgnoreChaptersBefore, manga.Year, manga.OriginalLanguage,
-            authors, tags, links, altTitles,
-            FileLibraryId: manga.Library?.Key,
-            CoverUrl: manga.CoverUrl);
-
-        return TypedResults.Ok(result);
+        return TypedResults.Ok(manga.ToDto([id.ToDto()]));
     }
 
     /// <summary>
@@ -187,7 +171,7 @@ public class SearchController(
         await seriesJobs.EnqueueCoverAndSyncAsync(added.id, HttpContext.RequestAborted);
 
         IEnumerable<Dtos.SourceId<Dtos.Series>> ids = added.manga.SourceIds.Select(id =>
-            Dtos.SourceId<Dtos.Series>.From(id));
+            id.ToDto());
         MinimalSeries result = new(
             added.manga.Key, added.manga.Name, added.manga.Description, added.manga.ReleaseStatus, ids,
             FileLibraryId: added.manga.Library?.Key,

@@ -16,5 +16,5 @@ public class VersionController : ControllerBase
     /// <response code="200"></response>
     [HttpGet]
     [ProducesResponseType<VersionResponse>(Status200OK, "application/json")]
-    public Ok<VersionResponse> GetVersion() => TypedResults.Ok(VersionResponse.Current);
+    public Ok<VersionResponse> GetVersion() => TypedResults.Ok(VersionMapper.Current);
 }

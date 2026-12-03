@@ -24,7 +24,7 @@ public class SettingsController(KenkuSettings settings) : ControllerBase
     [ProducesResponseType<SettingsResponse>(Status200OK, "application/json")]
     public Ok<SettingsResponse> GetSettings([FromServices] API.Downloads.IndexerCooldown cooldowns)
     {
-        return TypedResults.Ok(SettingsResponse.From(settings, cooldowns));
+        return TypedResults.Ok(settings.ToDto(cooldowns));
     }
     
     /// <summary>

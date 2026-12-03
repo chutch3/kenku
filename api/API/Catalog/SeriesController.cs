@@ -5,6 +5,7 @@ using API;
 using API.Catalog.Dtos;
 using API.Catalog.Sources;
 using API.Library.Dtos;
+using API.Platform.Jobs;
 using API.Platform.Jobs.Dtos;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -46,7 +47,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
             { } result)
             return TypedResults.InternalServerError();
         
-        return TypedResults.Ok(result.Select(MinimalSeries.From).ToList());
+        return TypedResults.Ok(result.Select(m => m.ToMinimalDto()).ToList());
     }
     
     /// <summary>
@@ -66,7 +67,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
                 .ToArrayAsync(HttpContext.RequestAborted) is not { } result)
             return TypedResults.InternalServerError();
 
-        return TypedResults.Ok(result.Select(MinimalSeries.From).ToList());
+        return TypedResults.Ok(result.Select(m => m.ToMinimalDto()).ToList());
     }
 
     /// <summary>
@@ -96,14 +97,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         if (await context.SeriesWithMetadata().Include(m => m.SourceIds).FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
         
-        IEnumerable<Dtos.SourceId<Series>> ids = manga.SourceIds.Select(id => Dtos.SourceId<Series>.From(id));
-        IEnumerable<Author> authors = manga.Authors.Select(a => new Author(a.Key, a.AuthorName));
-        IEnumerable<string> tags = manga.SeriesTags.Select(t => t.Tag);
-        IEnumerable<Link> links = manga.Links.Select(l => new Link(l.Key, l.LinkProvider, l.LinkUrl));
-        IEnumerable<AltTitle> altTitles = manga.AltTitles.Select(a => new AltTitle(a.Language, a.Title));
-        Series result = new (manga.Key, manga.Name, manga.Description, manga.ReleaseStatus, ids, manga.IgnoreChaptersBefore, manga.Year, manga.OriginalLanguage, authors, tags, links, altTitles, manga.LibraryId, manga.CoverUrl, manga.CoverFileNameInCache);
-        
-        return TypedResults.Ok(result);
+        return TypedResults.Ok(manga.ToDto());
     }
 
     /// <summary>
@@ -221,7 +215,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
             return TypedResults.StatusCode(Status412PreconditionFailed);
 
         var job = await seriesJobs.EnqueueCoverRefreshAsync(source, HttpContext.RequestAborted);
-        return TypedResults.Accepted($"/v2/JobQueue/{job.Key}", QueuedJob.From(job));
+        return TypedResults.Accepted($"/v2/JobQueue/{job.Key}", job.ToDto());
     }
 
     /// <summary>
@@ -320,7 +314,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
 
         await seriesJobs.EnqueueCoverAndSyncAsync(replacement, HttpContext.RequestAborted);
 
-        return TypedResults.Ok(Dtos.SourceId<Series>.From(replacement));
+        return TypedResults.Ok(replacement.ToDto());
     }
 
     /// <summary>
@@ -421,15 +415,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
                 .ToListAsync(HttpContext.RequestAborted) is not { } result)
             return TypedResults.InternalServerError();
 
-        return TypedResults.Ok(result.Select(m =>
-        {
-            IEnumerable<Dtos.SourceId<Series>> ids = m.SourceIds.Select(id => Dtos.SourceId<Series>.From(id));
-            IEnumerable<Author> authors = m.Authors.Select(a => new Author(a.Key, a.AuthorName));
-            IEnumerable<string> tags = m.SeriesTags.Select(t => t.Tag);
-            IEnumerable<Link> links = m.Links.Select(l => new Link(l.Key, l.LinkProvider, l.LinkUrl));
-            IEnumerable<AltTitle> altTitles = m.AltTitles.Select(a => new AltTitle(a.Language, a.Title));
-            return new Series(m.Key, m.Name, m.Description, m.ReleaseStatus, ids, m.IgnoreChaptersBefore, m.Year, m.OriginalLanguage, authors, tags, links, altTitles, m.LibraryId, m.CoverUrl, m.CoverFileNameInCache);
-        }).ToList());
+        return TypedResults.Ok(result.Select(m => m.ToDto()).ToList());
     }
     
     /// <summary>
@@ -453,7 +439,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
                 .ToListAsync(HttpContext.RequestAborted) is not { } result)
             return TypedResults.InternalServerError();
         
-        return TypedResults.Ok(result.Select(MinimalSeries.From).ToList());
+        return TypedResults.Ok(result.Select(m => m.ToMinimalDto()).ToList());
     }
 
     /// <summary>

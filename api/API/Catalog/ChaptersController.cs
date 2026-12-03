@@ -60,7 +60,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
         if (await queryable.ToListAsync(HttpContext.RequestAborted) is not { } dbChapters)
             return TypedResults.InternalServerError();
         PagedResponse<Chapter> pagedResponse = dbChapters.OrderDescending().CreatePagedResponse(page, pageSize)
-            .ToType(Chapter.From);
+            .ToType(c => c.ToDto());
 
         return TypedResults.Ok(pagedResponse);
     }
@@ -93,7 +93,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
         if (c is null)
             return TypedResults.NoContent();
 
-        return TypedResults.Ok(Chapter.From(c));
+        return TypedResults.Ok(c.ToDto());
     }
     /// <summary>
     /// Returns the latest <see cref="Chapter"/> of requested <see cref="Schema.SeriesContext.Series"/> that is downloaded
@@ -122,7 +122,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
         if (c is null)
             return TypedResults.NoContent();
 
-        return TypedResults.Ok(Chapter.From(c));
+        return TypedResults.Ok(c.ToDto());
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
         if (await context.Chapters.FirstOrDefaultAsync(c => c.Key == ChapterId, HttpContext.RequestAborted) is not { } chapter)
             return TypedResults.NotFound(nameof(ChapterId));
 
-        return TypedResults.Ok(Chapter.From(chapter));
+        return TypedResults.Ok(chapter.ToDto());
     }
 
     /// <summary>

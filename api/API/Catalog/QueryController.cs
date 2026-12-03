@@ -33,7 +33,7 @@ public class QueryController(SeriesContext mangaContext, NotificationsContext no
         if (await mangaContext.Authors.FirstOrDefaultAsync(a => a.Key == AuthorId, HttpContext.RequestAborted) is not { } author)
             return TypedResults.NotFound(nameof(AuthorId));
         
-        return TypedResults.Ok(new Author(author.Key, author.AuthorName));
+        return TypedResults.Ok(author.ToDto());
     }
 
     /// <summary>

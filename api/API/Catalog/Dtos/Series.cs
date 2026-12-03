@@ -56,6 +56,4 @@ public sealed record Series(string Key, string Name, string Description, SeriesR
     [Required]
     [Description("Alt Titles of Series")]
     public IEnumerable<AltTitle> AltTitles { get; init; } = AltTitles;
-    
-
 }

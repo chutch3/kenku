@@ -32,14 +32,14 @@ public class JobQueueController(IJobStore store, HandlerRegistry registry, ICloc
 
         JobEntity job = await store.EnqueueAsync(new JobEntity(request.Type, request.Payload ?? "{}", clock.UtcNow,
             request.ResourceKey, request.DedupKey, request.Priority));
-        return TypedResults.Created($"/v2/JobQueue/{job.Key}", QueuedJob.From(job));
+        return TypedResults.Created($"/v2/JobQueue/{job.Key}", job.ToDto());
     }
 
     /// <summary>All runtime jobs.</summary>
     [HttpGet]
     [ProducesResponseType<List<QueuedJob>>(Status200OK, "application/json")]
     public async Task<Ok<List<QueuedJob>>> GetAll() =>
-        TypedResults.Ok((await store.GetAllAsync()).Select(QueuedJob.From).ToList());
+        TypedResults.Ok((await store.GetAllAsync()).Select(j => j.ToDto()).ToList());
 
     /// <summary>Rollup of runtime jobs by status (AF6a) — drives the queue badge/overview.</summary>
     [HttpGet("Summary")]
@@ -58,7 +58,7 @@ public class JobQueueController(IJobStore store, HandlerRegistry registry, ICloc
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public async Task<Results<Ok<QueuedJob>, NotFound<string>>> Get(string JobId) =>
         await store.GetAsync(JobId) is { } job
-            ? TypedResults.Ok(QueuedJob.From(job))
+            ? TypedResults.Ok(job.ToDto())
             : TypedResults.NotFound(nameof(JobId));
 
     /// <summary>Re-queues a <see cref="JobStatus.NeedsAttention"/> job, resetting its attempts.</summary>
@@ -76,7 +76,7 @@ public class JobQueueController(IJobStore store, HandlerRegistry registry, ICloc
 
         job.Retry(clock.UtcNow);
         await store.UpdateAsync(job);
-        return TypedResults.Ok(QueuedJob.From(job));
+        return TypedResults.Ok(job.ToDto());
     }
 
     /// <summary>Cancels a job. A Queued job is cancelled immediately; a Running job is signalled to stop
@@ -97,7 +97,7 @@ public class JobQueueController(IJobStore store, HandlerRegistry registry, ICloc
             job.Status = JobStatus.Cancelled;
             job.FinishedAt = clock.UtcNow;
             await store.UpdateAsync(job);
-            return TypedResults.Ok(QueuedJob.From(job));
+            return TypedResults.Ok(job.ToDto());
         }
 
         if (job.Status == JobStatus.Running)
