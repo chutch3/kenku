@@ -1,9 +1,10 @@
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Dtos;
 using API.Library.Volumes;
 using API.Downloads;
 using API.Torrents;
+using API.Catalog.Dtos;
+using API.Platform;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -177,7 +178,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
     /// <response code="500">Error during Database Operation</response>
     [HttpPatch("{ChapterId}")]
     public async Task<Results<Ok, NotFound<string>, InternalServerError<string>>> UpdateChapter(string ChapterId, [FromBody] PatchChapterRecord patch,
-        [FromServices] API.Platform.Jobs.IJobStore jobStore, [FromServices] API.Platform.IClock clock)
+        [FromServices] API.Jobs.IJobStore jobStore, [FromServices] API.Platform.IClock clock)
     {
         if (await context.Chapters.FirstOrDefaultAsync(c => c.Key == ChapterId, HttpContext.RequestAborted) is not { } chapter)
             return TypedResults.NotFound(nameof(ChapterId));
@@ -272,7 +273,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
     public async Task<Results<Ok, NotFound<string>, InternalServerError<string>>> MarkSourceAsRequested(
         string ChapterSourceKey, bool IsRequested,
-        [FromServices] API.Platform.Jobs.IJobStore jobStore, [FromServices] API.Platform.IClock clock)
+        [FromServices] API.Jobs.IJobStore jobStore, [FromServices] API.Platform.IClock clock)
     {
         if (await context.ChapterSourceIds.Include(id => id.Obj)
                 .FirstOrDefaultAsync(id => id.Key == ChapterSourceKey, HttpContext.RequestAborted) is not { } chId)
@@ -311,7 +312,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
     [ProducesResponseType(Status200OK)]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public async Task<Results<Ok, NotFound<string>>> ForceDownload(string ChapterId,
-        [FromServices] API.Platform.Jobs.IJobStore jobStore, [FromServices] API.Platform.IClock clock)
+        [FromServices] API.Jobs.IJobStore jobStore, [FromServices] API.Platform.IClock clock)
     {
         if (await context.ChapterSourceIds.Include(id => id.Obj)
                 .FirstOrDefaultAsync(id => id.ObjId == ChapterId && id.UseForDownload, HttpContext.RequestAborted) is not { } source)
@@ -323,7 +324,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
 
     /// <summary>Enqueues a <see cref="API.Downloads.DownloadChapterHandler"/> job for a chapter
     /// source, with the configured retry budget. Shared by the request/pinned/force download paths.</summary>
-    private Task EnqueueDownloadJob(API.Platform.Jobs.IJobStore jobStore, API.Platform.IClock clock,
+    private Task EnqueueDownloadJob(API.Jobs.IJobStore jobStore, API.Platform.IClock clock,
         Schema.SeriesContext.SourceId<Schema.SeriesContext.Chapter> chId, string dedupKey,
         string? pinnedArchiveUrl = null, bool force = false) =>
         jobStore.EnqueueAsync(new API.Schema.JobsContext.Job(
@@ -458,7 +459,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public async Task<Results<Ok, BadRequest<string>, NotFound<string>>> Download(string ChapterSourceKey,
         [FromBody] PinnedDownloadRequest request,
-        [FromServices] API.Platform.Jobs.IJobStore jobStore,
+        [FromServices] API.Jobs.IJobStore jobStore,
         [FromServices] API.Platform.IClock clock)
     {
         if (await context.ChapterSourceIds.Include(id => id.Obj)

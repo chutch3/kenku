@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using API.Platform.Jobs;
-using API.Tests.Unit.Platform.Jobs;
+using API.Jobs;
 using API;
+using API.Tests.Unit.Jobs;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

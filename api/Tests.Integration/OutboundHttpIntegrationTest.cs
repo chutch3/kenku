@@ -60,7 +60,7 @@ public abstract class OutboundHttpIntegrationTest : IAsyncLifetime
         for (int i = 0; i < maxJobs; i++)
         {
             using var scope = App.Services.CreateScope();
-            if (!await scope.ServiceProvider.GetRequiredService<API.Platform.Jobs.Dispatcher>().RunOnceAsync())
+            if (!await scope.ServiceProvider.GetRequiredService<API.Jobs.Dispatcher>().RunOnceAsync())
                 return;
         }
     }

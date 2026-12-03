@@ -1,9 +1,10 @@
-using API.Catalog.Dtos;
 using AltTitleEntity = API.Schema.SeriesContext.AltTitle;
 using AuthorEntity = API.Schema.SeriesContext.Author;
 using LinkEntity = API.Schema.SeriesContext.Link;
 using SeriesEntity = API.Schema.SeriesContext.Series;
 using SourceIdEntity = API.Schema.SeriesContext.SourceId<API.Schema.SeriesContext.Series>;
+
+using API.Catalog.Dtos;
 
 namespace API.Catalog;
 

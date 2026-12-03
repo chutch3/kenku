@@ -1,6 +1,6 @@
 using API.Schema.NotificationsContext;
 using API.Notifications;
-using API.Platform.Jobs;
+using API.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

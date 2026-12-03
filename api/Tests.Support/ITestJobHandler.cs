@@ -1,5 +1,5 @@
 
-using API.Platform.Jobs;
+using API.Jobs;
 
 namespace API.Tests;
 

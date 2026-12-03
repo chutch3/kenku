@@ -3,7 +3,7 @@ using API.Schema.SeriesContext;
 using API.Library.Layout;
 using API.Library.Volumes;
 using API.Platform;
-using API.Platform.Jobs;
+using API.Jobs;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

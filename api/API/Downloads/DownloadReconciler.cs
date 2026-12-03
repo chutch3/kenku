@@ -2,9 +2,9 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API;
 using API.Platform;
-using API.Platform.Jobs;
 using API.Search.Sources;
 using API.Torrents;
+using API.Jobs;
 using log4net;
 
 namespace API.Downloads;

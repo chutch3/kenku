@@ -1,8 +1,8 @@
 using SeriesSourceImpl = API.Search.Sources.SeriesSource;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Dtos;
 using API.Search.Sources;
+using API.Catalog.Dtos;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

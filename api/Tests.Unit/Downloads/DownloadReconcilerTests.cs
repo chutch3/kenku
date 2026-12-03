@@ -2,7 +2,7 @@ using API.Tests;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Downloads;
 using API.Search.Sources;
 using API.Torrents;

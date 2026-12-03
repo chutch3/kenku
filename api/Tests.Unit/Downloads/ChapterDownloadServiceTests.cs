@@ -5,7 +5,7 @@ using API;
 using API.Library.Layout;
 using API.Library.Volumes;
 using API.Platform;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Downloads;
 using API.Search.Sources;
 using Microsoft.EntityFrameworkCore;

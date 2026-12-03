@@ -1,7 +1,7 @@
 using API.Schema.SeriesContext;
 using API;
 using API.Library.Layout;
-using API.Platform.Jobs;
+using API.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

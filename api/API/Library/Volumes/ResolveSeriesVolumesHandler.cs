@@ -1,7 +1,7 @@
 using System.Text.Json;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
-using API.Platform.Jobs;
+using API.Jobs;
 
 namespace API.Library.Volumes;
 

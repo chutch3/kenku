@@ -47,7 +47,7 @@ public class KenkuTests
         services.AddDbContext<NotificationsContext>(o => o.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 
         // AddSeriesToContext enqueues a cover-download job through the runtime store.
-        services.AddSingleton<API.Platform.Jobs.IJobStore, API.Platform.Jobs.InMemoryJobStore>();
+        services.AddSingleton<API.Jobs.IJobStore, API.Jobs.InMemoryJobStore>();
         services.AddSingleton<API.Platform.IClock, API.Platform.SystemClock>();
         services.AddScoped<API.Catalog.SeriesJobs>();
 

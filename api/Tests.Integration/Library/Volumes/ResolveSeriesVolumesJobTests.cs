@@ -1,6 +1,6 @@
 using API.Schema.SeriesContext;
 using API.Library.Volumes;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Tests.Integration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

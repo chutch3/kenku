@@ -1,8 +1,8 @@
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Platform;
-using API.Platform.Jobs;
 using API.Search.Sources;
+using API.Jobs;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Torrents;

@@ -1,9 +1,9 @@
 using API.Schema.SeriesContext;
-using API.Catalog.Dtos;
 using API.Library.Volumes;
 using API.Metadata.Dtos;
 using API.Platform;
-using API.Platform.Jobs;
+using API.Catalog.Dtos;
+using API.Jobs;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

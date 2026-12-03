@@ -1,7 +1,7 @@
 using API.Schema.JobsContext;
 using API.Schema.LibraryContext;
 using API.Schema.LibraryContext.LibraryConnectors;
-using API.Platform.Jobs;
+using API.Jobs;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 

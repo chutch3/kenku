@@ -2,7 +2,7 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API;
 using API.Platform;
-using API.Platform.Jobs;
+using API.Jobs;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Library.Volumes;

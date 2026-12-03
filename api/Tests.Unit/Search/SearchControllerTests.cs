@@ -3,7 +3,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Catalog.Dtos;
 using API.Platform;
-using API.Platform.Jobs;
+using API.Jobs;
 using API.Catalog;
 using API.Search;
 using API.Search.Sources;

@@ -1,7 +1,7 @@
 using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
 using API.Metadata;
-using API.Platform.Jobs;
+using API.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;

@@ -5,7 +5,7 @@ using API.Discovery;
 using API.Library.Volumes;
 using API.Maintenance;
 using API.Platform;
-using API.Platform.Jobs;
+using API.Jobs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;

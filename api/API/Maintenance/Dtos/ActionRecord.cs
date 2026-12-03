@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.ActionsContext.Actions.Generic;
-using API.Catalog.Dtos;
+using API.Platform;
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 
 namespace API.Maintenance.Dtos;
