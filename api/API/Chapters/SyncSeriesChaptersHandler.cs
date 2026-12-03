@@ -10,10 +10,10 @@ namespace API.Chapters;
 public record SyncSeriesChaptersPayload(string SourceIdKey, string Language);
 
 /// <summary>
-/// Syncs one series' chapter list from its connector via <see cref="SeriesChapterSyncService"/> — replacing
+/// Syncs one series' chapter list from its connector via <see cref="ChapterService"/> — replacing
 /// the RetrieveChaptersFromSource worker.
 /// </summary>
-public class SyncSeriesChaptersHandler(SeriesChapterSyncService seriesChapterSyncService, SeriesContext seriesContext, ActionsContext actionsContext) : IJobHandler
+public class SyncSeriesChaptersHandler(ChapterService seriesChapterSyncService, SeriesContext seriesContext, ActionsContext actionsContext) : IJobHandler
 {
     public const string Type = "SyncSeriesChapters";
 

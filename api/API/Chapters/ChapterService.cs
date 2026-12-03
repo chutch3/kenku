@@ -13,9 +13,9 @@ namespace API.Chapters;
 /// tracked. The domain core behind the SyncSeriesChapters job handler. Additive only —
 /// a connector parse miss adds nothing and never deletes local chapters (§4.1).
 /// </summary>
-public class SeriesChapterSyncService(SourceRegistry sources)
+public class ChapterService(SourceRegistry sources)
 {
-    private static readonly ILog Log = LogManager.GetLogger(typeof(SeriesChapterSyncService));
+    private static readonly ILog Log = LogManager.GetLogger(typeof(ChapterService));
 
     /// <summary>Returns (reported, added): how many chapters the connector listed, and how many were new.</summary>
     public async Task<(int reported, int added)> SyncAsync(SeriesContext seriesContext, ActionsContext actionsContext, string sourceIdKey, string language, CancellationToken ct)
@@ -100,11 +100,11 @@ public class SeriesChapterSyncService(SourceRegistry sources)
 
         // Throw, don't swallow: a failed save (e.g. a colliding chapter source-id) must fail the job so it
         // surfaces as NeedsAttention instead of "Succeeded" over a series that persisted nothing.
-        if (await seriesContext.Sync(ct, typeof(SeriesChapterSyncService), "Chapters retrieved") is { success: false } mangaContextException)
+        if (await seriesContext.Sync(ct, typeof(ChapterService), "Chapters retrieved") is { success: false } mangaContextException)
             throw new InvalidOperationException($"Failed to save chapters for {manga.Name}: {mangaContextException.exceptionMessage}");
 
         actionsContext.Actions.Add(new ChaptersRetrievedActionRecord(manga, allChapters.Length));
-        if (await actionsContext.Sync(ct, typeof(SeriesChapterSyncService), "Chapters retrieved") is { success: false } actionsContextException)
+        if (await actionsContext.Sync(ct, typeof(ChapterService), "Chapters retrieved") is { success: false } actionsContextException)
             Log.ErrorFormat("Failed to save database changes: {0}", actionsContextException.exceptionMessage);
 
         return (allChapters.Length, newChapters.Count);

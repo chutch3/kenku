@@ -141,7 +141,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CoverDownloadService>();
         services.AddScoped<LibraryService>();
         services.AddScoped<DownloadStateService>();
-        services.AddScoped<SeriesChapterSyncService>();
+        services.AddScoped<ChapterService>();
         services.AddScoped<SeriesService>();
         services.AddScoped<TorrentFinalizationService>();
         services.AddScoped<VolumeBundler>();

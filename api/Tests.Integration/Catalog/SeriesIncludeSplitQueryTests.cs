@@ -74,7 +74,7 @@ public class SeriesIncludeSplitQueryTests : IAsyncLifetime
     [Fact]
     public async Task SeriesChapterSyncQuery_SplitsCollections()
     {
-        // The SeriesChapterSyncService.SyncAsync query: from a source-id, load the series with its
+        // The ChapterService.SyncAsync query: from a source-id, load the series with its
         // chapters and each chapter's source-ids. This is the path that timed out after v0.9.1.
         var counter = new SelectCommandCounter();
         await using var ctx = new SeriesContext(SplitOptions(counter));

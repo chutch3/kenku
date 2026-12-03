@@ -169,7 +169,7 @@ public class Comix : SeriesSource
             : [];
 
     // The chapter list is rendered from the signed API and paginated by URL, newest first, with every
-    // scan-group upload as its own row (SeriesChapterSyncService collapses uploads per chapter). Paging
+    // scan-group upload as its own row (ChapterService collapses uploads per chapter). Paging
     // stops at the first page holding only uploads this series already tracks, so a re-sync costs one
     // render; only the first sync walks every page.
     public override async Task<(Chapter, SourceId<Chapter>)[]> GetChapters(SourceId<Series> seriesId, string? language = null)

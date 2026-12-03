@@ -16,12 +16,12 @@ using ChapterConnectorId = API.Schema.SeriesContext.SourceId<API.Schema.SeriesCo
 
 namespace API.Tests.Unit.Chapters;
 
-public class SeriesChapterSyncServiceTests : IDisposable
+public class ChapterServiceTests : IDisposable
 {
     private readonly SeriesContext _mangaContext;
     private readonly ActionsContext _actionsContext;
 
-    public SeriesChapterSyncServiceTests()
+    public ChapterServiceTests()
     {
         var mangaOptions = new DbContextOptionsBuilder<SeriesContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
@@ -70,7 +70,7 @@ public class SeriesChapterSyncServiceTests : IDisposable
         mockConnector.Setup(c => c.GetChapters(It.IsAny<SourceId>(), It.IsAny<string>()))
             .ReturnsAsync([(fA, fAId), (fB, fBId)]);
 
-        await new SeriesChapterSyncService(new SourceRegistry([mockConnector.Object]))
+        await new ChapterService(new SourceRegistry([mockConnector.Object]))
             .SyncAsync(_mangaContext, _actionsContext, mangaMcId.Key, "en", CancellationToken.None);
 
         var healed = await _mangaContext.ChapterSourceIds.ToListAsync();
@@ -110,7 +110,7 @@ public class SeriesChapterSyncServiceTests : IDisposable
             .ReturnsAsync([(fetchedChapter, fetchedChMcId)]);
         // Name is set via constructor parameter
 
-        await new SeriesChapterSyncService(new SourceRegistry(new[] { mockConnector.Object }))
+        await new ChapterService(new SourceRegistry(new[] { mockConnector.Object }))
             .SyncAsync(_mangaContext, _actionsContext, mangaMcId.Key, "en", CancellationToken.None);
 
         var chapterInDb = await _mangaContext.Chapters.FirstAsync();
@@ -132,7 +132,7 @@ public class SeriesChapterSyncServiceTests : IDisposable
         mockConnector.Setup(c => c.GetChapters(It.IsAny<SourceId>(), It.IsAny<string>()))
             .ReturnsAsync([(ch1, new ChapterConnectorId(ch1, "MangaDex", "c1", "u1"))]);
 
-        var (_, added) = await new SeriesChapterSyncService(new SourceRegistry([mockConnector.Object]))
+        var (_, added) = await new ChapterService(new SourceRegistry([mockConnector.Object]))
             .SyncAsync(_mangaContext, _actionsContext, mangaMcId.Key, "en", CancellationToken.None);
 
         Assert.Equal(1, added);
@@ -145,7 +145,7 @@ public class SeriesChapterSyncServiceTests : IDisposable
     {
         // Swallowing this left the job "Succeeded" while the series sat empty with no signal.
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new SeriesChapterSyncService(new SourceRegistry([]))
+            new ChapterService(new SourceRegistry([]))
                 .SyncAsync(_mangaContext, _actionsContext, "no-such-key", "en", CancellationToken.None));
     }
 
@@ -160,7 +160,7 @@ public class SeriesChapterSyncServiceTests : IDisposable
         await _mangaContext.SaveChangesAsync();
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new SeriesChapterSyncService(new SourceRegistry([]))
+            new ChapterService(new SourceRegistry([]))
                 .SyncAsync(_mangaContext, _actionsContext, mangaMcId.Key, "en", CancellationToken.None));
         Assert.Contains("GoneConnector", ex.Message);
     }
@@ -192,7 +192,7 @@ public class SeriesChapterSyncServiceTests : IDisposable
             .ReturnsAsync([(ch1, new ChapterConnectorId(ch1, "MangaDex", "c1", "u1"))]);
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new SeriesChapterSyncService(new SourceRegistry([mockConnector.Object]))
+            new ChapterService(new SourceRegistry([mockConnector.Object]))
                 .SyncAsync(failing, _actionsContext, mangaMcId.Key, "en", CancellationToken.None));
         Assert.Contains("duplicate key", ex.Message);
     }
@@ -220,7 +220,7 @@ public class SeriesChapterSyncServiceTests : IDisposable
         mockConnector.Setup(c => c.GetChapters(It.IsAny<SourceId>(), It.IsAny<string>()))
             .ReturnsAsync([(chapter, id1), (chapter, id2)]);
 
-        await new SeriesChapterSyncService(new SourceRegistry([mockConnector.Object]))
+        await new ChapterService(new SourceRegistry([mockConnector.Object]))
             .SyncAsync(_mangaContext, _actionsContext, mangaMcId.Key, "en", CancellationToken.None);
 
         Assert.Single(await _mangaContext.ChapterSourceIds.ToListAsync());
@@ -256,7 +256,7 @@ public class SeriesChapterSyncServiceTests : IDisposable
         mockConnector.Setup(c => c.GetChapters(It.IsAny<SourceId>(), It.IsAny<string>()))
             .ReturnsAsync([(fetched, fetchedId)]);
 
-        await new SeriesChapterSyncService(new SourceRegistry([mockConnector.Object]))
+        await new ChapterService(new SourceRegistry([mockConnector.Object]))
             .SyncAsync(_mangaContext, _actionsContext, mangaMcId.Key, "en", CancellationToken.None);
 
         Assert.Equal(2, await _mangaContext.ChapterSourceIds.CountAsync());
@@ -281,7 +281,7 @@ public class SeriesChapterSyncServiceTests : IDisposable
                 (ch2, new ChapterConnectorId(ch2, "MangaDex", "c2", "u2")),
             ]);
 
-        await new SeriesChapterSyncService(new SourceRegistry([mockConnector.Object]))
+        await new ChapterService(new SourceRegistry([mockConnector.Object]))
             .SyncAsync(_mangaContext, _actionsContext, mangaMcId.Key, "en", CancellationToken.None);
 
         // The count makes "0 chapters" distinguishable from "never looked" in the activity log.
