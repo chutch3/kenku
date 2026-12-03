@@ -2,7 +2,7 @@ using API.Schema.JobsContext;
 using API.Discovery;
 using API.Maintenance;
 using API.Jobs;
-using API.Downloads;
+using API.Chapters.Acquisition;
 using Xunit;
 
 namespace API.Tests.Unit.Maintenance;

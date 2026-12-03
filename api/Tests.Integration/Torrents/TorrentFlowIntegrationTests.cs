@@ -3,9 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using API;
 using API.Platform.Http;
-using API.Downloads;
 using API.Torrents.Indexers;
 using API.Torrents;
+using API.Chapters.Acquisition;
 
 namespace API.Tests.Integration.Torrents;
 

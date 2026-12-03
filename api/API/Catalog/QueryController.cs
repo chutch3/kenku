@@ -2,6 +2,7 @@
 using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext;
 using API.Catalog.Dtos;
+using API.Chapters;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

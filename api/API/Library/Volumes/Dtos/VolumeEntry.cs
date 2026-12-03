@@ -1,6 +1,6 @@
 
 using API.Library.Volumes;
-using API.Catalog.Dtos;
+using API.Chapters.Dtos;
 
 namespace API.Library.Volumes.Dtos;
 

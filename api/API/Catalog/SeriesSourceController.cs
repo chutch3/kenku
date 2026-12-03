@@ -3,6 +3,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Sources;
 using API.Sources.Dtos;
+using API.Chapters;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

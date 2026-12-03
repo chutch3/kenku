@@ -3,10 +3,10 @@ using System.Web;
 using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
-using API.Downloads;
 using API.Torrents.Indexers;
 using API.Torrents;
 using API.Sources;
+using API.Chapters.Acquisition;
 using HtmlAgilityPack;
 
 namespace API.Sources.Comics;

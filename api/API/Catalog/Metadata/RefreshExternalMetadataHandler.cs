@@ -4,6 +4,7 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
 using API.Jobs;
+using API.Catalog;
 
 namespace API.Catalog.Metadata;
 

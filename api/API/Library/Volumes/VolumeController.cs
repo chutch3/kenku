@@ -6,6 +6,7 @@ using API.Library.Volumes.Dtos;
 using API.Platform;
 using API.Jobs;
 using API.Catalog.Dtos;
+using API.Chapters.Dtos;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

@@ -5,8 +5,9 @@ using SeriesEntity = API.Schema.SeriesContext.Series;
 using SourceIdEntity = API.Schema.SeriesContext.SourceId<API.Schema.SeriesContext.Series>;
 
 
-using API.Catalog.Dtos;
 using API.Sources.Dtos;
+using API.Catalog.Dtos;
+using API.Chapters;
 
 namespace API.Catalog;
 

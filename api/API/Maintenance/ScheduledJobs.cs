@@ -1,8 +1,8 @@
 using API.Schema.JobsContext;
 using API.Discovery;
 using API.Platform;
-using API.Downloads;
 using API.Jobs;
+using API.Chapters.Acquisition;
 
 namespace API.Maintenance;
 

@@ -1,6 +1,7 @@
 using System.Reflection;
 using API.Schema.SeriesContext;
 using API.Catalog;
+using API.Chapters;
 
 namespace API.Tests.Unit.Catalog;
 

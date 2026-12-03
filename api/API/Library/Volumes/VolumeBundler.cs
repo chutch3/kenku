@@ -2,7 +2,7 @@ using System.IO.Compression;
 using System.Text;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog;
+using API.Chapters;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 
