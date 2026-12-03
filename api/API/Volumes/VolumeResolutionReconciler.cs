@@ -1,0 +1,53 @@
+using API.Schema.JobsContext;
+using API.Schema.SeriesContext;
+using API;
+using API.Platform;
+using API.Jobs;
+using Microsoft.EntityFrameworkCore;
+
+namespace API.Volumes;
+
+/// <summary>
+/// Periodically enqueues a <see cref="ResolveSeriesVolumesHandler"/> job for every series that still has a
+/// chapter without a volume number. Replaces the ResolveMissingVolumes fan-out worker + IBatchWorkerFactory;
+/// the dispatcher's per-resource cap (keyed on the metadata host) provides the parallelism the old worker
+/// got from its pool, and the job dedup key keeps ticks from piling up.
+/// </summary>
+public class VolumeResolutionReconciler(SeriesContext series, IJobStore store, KenkuSettings settings,
+    Sources.SourceRegistry sources, IClock clock) : IReconciler
+{
+    public const string ResourceKey = "mangadex";
+    public static string DedupKey(string seriesKey) => $"resolve-volumes:{seriesKey}";
+
+    /// <summary>
+    /// Enqueues a resolve job per series with an unresolved chapter. No-op when resolution is disabled.
+    /// Comic-content series are skipped — volume mapping is a manga concept.
+    /// </summary>
+    public async Task<int> ReconcileAsync(CancellationToken ct)
+    {
+        if (settings.VolumeResolutionStrategy == VolumeResolutionStrategy.Disabled)
+            return 0;
+
+        List<string> mangaIds = await series.Chapters
+            .Where(c => c.VolumeNumber == null)
+            .Select(c => c.ParentSeriesId)
+            .Distinct()
+            .ToListAsync(ct);
+
+        if (mangaIds.Count > 0)
+            mangaIds = (await series.Series
+                    .Include(m => m.SourceIds)
+                    .Where(m => mangaIds.Contains(m.Key))
+                    .ToListAsync(ct))
+                .Where(m => !Sources.SeriesContentType.IsComic(m, sources))
+                .Select(m => m.Key)
+                .ToList();
+
+        foreach (string seriesId in mangaIds)
+            await store.EnqueueAsync(new Job(ResolveSeriesVolumesHandler.Type,
+                ResolveSeriesVolumesHandler.PayloadFor(seriesId), clock.UtcNow,
+                resourceKey: ResourceKey, dedupKey: DedupKey(seriesId)), ct);
+
+        return mangaIds.Count;
+    }
+}

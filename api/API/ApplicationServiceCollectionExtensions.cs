@@ -10,7 +10,6 @@ using API.Library;
 using API.Library.Kavita;
 using API.Library.Komga;
 using API.Library.Layout;
-using API.Library.Volumes;
 using API.Maintenance;
 using API.Platform;
 using API.Platform.Http;
@@ -21,10 +20,12 @@ using API.Sources.Comics;
 using API.Sources.Manga;
 using API.Catalog.Covers;
 using API.Catalog.Metadata;
-using API.Metadata;
 using API.Catalog;
 using API.Chapters;
 using API.Chapters.Acquisition;
+using API.Metadata;
+using API.Volumes;
+using API.Volumes.Matching;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
@@ -145,7 +146,11 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<SeriesService>();
         services.AddScoped<TorrentFinalizationService>();
         services.AddScoped<VolumeBundler>();
-        services.AddScoped<VolumeResolutionService>();
+        services.AddSingleton<ICoverColorDetector, ArchiveCoverColorDetector>();
+        services.AddScoped<ColorVolumeHeuristic>();
+        services.AddScoped<SeriesMatcher>();
+        services.AddScoped<ExactVolumeSources>();
+        services.AddScoped<VolumeService>();
 
         // Discovery rails: edge clients own their HTTP; results cache for an hour per rail.
         services.AddSingleton<API.Discovery.DiscoveryCache>();

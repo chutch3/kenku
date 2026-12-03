@@ -78,7 +78,8 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 - `Sources/` Finding series outside Kenku: the `SeriesSource` base class, the `Global` aggregator, `SearchController`, and the connectors split into `Manga/` and `Comics/`
 - `Torrents/` The whole torrent pipeline: `Indexers/` (Torznab, aggregate search, release selection), `Mylar/` (the Prowlarr sync endpoint), `QBittorrent/`, the torrent acquirer, finalization and completion reconcilers, and the indexer-backed source
 - `Chapters/` Chapters and their endpoints; `ChapterService` (syncing a source's chapter list), thumbnails, and `Acquisition/` (page-list and archive acquirers, download state, the download jobs)
-- `Library/` File libraries, `LibraryService` (file moves, reorganize and layout changes) and library servers (`Kavita/`, `Komga/`); `Layout/` and `Volumes/` for on-disk layout and volume handling
+- `Library/` File libraries, `LibraryService` (file moves, reorganize and layout changes) and library servers (`Kavita/`, `Komga/`); `Layout/` for on-disk layout
+- `Volumes/` `VolumeService` (volume listing, manual assignment, bundle requests, the unresolved dashboard, resolving a series' volumes) with `ExactVolumeSources`, `ColorVolumeHeuristic` and `VolumeBundler` behind it, and `Matching/` (`SeriesMatcher`, linking a series to its AniList or MangaDex entry)
 - `Metadata/` External metadata matching and refresh (`AniList/`)
 - `Discovery/` Discover rails (`Reddit/`)
 - `Notifications/`, `Maintenance/`, `Settings/` Notifications, cleanup and data moves, application settings
@@ -88,7 +89,7 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 
 Each capability keeps its controllers, `Dtos/`, request/response records, services, job handlers and reconcilers together, with the clients for the external systems it talks to in a subfolder.
 
-Tests mirror these folders: a test for `Library/Volumes/VolumeBundler.cs` lives in `Tests.Unit/Library/Volumes/`, and entity-to-DTO mapper tests sit beside their capability. Shared test infrastructure (the application factory, the Postgres fixture, fakes) stays at the project root or in `Tests.Support`.
+Tests mirror these folders: a test for `Volumes/VolumeBundler.cs` lives in `Tests.Unit/Volumes/`, and entity-to-DTO mapper tests sit beside their capability. Shared test infrastructure (the application factory, the Postgres fixture, fakes) stays at the project root or in `Tests.Support`.
 
 ### How to test locally
 

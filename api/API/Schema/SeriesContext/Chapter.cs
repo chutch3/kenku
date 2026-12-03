@@ -75,6 +75,13 @@ public class Chapter : Identifiable, IComparable<Chapter>
         this.MissingPageCount = missingPageCount;
     }
 
+    /// <summary>Sets the chapter's volume together with how it was decided; they are always set as a pair.</summary>
+    internal void AssignVolume(int? volumeNumber, MetadataConfidence? confidence)
+    {
+        VolumeNumber = volumeNumber;
+        MetadataConfidence = confidence;
+    }
+
     public int CompareTo(Chapter? other)
     {
         if (other is not { } otherChapter)
