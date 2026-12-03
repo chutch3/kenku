@@ -1,4 +1,5 @@
 using API.Schema.SeriesContext;
+using API.Sources.Manga;
 using log4net;
 
 namespace API.Volumes;
@@ -6,7 +7,7 @@ namespace API.Volumes;
 /// <summary>
 /// Gathers chapter-to-volume maps from the external catalogues that know them exactly and applies them.
 /// </summary>
-public class ExactVolumeSources(IMangaDexVolumeResolver mangaDexVolumeResolver, IEnumerable<IVolumeResolver>? volumeResolvers = null)
+public class ExactVolumeSources(IMangaDex mangaDex, IEnumerable<IVolumeResolver>? volumeResolvers = null)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(ExactVolumeSources));
 
@@ -21,9 +22,12 @@ public class ExactVolumeSources(IMangaDexVolumeResolver mangaDexVolumeResolver, 
 
         try
         {
-            var mangaDexMap = await mangaDexVolumeResolver.GetChapterToVolumeMapAsync(manga, ct);
-            if (mangaDexMap.Count > 0)
-                results.Add(new VolumeResolverResult(MetadataConfidence.Exact, mangaDexMap));
+            if (MangaDexIdFor(manga) is { } mangaDexId)
+            {
+                var mangaDexMap = await mangaDex.GetVolumeMapAsync(mangaDexId, VolumeLanguages.EnglishThenAll, ct);
+                if (mangaDexMap.Count > 0)
+                    results.Add(new VolumeResolverResult(MetadataConfidence.Exact, mangaDexMap));
+            }
         }
         catch (Exception ex)
         {
@@ -55,5 +59,20 @@ public class ExactVolumeSources(IMangaDexVolumeResolver mangaDexVolumeResolver, 
 
         if (changes.Count > 0)
             Log.Info($"Applied {changes.Count} exact volume assignment(s) for {manga.Name}.");
+    }
+
+    /// <summary>
+    /// The MangaDex entry to read a series' volumes from: a confirmed or auto-matched external id, else the id
+    /// of a MangaDex source the series was added from. There is deliberately no blind title search, because an
+    /// unverified top hit can link the wrong series; matching happens up front and sets a trusted external id.
+    /// </summary>
+    private static string? MangaDexIdFor(Series manga)
+    {
+        if (manga.MetadataSource?.ExternalId is { Length: > 0 } externalId &&
+            manga.MetadataSource.Status is MetadataSourceStatus.Confirmed or MetadataSourceStatus.AutoMatched)
+            return externalId;
+
+        var source = manga.SourceIds.FirstOrDefault(c => c.SeriesSourceName.Equals("MangaDex", StringComparison.OrdinalIgnoreCase));
+        return string.IsNullOrEmpty(source?.IdOnConnectorSite) ? null : source.IdOnConnectorSite;
     }
 }

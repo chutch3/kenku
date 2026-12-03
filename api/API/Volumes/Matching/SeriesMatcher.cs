@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using API.Schema.SeriesContext;
 using API.Volumes.Matching.Dtos;
-using API.Metadata;
+using API.Sources.Manga;
 using API.Sources.AniList;
 using log4net;
 
@@ -35,7 +35,7 @@ public record AutoMatchDecision(AutoMatchKind Kind, MetadataSourceStatus Status 
 /// turns punctuation into spaces, ranking drops it) and are kept as they were, since unifying them would
 /// change scores.
 /// </summary>
-public class SeriesMatcher(IMangaDexSearchService mangaDexSearchService, IAniListClient aniListClient)
+public class SeriesMatcher(IMangaDex mangaDex, IAniListClient aniListClient)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(SeriesMatcher));
 
@@ -67,7 +67,7 @@ public class SeriesMatcher(IMangaDexSearchService mangaDexSearchService, IAniLis
         List<MangaDexSearchResult> candidates;
         try
         {
-            candidates = await mangaDexSearchService.SearchAsync(normalizedTitle, ct);
+            candidates = await mangaDex.SearchCandidatesAsync(normalizedTitle, ct);
         }
         catch (Exception ex)
         {
@@ -138,7 +138,7 @@ public class SeriesMatcher(IMangaDexSearchService mangaDexSearchService, IAniLis
             Dictionary<string, int> map;
             try
             {
-                map = await mangaDexSearchService.GetChapterToVolumeMapAsync(topId, ct);
+                map = await mangaDex.GetVolumeMapAsync(topId, VolumeLanguages.EnglishOnly, ct);
             }
             catch (Exception ex)
             {
@@ -197,7 +197,7 @@ public class SeriesMatcher(IMangaDexSearchService mangaDexSearchService, IAniLis
         }
         else
         {
-            var results = await mangaDexSearchService.SearchAsync(query, ct);
+            var results = await mangaDex.SearchCandidatesAsync(query, ct);
             entries = results.Select(r => new Entry(r.MangaDexId, r.Title, r.Author, r.ChapterCount));
         }
 

@@ -8,7 +8,7 @@ using Moq;
 using Xunit;
 using API.Volumes.Matching;
 using API;
-using API.Metadata;
+using API.Sources.Manga;
 using API.Sources.AniList;
 using SchemaChapter = API.Schema.SeriesContext.Chapter;
 using SchemaFileLibrary = API.Schema.SeriesContext.FileLibrary;
@@ -37,13 +37,12 @@ public class VolumeServiceTests : IDisposable
     }
 
     internal static VolumeService CreateService(KenkuSettings settings, IJobStore jobStore,
-        IMangaDexVolumeResolver? mangaDexResolver = null, IMangaDexSearchService? search = null,
-        SourceRegistry? sources = null)
+        IMangaDex? mangaDex = null, SourceRegistry? sources = null)
     {
-        search ??= Mock.Of<IMangaDexSearchService>();
+        mangaDex ??= Mock.Of<IMangaDex>();
         return new VolumeService(settings, jobStore, new SystemClock(), new VolumeBundler(settings),
-            new SeriesMatcher(search, Mock.Of<IAniListClient>()),
-            new ExactVolumeSources(mangaDexResolver ?? Mock.Of<IMangaDexVolumeResolver>()),
+            new SeriesMatcher(mangaDex, Mock.Of<IAniListClient>()),
+            new ExactVolumeSources(mangaDex),
             new ColorVolumeHeuristic(new ArchiveCoverColorDetector()), sources);
     }
 

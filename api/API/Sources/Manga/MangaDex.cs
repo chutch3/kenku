@@ -10,7 +10,7 @@ using Newtonsoft.Json.Linq;
 
 namespace API.Sources.Manga;
 
-public class MangaDex : SeriesSource, API.Discovery.IDiscoveryRailProvider
+public class MangaDex : SeriesSource, API.Discovery.IDiscoveryRailProvider, IMangaDex
 {
     //https://api.mangadex.org/docs/3-enumerations/#language-codes--localization
     //https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes
@@ -21,6 +21,122 @@ public class MangaDex : SeriesSource, API.Discovery.IDiscoveryRailProvider
         "https://mangadex.org/favicon.ico", settings)
     {
         this.downloadClient = downloadClient;
+    }
+
+    public async Task<List<MangaDexSearchResult>> SearchCandidatesAsync(string title, CancellationToken ct)
+    {
+        var url = $"https://api.mangadex.org/manga?title={Uri.EscapeDataString(title)}&limit=10&includes[]=author";
+        using HttpResponseMessage response = await downloadClient.MakeRequest(url, RequestType.MangaDexFeed, cancellationToken: ct);
+        if (!response.IsSuccessStatusCode)
+            return [];
+
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync(ct));
+        if (json["data"] is not JArray data)
+            return [];
+
+        var results = new List<MangaDexSearchResult>();
+        foreach (var item in data)
+        {
+            string id = item["id"]?.ToString() ?? "";
+            var attrs = item["attributes"];
+            if (attrs is null) continue;
+
+            // Pick the first English title or the first available title
+            string resolvedTitle = "";
+            if (attrs["title"] is JObject titleObj)
+            {
+                resolvedTitle = titleObj["en"]?.ToString()
+                    ?? titleObj.Properties().FirstOrDefault()?.Value.ToString()
+                    ?? "";
+            }
+
+            // Get author from relationships
+            string? author = null;
+            if (item["relationships"] is JArray rels)
+            {
+                var authorRel = rels.FirstOrDefault(r => r["type"]?.ToString() == "author");
+                author = authorRel?["attributes"]?["name"]?.ToString();
+            }
+
+            // Get chapter count from lastChapter attribute (approximate)
+            int chapterCount = 0;
+            if (attrs["lastChapter"]?.ToString() is { } lastCh && int.TryParse(lastCh, out int lc))
+                chapterCount = lc;
+
+            string? aniListId = attrs["links"]?["al"]?.ToString();
+
+            results.Add(new MangaDexSearchResult
+            {
+                MangaDexId = id,
+                Title = resolvedTitle,
+                Author = author,
+                ChapterCount = chapterCount,
+                AniListId = aniListId
+            });
+        }
+
+        return results;
+    }
+
+    public async Task<Dictionary<string, int>> GetVolumeMapAsync(string mangaDexId, VolumeLanguages languages, CancellationToken ct)
+    {
+        // English tags first — they match the chapter numbering an English library actually has. Many
+        // series (e.g. Dandadan) tag almost nothing in English but are fully tagged in other languages,
+        // so the all-languages aggregate fills whatever English leaves out.
+        var map = await FetchVolumeMapAsync(mangaDexId, "?translatedLanguage[]=en", ct);
+        if (languages == VolumeLanguages.EnglishThenAll)
+            foreach (var (chapter, volume) in await FetchVolumeMapAsync(mangaDexId, "", ct))
+                map.TryAdd(chapter, volume);
+        return map;
+    }
+
+    /// <summary>
+    /// Fetches one aggregate (optionally language-filtered) and reduces it to a chapter→volume map.
+    /// Where the same chapter is tagged under multiple volumes, the smallest (earliest) volume wins so
+    /// the result is deterministic regardless of JSON ordering.
+    /// </summary>
+    private async Task<Dictionary<string, int>> FetchVolumeMapAsync(string mangaDexId, string querySuffix, CancellationToken ct)
+    {
+        var map = new Dictionary<string, int>();
+
+        using HttpResponseMessage response = await downloadClient.MakeRequest(
+            $"https://api.mangadex.org/manga/{mangaDexId}/aggregate{querySuffix}", RequestType.MangaDexFeed, cancellationToken: ct);
+        if (!response.IsSuccessStatusCode)
+            return map;
+
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync(ct));
+        if (json["volumes"] is not JObject volumesObj)
+            return map;
+
+        foreach (var volProp in volumesObj.Properties())
+        {
+            if (volProp.Value is not JObject volEntry) continue;
+
+            string volStr = volEntry["volume"]?.ToString() ?? "";
+            if (!int.TryParse(volStr, out int volNum)) continue;
+
+            if (volEntry["chapters"] is not JObject chaptersObj) continue;
+
+            foreach (var chapProp in chaptersObj.Properties())
+            {
+                if (chapProp.Value is not JObject chapEntry) continue;
+                string chapStr = chapEntry["chapter"]?.ToString() ?? "";
+                if (string.IsNullOrEmpty(chapStr)) continue;
+
+                string key = NormalizeChapterNumber(chapStr);
+                if (!map.TryGetValue(key, out int existing) || volNum < existing)
+                    map[key] = volNum;
+            }
+        }
+
+        return map;
+    }
+
+    private static string NormalizeChapterNumber(string chapter)
+    {
+        var parts = chapter.Split('.');
+        var normalized = parts.Select(p => int.TryParse(p, out int n) ? n.ToString() : p);
+        return string.Join('.', normalized);
     }
 
     public IReadOnlyList<API.Discovery.DiscoveryRail> Rails =>

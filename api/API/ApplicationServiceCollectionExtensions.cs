@@ -25,7 +25,6 @@ using API.Chapters;
 using API.Chapters.Acquisition;
 using API.Volumes;
 using API.Volumes.Matching;
-using API.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
@@ -76,7 +75,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<SeriesSource, Comix>();
         services.AddSingleton<SeriesSource, ComicHubFree>();
         services.AddSingleton<SeriesSource, GetComics>();
-        services.AddSingleton<SeriesSource, MangaDex>();
+        services.AddSingleton<MangaDex>();
+        services.AddSingleton<SeriesSource>(sp => sp.GetRequiredService<MangaDex>());
+        services.AddSingleton<IMangaDex>(sp => sp.GetRequiredService<MangaDex>());
         services.AddSingleton<SeriesSource, Mangaworld>();
         services.AddSingleton<SeriesSource, WeebCentral>();
         services.AddSingleton<SourceRegistry>();
@@ -113,12 +114,8 @@ public static class ApplicationServiceCollectionExtensions
     /// <summary>Volume/search metadata resolvers, each on its own typed HttpClient.</summary>
     public static IServiceCollection AddMetadataResolvers(this IServiceCollection services)
     {
-        services.AddHttpClient<MangaDexVolumeResolver>();
-        services.AddSingleton<IMangaDexVolumeResolver>(sp => sp.GetRequiredService<MangaDexVolumeResolver>());
         services.AddHttpClient<WikipediaVolumeResolver>();
         services.AddSingleton<IVolumeResolver>(sp => sp.GetRequiredService<WikipediaVolumeResolver>());
-        services.AddHttpClient<MangaDexSearchService>();
-        services.AddSingleton<IMangaDexSearchService>(sp => sp.GetRequiredService<MangaDexSearchService>());
         return services;
     }
 

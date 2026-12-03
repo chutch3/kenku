@@ -376,4 +376,181 @@ public class MangaDexTests
 
         Assert.All(AllContentRatings, rating => Assert.Contains(rating, Assert.Single(urls)));
     }
+
+    private static HttpResponseMessage JsonResponse(string json, HttpStatusCode status = HttpStatusCode.OK) =>
+        new(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+
+    private static (MangaDex mangaDex, List<string> urls) MangaDexResponding(Func<string, HttpResponseMessage> responder)
+    {
+        var urls = new List<string>();
+        var requester = new Mock<IHttpRequester>();
+        requester
+            .Setup(c => c.MakeRequest(It.IsAny<string>(), It.IsAny<RequestType>(), It.IsAny<string>(), It.IsAny<CancellationToken?>()))
+            .ReturnsAsync((string url, RequestType _, string? _, CancellationToken? _) =>
+            {
+                urls.Add(url);
+                return responder(url);
+            });
+        return (new MangaDex(CreateSettings(), requester.Object), urls);
+    }
+
+    private static string Aggregate(params (int volume, string[] chapters)[] volumes) =>
+        "{ \"volumes\": { " + string.Join(", ", volumes.Select(v =>
+            $"\"{v.volume}\": {{ \"volume\": \"{v.volume}\", \"chapters\": {{ " +
+            string.Join(", ", v.chapters.Select(c => $"\"{c}\": {{ \"chapter\": \"{c}\" }}")) + " } }")) + " } }";
+
+    [Fact]
+    public async Task GetVolumeMap_MapsEveryChapterToItsVolume()
+    {
+        var (mangaDex, _) = MangaDexResponding(_ => JsonResponse(Aggregate((1, ["1", "2"]), (2, ["3", "4"]), (3, ["5"]))));
+
+        var map = await mangaDex.GetVolumeMapAsync("md-1", VolumeLanguages.EnglishOnly, CancellationToken.None);
+
+        Assert.Equal(new Dictionary<string, int> { ["1"] = 1, ["2"] = 1, ["3"] = 2, ["4"] = 2, ["5"] = 3 }, map);
+    }
+
+    [Fact]
+    public async Task GetVolumeMap_EnglishOnly_MakesOneEnglishRequest()
+    {
+        var (mangaDex, urls) = MangaDexResponding(_ => JsonResponse(Aggregate((1, ["1"]))));
+
+        await mangaDex.GetVolumeMapAsync("md-1", VolumeLanguages.EnglishOnly, CancellationToken.None);
+
+        var url = Assert.Single(urls);
+        Assert.Contains("manga/md-1/aggregate", url);
+        Assert.Contains("translatedLanguage[]=en", url);
+    }
+
+    [Fact]
+    public async Task GetVolumeMap_EnglishThenAll_AsksForEnglishAndThenForEveryLanguage()
+    {
+        var (mangaDex, urls) = MangaDexResponding(_ => JsonResponse(Aggregate((1, ["1"]))));
+
+        await mangaDex.GetVolumeMapAsync("md-1", VolumeLanguages.EnglishThenAll, CancellationToken.None);
+
+        Assert.Equal(2, urls.Count);
+        Assert.Contains("translatedLanguage", urls[0]);
+        Assert.DoesNotContain("translatedLanguage", urls[1]);
+    }
+
+    [Fact]
+    public async Task GetVolumeMap_EnglishThenAll_PrefersEnglishAndFillsTheGapsFromOtherLanguages()
+    {
+        var (mangaDex, _) = MangaDexResponding(url => url.Contains("translatedLanguage")
+            ? JsonResponse(Aggregate((5, ["1"])))
+            : JsonResponse(Aggregate((1, ["1", "2"]))));
+
+        var map = await mangaDex.GetVolumeMapAsync("md-1", VolumeLanguages.EnglishThenAll, CancellationToken.None);
+
+        Assert.Equal(5, map["1"]);
+        Assert.Equal(1, map["2"]);
+    }
+
+    [Theory]
+    [InlineData(VolumeLanguages.EnglishOnly)]
+    [InlineData(VolumeLanguages.EnglishThenAll)]
+    public async Task GetVolumeMap_WhenAChapterIsTaggedInSeveralVolumes_TheSmallestWins(VolumeLanguages languages)
+    {
+        var (mangaDex, _) = MangaDexResponding(_ => JsonResponse(Aggregate((3, ["7"]), (2, ["7"]))));
+
+        var map = await mangaDex.GetVolumeMapAsync("md-1", languages, CancellationToken.None);
+
+        Assert.Equal(2, map["7"]);
+    }
+
+    [Fact]
+    public async Task GetVolumeMap_WhenTheRequestFails_ReturnsAnEmptyMap()
+    {
+        var (mangaDex, _) = MangaDexResponding(_ => JsonResponse("{}", HttpStatusCode.InternalServerError));
+
+        Assert.Empty(await mangaDex.GetVolumeMapAsync("md-1", VolumeLanguages.EnglishThenAll, CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData("""{ "volumes": [] }""")]
+    [InlineData("""{ "volumes": {} }""")]
+    public async Task GetVolumeMap_WhenThereAreNoVolumes_ReturnsAnEmptyMap(string json)
+    {
+        var (mangaDex, _) = MangaDexResponding(_ => JsonResponse(json));
+
+        Assert.Empty(await mangaDex.GetVolumeMapAsync("md-1", VolumeLanguages.EnglishOnly, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task GetVolumeMap_SkipsAVolumeWithANonNumericLabel()
+    {
+        var (mangaDex, _) = MangaDexResponding(_ => JsonResponse(
+            """{ "volumes": { "none": { "volume": "none", "chapters": { "1": { "chapter": "1" } } }, "2": { "volume": "2", "chapters": { "3": { "chapter": "3" } } } } }"""));
+
+        var map = await mangaDex.GetVolumeMapAsync("md-1", VolumeLanguages.EnglishOnly, CancellationToken.None);
+
+        Assert.Equal(new Dictionary<string, int> { ["3"] = 2 }, map);
+    }
+
+    [Fact]
+    public async Task GetVolumeMap_NormalizesLeadingZerosInChapterNumbers()
+    {
+        var (mangaDex, _) = MangaDexResponding(_ => JsonResponse(Aggregate((1, ["01", "002.5"]))));
+
+        var map = await mangaDex.GetVolumeMapAsync("md-1", VolumeLanguages.EnglishOnly, CancellationToken.None);
+
+        Assert.Equal(["1", "2.5"], map.Keys.Order());
+    }
+
+    private const string SearchJson = """
+        { "data": [
+          { "id": "md-1",
+            "attributes": { "title": { "ja-ro": "Dandadan JP", "en": "Dandadan" }, "lastChapter": "152", "links": { "al": "132029" } },
+            "relationships": [ { "type": "cover_art" }, { "type": "author", "attributes": { "name": "Yukinobu Tatsu" } } ] },
+          { "id": "md-2",
+            "attributes": { "title": { "ja-ro": "Only Romaji" }, "lastChapter": "" },
+            "relationships": [] }
+        ] }
+        """;
+
+    [Fact]
+    public async Task SearchCandidates_MapsIdTitleAuthorChapterCountAndAniListId()
+    {
+        var (mangaDex, _) = MangaDexResponding(_ => JsonResponse(SearchJson));
+
+        var results = await mangaDex.SearchCandidatesAsync("Dandadan", CancellationToken.None);
+
+        var first = results[0];
+        Assert.Equal(("md-1", "Dandadan", "Yukinobu Tatsu", 152, "132029"),
+            (first.MangaDexId, first.Title, first.Author, first.ChapterCount, first.AniListId));
+    }
+
+    [Fact]
+    public async Task SearchCandidates_FallsBackToTheFirstTitleWhenThereIsNoEnglishOne_AndToZeroChapters()
+    {
+        var (mangaDex, _) = MangaDexResponding(_ => JsonResponse(SearchJson));
+
+        var second = (await mangaDex.SearchCandidatesAsync("x", CancellationToken.None))[1];
+
+        Assert.Equal("Only Romaji", second.Title);
+        Assert.Equal(0, second.ChapterCount);
+        Assert.Null(second.Author);
+        Assert.Null(second.AniListId);
+    }
+
+    [Fact]
+    public async Task SearchCandidates_AsksForTenResultsWithAuthorsAndEscapesTheTitle()
+    {
+        var (mangaDex, urls) = MangaDexResponding(_ => JsonResponse(SearchJson));
+
+        await mangaDex.SearchCandidatesAsync("Dr. Stone & more", CancellationToken.None);
+
+        var url = Assert.Single(urls);
+        Assert.Contains("title=Dr.%20Stone%20%26%20more", url);
+        Assert.Contains("limit=10", url);
+        Assert.Contains("includes[]=author", url);
+    }
+
+    [Fact]
+    public async Task SearchCandidates_WhenTheRequestFails_ReturnsNothing()
+    {
+        var (mangaDex, _) = MangaDexResponding(_ => JsonResponse("{}", HttpStatusCode.TooManyRequests));
+
+        Assert.Empty(await mangaDex.SearchCandidatesAsync("Berserk", CancellationToken.None));
+    }
 }

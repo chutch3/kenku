@@ -7,7 +7,7 @@ using API.Sources;
 using API.Jobs;
 using API.Volumes;
 using API.Volumes.Matching;
-using API.Metadata;
+using API.Sources.Manga;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -21,8 +21,7 @@ public class VolumeServiceResolveTests : IDisposable
     private readonly string _testRoot;
     private readonly SeriesContext _mangaContext;
     private readonly ActionsContext _actionsContext;
-    private readonly Mock<IMangaDexVolumeResolver> _mockMangaDexResolver;
-    private readonly Mock<IMangaDexSearchService> _mockSearchService;
+    private readonly Mock<IMangaDex> _mockMangaDex;
 
     public VolumeServiceResolveTests()
     {
@@ -40,18 +39,17 @@ public class VolumeServiceResolveTests : IDisposable
         _actionsContext = new ActionsContext(actionsOptions);
 
 
-        _mockMangaDexResolver = new Mock<IMangaDexVolumeResolver>();
-        _mockMangaDexResolver
-            .Setup(r => r.GetChapterToVolumeMapAsync(It.IsAny<Series>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<string, int>());
+        _mockMangaDex = NewMangaDex();
+    }
 
-        _mockSearchService = new Mock<IMangaDexSearchService>();
-        _mockSearchService
-            .Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+    private static Mock<IMangaDex> NewMangaDex()
+    {
+        var mangaDex = new Mock<IMangaDex>();
+        mangaDex.Setup(m => m.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<MangaDexSearchResult>());
-        _mockSearchService
-            .Setup(s => s.GetChapterToVolumeMapAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        mangaDex.Setup(m => m.GetVolumeMapAsync(It.IsAny<string>(), It.IsAny<VolumeLanguages>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int>());
+        return mangaDex;
     }
 
     public void Dispose()
@@ -63,9 +61,9 @@ public class VolumeServiceResolveTests : IDisposable
     }
 
     private async Task Resolve(KenkuSettings settings, string mangaKey,
-        IMangaDexVolumeResolver? resolver = null, SeriesContext? context = null)
+        IMangaDex? mangaDex = null, SeriesContext? context = null)
     {
-        await VolumeServiceTests.CreateService(settings, new InMemoryJobStore(), resolver ?? _mockMangaDexResolver.Object, _mockSearchService.Object)
+        await VolumeServiceTests.CreateService(settings, new InMemoryJobStore(), mangaDex ?? _mockMangaDex.Object)
             .ResolveAsync(context ?? _mangaContext, mangaKey, CancellationToken.None);
     }
 
@@ -89,11 +87,11 @@ public class VolumeServiceResolveTests : IDisposable
         API.Sources.SeriesSource[] connectors =
             [new FakeSeriesSource("FakeComics", settings, contentType: API.Sources.ContentType.Comic)];
 
-        await VolumeServiceTests.CreateService(settings, new InMemoryJobStore(), _mockMangaDexResolver.Object, _mockSearchService.Object,
+        await VolumeServiceTests.CreateService(settings, new InMemoryJobStore(), _mockMangaDex.Object,
                 new SourceRegistry(connectors))
             .ResolveAsync(_mangaContext, manga.Key, CancellationToken.None);
 
-        _mockSearchService.Verify(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        _mockMangaDex.Verify(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.Null((await _mangaContext.Chapters.SingleAsync()).VolumeNumber);
         Assert.Equal(MetadataSourceStatus.Unlinked, (await _mangaContext.Series.Include(m => m.MetadataSource)
             .SingleAsync()).MetadataSource!.Status);
@@ -115,8 +113,8 @@ public class VolumeServiceResolveTests : IDisposable
         _mangaContext.Chapters.Add(new Chapter(manga, "12", null, null));
         await _mangaContext.SaveChangesAsync();
 
-        _mockMangaDexResolver
-            .Setup(r => r.GetChapterToVolumeMapAsync(It.IsAny<Series>(), It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(r => r.GetVolumeMapAsync(It.IsAny<string>(), VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int> { { "1", 1 }, { "12", 2 } });
 
         await Resolve(settings, manga.Key);
@@ -256,13 +254,14 @@ public class VolumeServiceResolveTests : IDisposable
         var library = new FileLibrary(_testRoot, "Test Library");
         _mangaContext.FileLibraries.Add(library);
         var manga = new Series("Test MangaDex Full", "Desc", "url", SeriesReleaseStatus.Continuing, [], [], [], [], library);
+        manga.SourceIds.Add(new SourceId<Series>(manga, "MangaDex", "md-id", null));
         _mangaContext.Series.Add(manga);
         _mangaContext.Chapters.Add(new Chapter(manga, "1", null, "Title 1") { Downloaded = true, FileName = "chap1.cbz" });
         _mangaContext.Chapters.Add(new Chapter(manga, "2", null, "Title 2") { Downloaded = true, FileName = "chap2.cbz" });
         await _mangaContext.SaveChangesAsync();
 
-        var resolver = new Mock<IMangaDexVolumeResolver>();
-        resolver.Setup(r => r.GetChapterToVolumeMapAsync(It.IsAny<Series>(), It.IsAny<CancellationToken>()))
+        var resolver = NewMangaDex();
+        resolver.Setup(r => r.GetVolumeMapAsync(It.IsAny<string>(), VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int> { { "1", 3 }, { "2", 3 } });
 
         await Resolve(settings, manga.Key, resolver.Object);
@@ -278,14 +277,15 @@ public class VolumeServiceResolveTests : IDisposable
         var library = new FileLibrary(_testRoot, "Test Library");
         _mangaContext.FileLibraries.Add(library);
         var manga = new Series("Test MangaDex Partial", "Desc", "url", SeriesReleaseStatus.Continuing, [], [], [], [], library);
+        manga.SourceIds.Add(new SourceId<Series>(manga, "MangaDex", "md-id", null));
         _mangaContext.Series.Add(manga);
         _mangaContext.Chapters.Add(new Chapter(manga, "1", null, "Title 1") { Downloaded = true, FileName = "chap1.cbz" });
         _mangaContext.Chapters.Add(new Chapter(manga, "2", null, "Title 2") { Downloaded = true, FileName = "chap2.cbz" });
         _mangaContext.Chapters.Add(new Chapter(manga, "3", null, "Title 3") { Downloaded = true, FileName = "chap3.cbz" });
         await _mangaContext.SaveChangesAsync();
 
-        var resolver = new Mock<IMangaDexVolumeResolver>();
-        resolver.Setup(r => r.GetChapterToVolumeMapAsync(It.IsAny<Series>(), It.IsAny<CancellationToken>()))
+        var resolver = NewMangaDex();
+        resolver.Setup(r => r.GetVolumeMapAsync(It.IsAny<string>(), VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int> { { "1", 1 }, { "2", 1 } });
 
         await Resolve(settings, manga.Key, resolver.Object);
@@ -488,12 +488,13 @@ public class VolumeServiceResolveTests : IDisposable
         var library = new FileLibrary(_testRoot, "Test Library");
         _mangaContext.FileLibraries.Add(library);
         var manga = new Series("Test Undownloaded Exact", "Desc", "url", SeriesReleaseStatus.Continuing, [], [], [], [], library);
+        manga.SourceIds.Add(new SourceId<Series>(manga, "MangaDex", "md-id", null));
         _mangaContext.Series.Add(manga);
         _mangaContext.Chapters.Add(new Chapter(manga, "1", null, "Title 1") { Downloaded = false });
         await _mangaContext.SaveChangesAsync();
 
-        var resolver = new Mock<IMangaDexVolumeResolver>();
-        resolver.Setup(r => r.GetChapterToVolumeMapAsync(It.IsAny<Series>(), It.IsAny<CancellationToken>()))
+        var resolver = NewMangaDex();
+        resolver.Setup(r => r.GetVolumeMapAsync(It.IsAny<string>(), VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int> { { "1", 3 } });
 
         await Resolve(settings, manga.Key, resolver.Object);
@@ -558,6 +559,7 @@ public class VolumeServiceResolveTests : IDisposable
         var library = new FileLibrary(_testRoot, "Test Library");
         _mangaContext.FileLibraries.Add(library);
         var manga = new Series("Test Exception Fallback", "Desc", "url", SeriesReleaseStatus.Continuing, [], [], [], [], library);
+        manga.SourceIds.Add(new SourceId<Series>(manga, "MangaDex", "md-id", null));
         _mangaContext.Series.Add(manga);
         _mangaContext.Chapters.Add(new Chapter(manga, "1", null, "Title") { Downloaded = true, FileName = "chap1.cbz" });
         await _mangaContext.SaveChangesAsync();
@@ -566,9 +568,9 @@ public class VolumeServiceResolveTests : IDisposable
         Directory.CreateDirectory(mangaDir);
         CreateColorCbz(Path.Combine(mangaDir, "chap1.cbz"));
 
-        var throwingResolver = new Mock<IMangaDexVolumeResolver>();
+        var throwingResolver = NewMangaDex();
         throwingResolver
-            .Setup(r => r.GetChapterToVolumeMapAsync(It.IsAny<Series>(), It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetVolumeMapAsync(It.IsAny<string>(), VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new HttpRequestException("MangaDex unavailable"));
 
         await Resolve(settings, manga.Key, throwingResolver.Object);
@@ -583,6 +585,7 @@ public class VolumeServiceResolveTests : IDisposable
         var library = new FileLibrary(_testRoot, "Test Library");
         _mangaContext.FileLibraries.Add(library);
         var manga = new Series("Test No Match Fallback", "Desc", "url", SeriesReleaseStatus.Continuing, [], [], [], [], library);
+        manga.SourceIds.Add(new SourceId<Series>(manga, "MangaDex", "md-id", null));
         _mangaContext.Series.Add(manga);
         _mangaContext.Chapters.Add(new Chapter(manga, "50", null, "Title") { Downloaded = true, FileName = "chap50.cbz" });
         _mangaContext.Chapters.Add(new Chapter(manga, "51", null, "Title") { Downloaded = true, FileName = "chap51.cbz" });
@@ -594,9 +597,9 @@ public class VolumeServiceResolveTests : IDisposable
         CreateGrayscaleCbz(Path.Combine(mangaDir, "chap51.cbz"));
 
         // MangaDex map is non-empty but contains chapter numbers that don't match ours
-        var resolver = new Mock<IMangaDexVolumeResolver>();
+        var resolver = NewMangaDex();
         resolver
-            .Setup(r => r.GetChapterToVolumeMapAsync(It.IsAny<Series>(), It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetVolumeMapAsync(It.IsAny<string>(), VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int> { ["1"] = 1, ["2"] = 1 });
 
         await Resolve(settings, manga.Key, resolver.Object);
@@ -622,8 +625,8 @@ public class VolumeServiceResolveTests : IDisposable
         _mangaContext.Chapters.Add(new Chapter(manga, "2", null, "Title 2") { Downloaded = true, FileName = "chap2.cbz" });
         await _mangaContext.SaveChangesAsync();
 
-        var resolver = new Mock<IMangaDexVolumeResolver>();
-        resolver.Setup(r => r.GetChapterToVolumeMapAsync(It.IsAny<Series>(), It.IsAny<CancellationToken>()))
+        var resolver = NewMangaDex();
+        resolver.Setup(r => r.GetVolumeMapAsync(It.IsAny<string>(), VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int> { { "1", 1 }, { "2", 1 } });
 
         await Resolve(settings, manga.Key, resolver.Object);
@@ -642,8 +645,8 @@ public class VolumeServiceResolveTests : IDisposable
         _mangaContext.FileLibraries.Add(library);
         var manga = new Series("Test Heuristic Confidence", "Desc", "url", SeriesReleaseStatus.Continuing, [], [], [], [], library);
         // Status remains Unlinked but search returns nothing → heuristic fallback
-        _mockSearchService
-            .Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<MangaDexSearchResult>());
         _mangaContext.Series.Add(manga);
         _mangaContext.Chapters.Add(new Chapter(manga, "1", null, "Title 1") { Downloaded = true, FileName = "chap1.cbz" });
@@ -680,15 +683,15 @@ public class VolumeServiceResolveTests : IDisposable
         await _mangaContext.SaveChangesAsync();
 
         // Decoy wins title (exact) + chapter count; the true entry only matches by AniList id.
-        _mockSearchService
-            .Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<MangaDexSearchResult>
             {
                 new() { MangaDexId = "decoy-uuid", Title = "Berserk", ChapterCount = 1, AniListId = "999" },
                 new() { MangaDexId = "true-uuid", Title = "Berserk Deluxe", ChapterCount = 999, AniListId = "87170" }
             });
-        _mockSearchService
-            .Setup(s => s.GetChapterToVolumeMapAsync("true-uuid", It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.GetVolumeMapAsync("true-uuid", VolumeLanguages.EnglishOnly, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int> { { "1", 1 } });
 
         await Resolve(settings, manga.Key);
@@ -713,14 +716,14 @@ public class VolumeServiceResolveTests : IDisposable
         await _mangaContext.SaveChangesAsync();
 
         // Strong candidate: high title similarity, chapter count matches
-        _mockSearchService
-            .Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<MangaDexSearchResult>
             {
                 new() { MangaDexId = "berserk-uuid", Title = "Berserk", Author = null, ChapterCount = 2 }
             });
-        _mockSearchService
-            .Setup(s => s.GetChapterToVolumeMapAsync("berserk-uuid", It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.GetVolumeMapAsync("berserk-uuid", VolumeLanguages.EnglishOnly, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int> { { "1", 1 }, { "2", 1 } });
 
         await Resolve(settings, manga.Key);
@@ -748,8 +751,8 @@ public class VolumeServiceResolveTests : IDisposable
         await _mangaContext.SaveChangesAsync();
 
         // Return a candidate with very low title similarity
-        _mockSearchService
-            .Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<MangaDexSearchResult>
             {
                 new() { MangaDexId = "some-uuid", Title = "Completely Different Title ABCDEF", Author = null, ChapterCount = 999 }
@@ -781,15 +784,15 @@ public class VolumeServiceResolveTests : IDisposable
             { Downloaded = true, FileName = "chap2.cbz", MetadataConfidence = MetadataConfidence.Manual });
         await _mangaContext.SaveChangesAsync();
 
-        _mockSearchService
-            .Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<MangaDexSearchResult>
             {
                 new() { MangaDexId = "berserk-uuid", Title = "Berserk", Author = null, ChapterCount = 2 }
             });
         // The aggregate covers BOTH chapters, including the manually-pinned one.
-        _mockSearchService
-            .Setup(s => s.GetChapterToVolumeMapAsync("berserk-uuid", It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.GetVolumeMapAsync("berserk-uuid", VolumeLanguages.EnglishOnly, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int> { { "1", 1 }, { "2", 1 } });
 
         await Resolve(settings, manga.Key);
@@ -814,8 +817,8 @@ public class VolumeServiceResolveTests : IDisposable
         await _mangaContext.SaveChangesAsync();
 
         // Two candidates with very close scores (both identical title, same chapter count)
-        _mockSearchService
-            .Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<MangaDexSearchResult>
             {
                 new() { MangaDexId = "candidate-a", Title = "Berserk", Author = null, ChapterCount = 1 },
@@ -843,15 +846,15 @@ public class VolumeServiceResolveTests : IDisposable
         await _mangaContext.SaveChangesAsync();
 
         // Strong match candidate
-        _mockSearchService
-            .Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<MangaDexSearchResult>
             {
                 new() { MangaDexId = "berserk-uuid", Title = "Berserk", Author = null, ChapterCount = 1 }
             });
         // But volume fetch returns empty
-        _mockSearchService
-            .Setup(s => s.GetChapterToVolumeMapAsync("berserk-uuid", It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.GetVolumeMapAsync("berserk-uuid", VolumeLanguages.EnglishOnly, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int>());
 
         await Resolve(settings, manga.Key);
@@ -876,14 +879,14 @@ public class VolumeServiceResolveTests : IDisposable
         _mangaContext.Chapters.Add(new Chapter(manga, "1", null, "Title 1") { Downloaded = true, FileName = "chap1.cbz" });
         await _mangaContext.SaveChangesAsync();
 
-        _mockSearchService
-            .Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<MangaDexSearchResult>
             {
                 new() { MangaDexId = "dandadan-uuid", Title = "Dandadan", Author = null, ChapterCount = 0 }
             });
-        _mockSearchService
-            .Setup(s => s.GetChapterToVolumeMapAsync("dandadan-uuid", It.IsAny<CancellationToken>()))
+        _mockMangaDex
+            .Setup(s => s.GetVolumeMapAsync("dandadan-uuid", VolumeLanguages.EnglishOnly, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, int> { { "1", 1 } });
 
         await Resolve(settings, manga.Key);

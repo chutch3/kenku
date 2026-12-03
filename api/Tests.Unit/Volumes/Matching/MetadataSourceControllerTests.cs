@@ -4,7 +4,7 @@ using API.Jobs;
 using API.Catalog.Dtos;
 using API.Volumes.Matching;
 using API.Volumes.Matching.Dtos;
-using API.Metadata;
+using API.Sources.Manga;
 using API.Sources.AniList;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -33,9 +33,9 @@ public class MetadataSourceControllerTests
         return new SeriesContext(options);
     }
 
-    private MetadataSourceController CreateController(SeriesContext ctx, IMangaDexSearchService? searchService = null)
+    private MetadataSourceController CreateController(SeriesContext ctx, IMangaDex? searchService = null)
     {
-        var mockSearchService = searchService ?? new Mock<IMangaDexSearchService>().Object;
+        var mockSearchService = searchService ?? new Mock<IMangaDex>().Object;
         var controller = new MetadataSourceController(ctx, new SeriesMatcher(mockSearchService, new Mock<IAniListClient>().Object));
         controller.ControllerContext = new ControllerContext
         {
@@ -155,8 +155,8 @@ public class MetadataSourceControllerTests
         ctx.Series.Add(manga);
         await ctx.SaveChangesAsync();
 
-        var mockSearch = new Mock<IMangaDexSearchService>();
-        mockSearch.Setup(s => s.SearchAsync("One Piece", It.IsAny<CancellationToken>()))
+        var mockSearch = new Mock<IMangaDex>();
+        mockSearch.Setup(s => s.SearchCandidatesAsync("One Piece", It.IsAny<CancellationToken>()))
             .ReturnsAsync([
                 new MangaDexSearchResult
                 {

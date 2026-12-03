@@ -5,7 +5,6 @@ using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
 using API.Volumes;
-using API.Metadata;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -115,14 +114,19 @@ public sealed class KenkuApplicationFactory : WebApplicationFactory<Program>
                 UseInMemory<global::API.Schema.DiscoveryContext.DiscoveryContext>(services);
             }
 
-            RouteOutboundHttp<MangaDexVolumeResolver>(services);
-            RouteOutboundHttp<MangaDexSearchService>(services);
             RouteOutboundHttp<WikipediaVolumeResolver>(services);
 
             if (ConnectorHttpRequester is not null)
             {
                 services.RemoveAll<IHttpRequester>();
                 services.AddSingleton(ConnectorHttpRequester);
+            }
+
+            if (OutboundHttpTarget is not null && RateLimit is null)
+            {
+                services.RemoveAll<RateLimitHandler>();
+                services.AddSingleton(sp => new RateLimitHandler(
+                    sp.GetRequiredService<KenkuSettings>(), new HostRewritingHandler(OutboundHttpTarget)));
             }
 
             if (RateLimit is { } rl)

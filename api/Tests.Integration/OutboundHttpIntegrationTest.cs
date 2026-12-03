@@ -36,7 +36,7 @@ public abstract class OutboundHttpIntegrationTest : IAsyncLifetime
         App = new KenkuApplicationFactory
         {
             OutboundHttpTarget = Server.Url!,
-            ConnectorHttpRequester = _connectorHttp,
+            ConnectorHttpRequester = _connectorHttp is null ? null : new MangaDexRoutingRequester(_connectorHttp, Server.Url!),
             PostgresConnectionString = _postgres.GetConnectionString(_dbName),
             ExtraServices = ConfigureServices,
         };
