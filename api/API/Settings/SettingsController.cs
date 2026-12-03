@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using API;
 using API.Library;
-using API.Metadata;
 using API.Platform.Http;
 using API.Torrents;
+using API.Catalog.Metadata;
 using static Microsoft.AspNetCore.Http.StatusCodes;
 // ReSharper disable InconsistentNaming
 

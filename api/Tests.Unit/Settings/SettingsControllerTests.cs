@@ -271,7 +271,7 @@ public class SettingsControllerTests : IDisposable
     [Fact]
     public void SetMetron_PersistsCredentials()
     {
-        CreateController().SetMetron(new API.Metadata.SetMetronRecord { Username = "u", Password = "p" });
+        CreateController().SetMetron(new API.Catalog.Metadata.SetMetronRecord { Username = "u", Password = "p" });
 
         Assert.Equal("u", _settings.MetronUsername);
         Assert.Equal("p", _settings.MetronPassword);

@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
-namespace API.Metadata;
+namespace API.Catalog.Metadata;
 
 /// <summary>Metron (metron.cloud) account credentials for metadata lookups.</summary>
 public record SetMetronRecord

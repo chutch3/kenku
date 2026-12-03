@@ -1,10 +1,10 @@
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog;
 using API.Sources;
 using API.Sources.Comics;
 using API.Sources.Manga;
+using API.Catalog;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;

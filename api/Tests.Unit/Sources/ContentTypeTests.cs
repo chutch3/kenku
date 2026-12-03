@@ -2,12 +2,12 @@ using Moq;
 using Xunit;
 using API;
 using API.Platform.Http;
-using API.Catalog;
 using API.Torrents.Indexers;
 using API.Torrents;
 using API.Sources;
 using API.Sources.Comics;
 using API.Sources.Manga;
+using API.Catalog;
 
 namespace API.Tests.Unit.Sources;
 

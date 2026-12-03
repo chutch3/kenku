@@ -78,9 +78,9 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [HttpGet("Rollup")]
     [ProducesResponseType<List<SeriesRollup>>(Status200OK, "application/json")]
     public async Task<Ok<List<SeriesRollup>>> GetSeriesRollup(
-        [FromServices] Schema.JobsContext.JobsContext jobsContext, [FromServices] API.Catalog.SeriesRollupService rollups)
+        [FromServices] Schema.JobsContext.JobsContext jobsContext, [FromServices] API.Catalog.SeriesService seriesService)
     {
-        return TypedResults.Ok(await rollups.GetAsync(context, jobsContext, actionsContext, HttpContext.RequestAborted));
+        return TypedResults.Ok(await seriesService.GetRollupAsync(context, jobsContext, actionsContext, HttpContext.RequestAborted));
     }
 
     /// <summary>
@@ -112,9 +112,9 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
     public async Task<Results<Ok, NotFound<string>, InternalServerError<string>>> DeleteSeries (string SeriesId,
-        [FromServices] API.Catalog.SeriesLibraryService libraryService, [FromServices] Schema.JobsContext.JobsContext jobsContext)
+        [FromServices] API.Catalog.SeriesService seriesService, [FromServices] Schema.JobsContext.JobsContext jobsContext)
     {
-        if (!await libraryService.DeleteAsync(context, jobsContext, SeriesId, HttpContext.RequestAborted))
+        if (!await seriesService.DeleteAsync(context, jobsContext, SeriesId, HttpContext.RequestAborted))
             return TypedResults.NotFound(nameof(SeriesId));
         return TypedResults.Ok();
     }
@@ -233,11 +233,11 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     [ProducesResponseType<string>(Status500InternalServerError,  "text/plain")]
     public async Task<Results<Ok, NotFound<string>, InternalServerError<string>>> ChangeLibrary(string SeriesId, string LibraryId,
-        [FromServices] API.Catalog.SeriesLibraryService libraryService,
+        [FromServices] API.Catalog.SeriesService seriesService,
         [FromQuery] string? connectorName = null, [FromQuery] string? connectorSeriesId = null, [FromQuery] bool download = false,
         [FromQuery] string? coverUrl = null, [FromQuery] API.Schema.SeriesContext.LibraryLayout? layout = null)
     {
-        (API.Catalog.ChangeLibraryStatus status, string? error) = await libraryService.ChangeLibraryAsync(
+        (API.Catalog.ChangeLibraryStatus status, string? error) = await seriesService.ChangeLibraryAsync(
             context, actionsContext, SeriesId, LibraryId, connectorName, connectorSeriesId, download, HttpContext.RequestAborted, coverUrl, layout);
         return status switch
         {
@@ -292,7 +292,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
     [ProducesResponseType<string>(Status400BadRequest, "text/plain")]
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public async Task<Results<Ok<Sources.Dtos.SourceId<Series>>, BadRequest<string>, NotFound<string>>> RematchSource(
-        string SeriesId, string SourceIdKey, [FromBody] Metadata.RematchSourceRecord requestData,
+        string SeriesId, string SourceIdKey, [FromBody] API.Metadata.RematchSourceRecord requestData,
         [FromServices] API.Catalog.SeriesJobs seriesJobs)
     {
         if (string.IsNullOrWhiteSpace(requestData.IdOnConnectorSite))

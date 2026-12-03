@@ -74,7 +74,7 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 ### A broad overview of where is what:
 
 - `Program.cs`, `StartupTasks.cs`, `ServiceCollectionExtensions.cs`, `ApplicationServiceCollectionExtensions.cs`, `NamedSwaggerGenOptions.cs` Application entry point, startup (migrations, seeding), dependency-injection registration and Swagger configuration
-- `Catalog/` Series, chapters and their endpoints
+- `Catalog/` Series, chapters and their endpoints; `SeriesService` (add, move to library, delete, rollup, metadata refresh); `Covers/` (cover download and cache) and `Metadata/` (enrichment from Metron and MyAnimeList)
 - `Sources/` Finding series outside Kenku: the `SeriesSource` base class, the `Global` aggregator, `SearchController`, and the connectors split into `Manga/` and `Comics/`
 - `Downloads/` The generic download tooling: chapter acquirers for page lists and direct archives, download state, and the download jobs
 - `Torrents/` The whole torrent pipeline: `Indexers/` (Torznab, aggregate search, release selection), `Mylar/` (the Prowlarr sync endpoint), `QBittorrent/`, the torrent acquirer, finalization and completion reconcilers, and the indexer-backed source

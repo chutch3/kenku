@@ -1,11 +1,11 @@
 using API.Schema.SeriesContext;
 using API.Platform;
 using API.Jobs;
-using API.Catalog;
 using API.Downloads;
 using API.Sources;
 using API.Sources.Comics;
 using API.Sources.Manga;
+using API.Catalog;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

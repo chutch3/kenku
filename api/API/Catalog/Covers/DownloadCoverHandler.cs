@@ -4,7 +4,7 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API.Jobs;
 
-namespace API.Catalog;
+namespace API.Catalog.Covers;
 
 /// <summary>Payload for <see cref="DownloadCoverHandler"/>: the series source whose cover to cache;
 /// <paramref name="Refresh"/> re-resolves the cover from the source and replaces the cached copy.</summary>

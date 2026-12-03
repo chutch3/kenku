@@ -3,6 +3,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Platform;
 using API.Jobs;
+using API.Catalog.Covers;
 
 namespace API.Catalog;
 

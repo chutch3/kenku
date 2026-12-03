@@ -1,8 +1,8 @@
 using System.IO.Compression;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog;
 using API.Sources;
+using API.Catalog;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

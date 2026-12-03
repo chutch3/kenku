@@ -1,12 +1,12 @@
 using API.Schema.SeriesContext;
 using API.Schema.SeriesContext.MetadataFetchers;
-using API.Metadata;
 using API.Jobs;
+using API.Catalog.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
 
-namespace API.Tests.Unit.Metadata;
+namespace API.Tests.Unit.Catalog.Metadata;
 
 /// <summary>
 /// The reconciler that replaced the bulk UpdateMetadataWorker: it enqueues a RefreshExternalMetadata job

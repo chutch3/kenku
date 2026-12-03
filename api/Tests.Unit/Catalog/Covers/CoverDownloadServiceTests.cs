@@ -5,14 +5,14 @@ using API.Schema.ActionsContext.Actions;
 using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
-using API.Catalog;
 using API.Sources;
+using API.Catalog.Covers;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Xunit;
 
-namespace API.Tests.Unit.Catalog;
+namespace API.Tests.Unit.Catalog.Covers;
 
 public class CoverDownloadServiceTests : IDisposable
 {

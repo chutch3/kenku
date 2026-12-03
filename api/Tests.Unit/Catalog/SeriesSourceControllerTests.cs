@@ -1,9 +1,9 @@
 using ConnectorDto = API.Sources.Dtos.SeriesSource;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog;
 using API.Sources.Manga;
 using API.Sources;
+using API.Catalog;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

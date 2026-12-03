@@ -1,3 +1,4 @@
+using API.Schema.SeriesContext.MetadataFetchers;
 using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.JobsContext;
@@ -28,10 +29,10 @@ public enum ChangeLibraryStatus
 /// added series is never an empty shell. Deletion is the mirror: the series goes, and so does its
 /// operational residue (outstanding jobs, tagged torrents).
 /// </summary>
-public class SeriesLibraryService(SourceRegistry sources, IJobStore jobStore, IClock clock, SeriesJobs seriesJobs,
-    Jobs.RunningJobRegistry running, IDownloadClient? downloadClient = null)
+public class SeriesService(SourceRegistry sources, IJobStore jobStore, IClock clock, SeriesJobs seriesJobs,
+    Jobs.RunningJobRegistry running, IEnumerable<MetadataFetcher> metadataFetchers, IDownloadClient? downloadClient = null)
 {
-    private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(typeof(SeriesLibraryService));
+    private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(typeof(SeriesService));
 
     /// <summary>
     /// Deletes the series and sweeps what would otherwise outlive it: jobs keyed on the series are
@@ -166,5 +167,77 @@ public class SeriesLibraryService(SourceRegistry sources, IJobStore jobStore, IC
             return (ChangeLibraryStatus.SaveFailed, actionsContextResult.exceptionMessage);
 
         return (ChangeLibraryStatus.Ok, null);
+    }
+
+    /// <summary>
+    /// Refreshes one series' external metadata: runs each of its <see cref="MetadataEntry"/>'s fetcher and
+    /// records the update.
+    /// </summary>
+    public async Task RefreshMetadataAsync(SeriesContext seriesContext, ActionsContext actionsContext, string seriesId, CancellationToken ct)
+    {
+        List<MetadataEntry> entries = await seriesContext.MetadataEntries
+            .Include(e => e.Series)
+            .Where(e => e.SeriesId == seriesId)
+            .ToListAsync(ct);
+
+        Log.DebugFormat("Updating metadata for {0} ({1} entries)...", seriesId, entries.Count);
+
+        foreach (MetadataEntry entry in entries)
+        {
+            if (metadataFetchers.FirstOrDefault(f => f.Name == entry.MetadataFetcherName) is not { } fetcher)
+                continue;
+
+            await fetcher.UpdateMetadata(entry, seriesContext, ct);
+            actionsContext.Actions.Add(new MetadataUpdatedActionRecord(entry.Series, fetcher));
+        }
+
+        if (await seriesContext.Sync(ct, typeof(SeriesService), nameof(RefreshMetadataAsync)) is { success: false } e)
+            Log.ErrorFormat("Failed to save database changes: {0}", e.exceptionMessage);
+        if (await actionsContext.Sync(ct, typeof(SeriesService), "Metadata Updated") is { success: false } ae)
+            Log.ErrorFormat("Failed to save database changes: {0}", ae.exceptionMessage);
+    }
+
+    /// <summary>
+    /// Builds the per-series operational rollup — actual download progress, live job counts (the resource
+    /// key is the series for series-scoped jobs), and the most recent failure — the read model the library
+    /// badge derives its state from.
+    /// </summary>
+    public async Task<List<Dtos.SeriesRollup>> GetRollupAsync(SeriesContext series, JobsContext jobsContext,
+        ActionsContext actionsContext, CancellationToken ct)
+    {
+        List<string> seriesKeys = await series.Series.Select(s => s.Key).ToListAsync(ct);
+
+        var chapterStats = await series.Chapters
+            .Where(c => c.SourceIds.Any(s => s.UseForDownload))
+            .GroupBy(c => c.ParentSeriesId)
+            .Select(g => new { SeriesId = g.Key, Wanted = g.Count(), Downloaded = g.Count(c => c.Downloaded || c.IsBundled) })
+            .ToListAsync(ct);
+
+        // The queue is pruned to a retention window, so loading the live rows is bounded.
+        var jobs = await jobsContext.JobQueue
+            .Where(j => j.ResourceKey != null && j.Status != JobStatus.Succeeded && j.Status != JobStatus.Cancelled)
+            .ToListAsync(ct);
+
+        var lastSyncs = await actionsContext.Actions.OfType<ChaptersRetrievedActionRecord>()
+            .GroupBy(r => r.SeriesId)
+            .Select(g => g.OrderByDescending(r => r.PerformedAt).First())
+            .ToListAsync(ct);
+
+        return seriesKeys.Select(key =>
+        {
+            var chapters = chapterStats.FirstOrDefault(c => c.SeriesId == key);
+            var seriesJobs = jobs.Where(j => j.ResourceKey == key).ToList();
+            var sync = lastSyncs.FirstOrDefault(r => r.SeriesId == key);
+            string? lastError = seriesJobs
+                .Where(j => j.Error != null)
+                .OrderByDescending(j => j.FinishedAt ?? j.StartedAt ?? j.CreatedAt)
+                .Select(j => j.Error)
+                .FirstOrDefault();
+            return new Dtos.SeriesRollup(key, chapters?.Wanted ?? 0, chapters?.Downloaded ?? 0,
+                seriesJobs.Count(j => j.Status == JobStatus.Queued),
+                seriesJobs.Count(j => j.Status == JobStatus.Running),
+                seriesJobs.Count(j => j.Status == JobStatus.NeedsAttention),
+                lastError, sync?.PerformedAt, sync?.ChapterCount);
+        }).ToList();
     }
 }

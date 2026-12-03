@@ -4,9 +4,9 @@ using API.Schema.SeriesContext;
 using API;
 using API.Platform;
 using API.Jobs;
-using API.Catalog;
 using API.Tests.Integration;
 using API.Downloads;
+using API.Catalog;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using JobEntity = API.Schema.JobsContext.Job;
@@ -43,7 +43,7 @@ public class DownloadReconcilerZombieJobTests : IAsyncLifetime
     }
 
     private static async Task<SeriesRollup> RollupFor(IServiceScope scope, string seriesKey) =>
-        (await scope.ServiceProvider.GetRequiredService<SeriesRollupService>().GetAsync(
+        (await scope.ServiceProvider.GetRequiredService<SeriesService>().GetRollupAsync(
             scope.ServiceProvider.GetRequiredService<SeriesContext>(),
             scope.ServiceProvider.GetRequiredService<JobsContext>(),
             scope.ServiceProvider.GetRequiredService<ActionsContext>(), default))

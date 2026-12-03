@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog;
 using API.Torrents;
 using API.Catalog.Dtos;
 using API.Sources.Dtos;
+using API.Catalog;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
