@@ -200,7 +200,7 @@ public class MetadataSourceController : ControllerBase
 
     private static float ScoreCandidate(string query, MangaDexSearchResult candidate, int ourChapterCount, string? ourAuthor, bool hasAuthor)
     {
-        float titleSim = JaroWinkler(Normalize(query), Normalize(candidate.Title));
+        float titleSim = TitleSimilarity.JaroWinkler(Normalize(query), Normalize(candidate.Title));
         float countProx = ChapterCountProximity(ourChapterCount, candidate.ChapterCount);
         float authorMatch = hasAuthor && !string.IsNullOrEmpty(candidate.Author)
             ? (Normalize(candidate.Author!).Contains(Normalize(ourAuthor!)) || Normalize(ourAuthor!).Contains(Normalize(candidate.Author!)) ? 1f : 0f)
@@ -218,7 +218,7 @@ public class MetadataSourceController : ControllerBase
     private static List<string> BuildMatchReasons(string query, MangaDexSearchResult candidate, int ourChapterCount, string? ourAuthor, bool hasAuthor)
     {
         var reasons = new List<string>();
-        float titleSim = JaroWinkler(Normalize(query), Normalize(candidate.Title));
+        float titleSim = TitleSimilarity.JaroWinkler(Normalize(query), Normalize(candidate.Title));
         if (titleSim > 0.9f) reasons.Add("Title is very similar");
         else if (titleSim > 0.7f) reasons.Add("Title is somewhat similar");
 
@@ -238,7 +238,7 @@ public class MetadataSourceController : ControllerBase
 
     private static float ScoreAniListCandidate(string query, AniListSearchResult candidate, int ourChapterCount, string? ourAuthor, bool hasAuthor)
     {
-        float titleSim = JaroWinkler(Normalize(query), Normalize(candidate.Title));
+        float titleSim = TitleSimilarity.JaroWinkler(Normalize(query), Normalize(candidate.Title));
         float countProx = ChapterCountProximity(ourChapterCount, candidate.ChapterCount ?? 0);
         float authorMatch = hasAuthor && !string.IsNullOrEmpty(candidate.Author)
             ? (Normalize(candidate.Author!).Contains(Normalize(ourAuthor!)) || Normalize(ourAuthor!).Contains(Normalize(candidate.Author!)) ? 1f : 0f)
@@ -253,7 +253,7 @@ public class MetadataSourceController : ControllerBase
     private static List<string> BuildAniListMatchReasons(string query, AniListSearchResult candidate, int ourChapterCount, string? ourAuthor, bool hasAuthor)
     {
         var reasons = new List<string>();
-        float titleSim = JaroWinkler(Normalize(query), Normalize(candidate.Title));
+        float titleSim = TitleSimilarity.JaroWinkler(Normalize(query), Normalize(candidate.Title));
         if (titleSim > 0.9f) reasons.Add("Title is very similar");
         else if (titleSim > 0.7f) reasons.Add("Title is somewhat similar");
 
@@ -283,61 +283,4 @@ public class MetadataSourceController : ControllerBase
         => System.Text.RegularExpressions.Regex.Replace(s.ToLowerInvariant(), @"[^\w\s]", "")
             .Trim();
 
-    /// <summary>
-    /// Jaro-Winkler similarity in [0,1].
-    /// </summary>
-    private static float JaroWinkler(string s1, string s2)
-    {
-        if (s1 == s2) return 1f;
-        if (s1.Length == 0 || s2.Length == 0) return 0f;
-
-        int matchWindow = Math.Max(s1.Length, s2.Length) / 2 - 1;
-        if (matchWindow < 0) matchWindow = 0;
-
-        bool[] s1Matched = new bool[s1.Length];
-        bool[] s2Matched = new bool[s2.Length];
-
-        int matches = 0;
-        int transpositions = 0;
-
-        for (int i = 0; i < s1.Length; i++)
-        {
-            int start = Math.Max(0, i - matchWindow);
-            int end = Math.Min(i + matchWindow + 1, s2.Length);
-
-            for (int j = start; j < end; j++)
-            {
-                if (s2Matched[j] || s1[i] != s2[j]) continue;
-                s1Matched[i] = true;
-                s2Matched[j] = true;
-                matches++;
-                break;
-            }
-        }
-
-        if (matches == 0) return 0f;
-
-        int k = 0;
-        for (int i = 0; i < s1.Length; i++)
-        {
-            if (!s1Matched[i]) continue;
-            while (!s2Matched[k]) k++;
-            if (s1[i] != s2[k]) transpositions++;
-            k++;
-        }
-
-        float jaro = ((float)matches / s1.Length
-                      + (float)matches / s2.Length
-                      + ((float)(matches - transpositions / 2) / matches)) / 3f;
-
-        // Winkler prefix bonus
-        int prefixLen = 0;
-        for (int i = 0; i < Math.Min(4, Math.Min(s1.Length, s2.Length)); i++)
-        {
-            if (s1[i] == s2[i]) prefixLen++;
-            else break;
-        }
-
-        return jaro + prefixLen * 0.1f * (1f - jaro);
-    }
 }
