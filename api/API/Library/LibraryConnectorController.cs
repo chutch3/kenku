@@ -64,15 +64,7 @@ public class LibraryConnectorController(LibraryContext context, IEnumerable<ILib
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
     public async Task<Results<Created<string>, UnauthorizedHttpResult, InternalServerError<string>>> CreateKavita ([FromBody]CreateKavitaRecord requestData)
     {
-        EntityEntry<Schema.LibraryContext.LibraryConnectors.LibraryConnector> entityEntry
-            = await context.LibraryConnectors.AddAsync(new(LibraryType.Kavita, requestData.Url, requestData.ApiKey), HttpContext.RequestAborted);
-
-        if (!await TestAsync(entityEntry.Entity))
-            return TypedResults.Unauthorized();
-
-        if(await context.Sync(HttpContext.RequestAborted, GetType(), "Adding Kavita Connector") is { success: false } result)
-            return TypedResults.InternalServerError(result.exceptionMessage);
-        return TypedResults.Created(string.Empty, entityEntry.Entity.Key);
+        return await CreateAsync(LibraryType.Kavita, requestData.Url, requestData.ApiKey);
     }
     
     /// <summary>
@@ -88,15 +80,7 @@ public class LibraryConnectorController(LibraryContext context, IEnumerable<ILib
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
     public async Task<Results<Created<string>, UnauthorizedHttpResult ,InternalServerError<string>>> CreateKomga ([FromBody]CreateKomgaRecord requestData)
     {
-        EntityEntry<Schema.LibraryContext.LibraryConnectors.LibraryConnector> entityEntry
-            = await context.LibraryConnectors.AddAsync(new(LibraryType.Komga, requestData.Url, requestData.ApiKey), HttpContext.RequestAborted);
-        
-        if (!await TestAsync(entityEntry.Entity))
-            return TypedResults.Unauthorized();
-
-        if(await context.Sync(HttpContext.RequestAborted, GetType(), "Adding Komga Connector") is { success: false } result)
-            return TypedResults.InternalServerError(result.exceptionMessage);
-        return TypedResults.Created(string.Empty, entityEntry.Entity.Key);
+        return await CreateAsync(LibraryType.Komga, requestData.Url, requestData.ApiKey);
     }
     
     /// <summary>
@@ -118,6 +102,19 @@ public class LibraryConnectorController(LibraryContext context, IEnumerable<ILib
         if(await context.Sync(HttpContext.RequestAborted, GetType(), System.Reflection.MethodBase.GetCurrentMethod()?.Name) is { success: false } result)
             return TypedResults.InternalServerError(result.exceptionMessage);
         return TypedResults.Ok();
+    }
+
+    private async Task<Results<Created<string>, UnauthorizedHttpResult, InternalServerError<string>>> CreateAsync(LibraryType type, string url, string apiKey)
+    {
+        EntityEntry<Schema.LibraryContext.LibraryConnectors.LibraryConnector> entityEntry
+            = await context.LibraryConnectors.AddAsync(new(type, url, apiKey), HttpContext.RequestAborted);
+
+        if (!await TestAsync(entityEntry.Entity))
+            return TypedResults.Unauthorized();
+
+        if(await context.Sync(HttpContext.RequestAborted, GetType(), $"Adding {type} Connector") is { success: false } result)
+            return TypedResults.InternalServerError(result.exceptionMessage);
+        return TypedResults.Created(string.Empty, entityEntry.Entity.Key);
     }
 
     private Task<bool> TestAsync(Schema.LibraryContext.LibraryConnectors.LibraryConnector connector) =>

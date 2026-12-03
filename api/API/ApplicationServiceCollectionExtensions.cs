@@ -136,7 +136,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ChapterFilePlacementService>();
         services.AddScoped<CleanupService>();
         services.AddScoped<CoverDownloadService>();
-        services.AddScoped<DataMoveService>();
+        services.AddScoped<LibraryService>();
         services.AddScoped<DownloadStateService>();
         services.AddScoped<MetadataRefreshService>();
         services.AddScoped<SeriesChapterSyncService>();
