@@ -14,8 +14,11 @@ public class Global : SeriesSource
         _serviceProvider = serviceProvider;
     }
 
-    private IEnumerable<SeriesSource> GetConnectors() =>
-        _serviceProvider.GetServices<SeriesSource>().Where(c => c.Name != "Global");
+    private SourceRegistry Registry => _serviceProvider.GetRequiredService<SourceRegistry>();
+
+    private IEnumerable<SeriesSource> GetConnectors() => Registry.All.Where(c => c.Name != "Global");
+
+    private SeriesSource? FindConnector(string name) => Registry.Find(name) is { } source && source != this ? source : null;
 
     public override AcquisitionKind Kind => AcquisitionKind.ImageList;
 
@@ -74,14 +77,14 @@ public class Global : SeriesSource
     public override async Task<(Chapter, SourceId<Chapter>)[]> GetChapters(SourceId<Series> seriesId,
         string? language = null)
     {
-        SeriesSource? seriesSource = GetConnectors().FirstOrDefault(c => c.Name.Equals(seriesId.SeriesSourceName, StringComparison.InvariantCultureIgnoreCase));
+        SeriesSource? seriesSource = FindConnector(seriesId.SeriesSourceName);
         if (seriesSource is null) return [];
         return await seriesSource.GetChapters(seriesId, language);
     }
 
     internal override async Task<string[]> GetChapterImageUrls(SourceId<Chapter> chapterId)
     {
-        SeriesSource? seriesSource = GetConnectors().FirstOrDefault(c => c.Name.Equals(chapterId.SeriesSourceName, StringComparison.InvariantCultureIgnoreCase));
+        SeriesSource? seriesSource = FindConnector(chapterId.SeriesSourceName);
         if (seriesSource is null) return [];
         return await seriesSource.GetChapterImageUrls(chapterId);
     }

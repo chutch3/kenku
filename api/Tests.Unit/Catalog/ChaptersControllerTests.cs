@@ -42,7 +42,7 @@ public class ChaptersControllerTests: IDisposable
         connectors ??= Enumerable.Empty<API.Sources.SeriesSource>();
         var mockThumbnailService = new Mock<API.Catalog.IChapterThumbnailService>();
 
-        var controller = new ChaptersController(ctx, testSettings, connectors, mockThumbnailService.Object);
+        var controller = new ChaptersController(ctx, testSettings, new SourceRegistry(connectors), mockThumbnailService.Object);
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()

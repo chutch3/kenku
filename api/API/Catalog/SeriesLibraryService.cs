@@ -28,7 +28,7 @@ public enum ChangeLibraryStatus
 /// added series is never an empty shell. Deletion is the mirror: the series goes, and so does its
 /// operational residue (outstanding jobs, tagged torrents).
 /// </summary>
-public class SeriesLibraryService(IEnumerable<SeriesSource> connectors, IJobStore jobStore, IClock clock, SeriesJobs seriesJobs,
+public class SeriesLibraryService(SourceRegistry sources, IJobStore jobStore, IClock clock, SeriesJobs seriesJobs,
     Jobs.RunningJobRegistry running, IDownloadClient? downloadClient = null)
 {
     private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(typeof(SeriesLibraryService));
@@ -47,7 +47,7 @@ public class SeriesLibraryService(IEnumerable<SeriesSource> connectors, IJobStor
 
         // Only torrent-kind sources tag the download client, and each Remove is an HTTP round-trip —
         // sweeping every scrape/archive chapter made deleting a long series take minutes.
-        List<string> torrentConnectorNames = connectors
+        List<string> torrentConnectorNames = sources.All
             .Where(c => c.Kind == AcquisitionKind.Torrent).Select(c => c.Name.ToLower()).ToList();
         List<string> torrentTags = await context.ChapterSourceIds
             .Where(id => id.Obj.ParentSeriesId == seriesId && torrentConnectorNames.Contains(id.SeriesSourceName.ToLower()))
@@ -96,7 +96,7 @@ public class SeriesLibraryService(IEnumerable<SeriesSource> connectors, IJobStor
             if (string.IsNullOrWhiteSpace(connectorName) || string.IsNullOrWhiteSpace(connectorSeriesId))
                 return (ChangeLibraryStatus.SeriesNotFound, null);
 
-            if (connectors.FirstOrDefault(c => c.Name.Equals(connectorName, StringComparison.InvariantCultureIgnoreCase)) is not { } connector)
+            if (sources.Find(connectorName) is not { } connector)
                 return (ChangeLibraryStatus.ConnectorNotFound, null);
 
             if (await connector.GetSeriesFromId(connectorSeriesId) is not ({ } m, { } id))

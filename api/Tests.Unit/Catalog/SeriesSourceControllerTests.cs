@@ -3,6 +3,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Catalog;
 using API.Sources.Manga;
+using API.Sources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -33,7 +34,7 @@ public class SeriesSourceControllerTests
 
     private SeriesSourceController CreateController(SeriesContext ctx, IEnumerable<SeriesSourceImpl> connectors, KenkuSettings settings)
     {
-        var controller = new SeriesSourceController(ctx, connectors, settings);
+        var controller = new SeriesSourceController(ctx, new SourceRegistry(connectors), settings);
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()

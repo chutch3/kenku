@@ -32,7 +32,7 @@ public class GlobalTests
         services.AddSingleton(Connector(settings, "WeebCentral", ContentType.Manga, API.Sources.AcquisitionKind.ImageList, "Manga hit").Object);
         services.AddSingleton(Connector(settings, "GetComics", ContentType.Comic, API.Sources.AcquisitionKind.DirectArchive, "Comic hit").Object);
         services.AddSingleton(Connector(settings, "Indexers", ContentType.Comic, API.Sources.AcquisitionKind.Torrent, "Torrent hit").Object);
-        var global = new Global(settings, services.BuildServiceProvider());
+        var global = new Global(settings, services.AddSingleton<SourceRegistry>().BuildServiceProvider());
 
         var mangaOnly = await global.SearchSeriesScoped("q", ContentType.Manga, includeTorrents: false);
         var comicsNoTorrents = await global.SearchSeriesScoped("q", ContentType.Comic, includeTorrents: false);
@@ -54,7 +54,7 @@ public class GlobalTests
         broken.Setup(c => c.SearchSeries(It.IsAny<string>())).ThrowsAsync(new HttpRequestException("captcha_required"));
         services.AddSingleton(broken.Object);
         services.AddSingleton(Connector(settings, "WeebCentral", ContentType.Manga, API.Sources.AcquisitionKind.ImageList, "Manga hit").Object);
-        var global = new Global(settings, services.BuildServiceProvider());
+        var global = new Global(settings, services.AddSingleton<SourceRegistry>().BuildServiceProvider());
 
         var results = await global.SearchSeriesScoped("q", null, includeTorrents: true);
 
@@ -84,7 +84,7 @@ public class GlobalTests
         services.AddSingleton(mockItConnector.Object);
         services.AddSingleton(mockEnConnector.Object);
 
-        var sp = services.BuildServiceProvider();
+        var sp = services.AddSingleton<SourceRegistry>().BuildServiceProvider();
         var global = new Global(settings, sp);
 
         var results = await global.SearchSeries("Dan Da Dan");

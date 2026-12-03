@@ -36,7 +36,7 @@ public class ContentTypeTests
     {
         var http = new Mock<IHttpRequester>().Object;
         var controller = new SeriesSourceController(null!,
-            [new ComicHubFree(Settings, http), new WeebCentral(Settings, http)], Settings);
+            new SourceRegistry([new ComicHubFree(Settings, http), new WeebCentral(Settings, http)]), Settings);
 
         var result = controller.GetConnectors();
 

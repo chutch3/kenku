@@ -23,7 +23,7 @@ public enum CoverOutcome
 /// the logic formerly in DownloadCoverFromSourceWorker. Idempotent: a cover already in the cache is not
 /// fetched again unless the download is a refresh.
 /// </summary>
-public class CoverDownloadService(IEnumerable<SeriesSource> connectors, KenkuSettings settings)
+public class CoverDownloadService(SourceRegistry sources, KenkuSettings settings)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(CoverDownloadService));
 
@@ -39,8 +39,7 @@ public class CoverDownloadService(IEnumerable<SeriesSource> connectors, KenkuSet
             return CoverOutcome.SourceMissing;
         }
 
-        SeriesSource? seriesSource = connectors.FirstOrDefault(c =>
-            c.Name.Equals(mangaConnectorId.SeriesSourceName, StringComparison.InvariantCultureIgnoreCase));
+        SeriesSource? seriesSource = sources.Find(mangaConnectorId.SeriesSourceName);
         if (seriesSource is null)
         {
             Log.Error($"Could not get SeriesSource for {mangaConnectorId.SeriesSourceName}.");

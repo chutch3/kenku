@@ -6,6 +6,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
 using API.Catalog;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
@@ -72,7 +73,7 @@ public class CoverDownloadServiceTests : IDisposable
         var mcId = await SeedSource();
         var connector = ConnectorServingJpeg();
 
-        await new CoverDownloadService([connector], _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None);
+        await new CoverDownloadService(new SourceRegistry([connector]), _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None);
 
         var series = await _seriesContext.Series.FirstAsync();
         Assert.NotNull(series.CoverFileNameInCache);
@@ -85,7 +86,7 @@ public class CoverDownloadServiceTests : IDisposable
     {
         var connector = ConnectorServingJpeg();
 
-        await new CoverDownloadService([connector], _settings).DownloadAsync(_seriesContext, _actionsContext, "missing-key", CancellationToken.None);
+        await new CoverDownloadService(new SourceRegistry([connector]), _settings).DownloadAsync(_seriesContext, _actionsContext, "missing-key", CancellationToken.None);
 
         Assert.Empty(await _actionsContext.Actions.ToListAsync());
     }
@@ -97,7 +98,7 @@ public class CoverDownloadServiceTests : IDisposable
         var mcId = await SeedSource(coverUrl: "");
         var connector = ConnectorServingJpeg();
 
-        await new CoverDownloadService([connector], _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None);
+        await new CoverDownloadService(new SourceRegistry([connector]), _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None);
 
         Assert.Null((await _seriesContext.Series.FirstAsync()).CoverFileNameInCache);
         Assert.Empty(await _actionsContext.Actions.ToListAsync());
@@ -108,7 +109,7 @@ public class CoverDownloadServiceTests : IDisposable
     {
         var mcId = await SeedSource();
 
-        await new CoverDownloadService([], _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None);
+        await new CoverDownloadService(new SourceRegistry([]), _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None);
 
         Assert.Null((await _seriesContext.Series.FirstAsync()).CoverFileNameInCache);
         Assert.Empty(await _actionsContext.Actions.ToListAsync());
@@ -122,7 +123,7 @@ public class CoverDownloadServiceTests : IDisposable
 
     private async Task<string> CachedCoverPath(SourceId<Series> mcId)
     {
-        await new CoverDownloadService([ConnectorServingJpeg()], _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None);
+        await new CoverDownloadService(new SourceRegistry([ConnectorServingJpeg()]), _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None);
         return Path.Join(_settings.CoverImageCacheOriginal, (await _seriesContext.Series.FirstAsync()).CoverFileNameInCache);
     }
 
@@ -133,7 +134,7 @@ public class CoverDownloadServiceTests : IDisposable
         string oldFile = await CachedCoverPath(mcId);
         var connector = ConnectorServingJpeg(_ => SourceAnswers("https://new.example/cover.jpg"));
 
-        await new CoverDownloadService([connector], _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None, refresh: true);
+        await new CoverDownloadService(new SourceRegistry([connector]), _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None, refresh: true);
 
         var series = await _seriesContext.Series.FirstAsync();
         Assert.Equal("https://new.example/cover.jpg", series.CoverUrl);
@@ -150,7 +151,7 @@ public class CoverDownloadServiceTests : IDisposable
         await File.WriteAllBytesAsync(cached, [1, 2, 3]);
         var connector = ConnectorServingJpeg(_ => SourceAnswers("https://example.com/img/cover.png"));
 
-        await new CoverDownloadService([connector], _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None, refresh: true);
+        await new CoverDownloadService(new SourceRegistry([connector]), _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None, refresh: true);
 
         Assert.Equal(TestImages.Jpeg(), await File.ReadAllBytesAsync(cached));
     }
@@ -166,7 +167,7 @@ public class CoverDownloadServiceTests : IDisposable
         await File.WriteAllBytesAsync(cached, [1, 2, 3]);
         var connector = ConnectorServingJpeg(_ => SourceAnswers("https://new.example/cover.jpg"));
 
-        await new CoverDownloadService([connector], _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None, refresh: true);
+        await new CoverDownloadService(new SourceRegistry([connector]), _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None, refresh: true);
 
         Assert.Equal("https://example.com/img/mine.png", (await _seriesContext.Series.FirstAsync()).CoverUrl);
         Assert.Equal(TestImages.Jpeg(), await File.ReadAllBytesAsync(cached));
@@ -180,7 +181,7 @@ public class CoverDownloadServiceTests : IDisposable
         await File.WriteAllBytesAsync(cached, [1, 2, 3]);
         var connector = ConnectorServingJpeg(_ => throw new HttpRequestException("site down"));
 
-        CoverOutcome outcome = await new CoverDownloadService([connector], _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None, refresh: true);
+        CoverOutcome outcome = await new CoverDownloadService(new SourceRegistry([connector]), _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None, refresh: true);
 
         Assert.Equal(CoverOutcome.Cached, outcome);
         Assert.Equal(TestImages.Jpeg(), await File.ReadAllBytesAsync(cached));
@@ -193,7 +194,7 @@ public class CoverDownloadServiceTests : IDisposable
         string cached = await CachedCoverPath(mcId);
         _coverRequests = 0;
 
-        await new CoverDownloadService([ConnectorServingJpeg()], _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None);
+        await new CoverDownloadService(new SourceRegistry([ConnectorServingJpeg()]), _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None);
 
         Assert.Equal(0, _coverRequests);
         Assert.Equal(cached, Path.Join(_settings.CoverImageCacheOriginal, (await _seriesContext.Series.FirstAsync()).CoverFileNameInCache));
@@ -207,7 +208,7 @@ public class CoverDownloadServiceTests : IDisposable
         _served = TestImages.Placeholder();
         var connector = ConnectorServingJpeg(_ => SourceAnswers("https://example.com/img/cover.png"));
 
-        await new CoverDownloadService([connector], _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None, refresh: true);
+        await new CoverDownloadService(new SourceRegistry([connector]), _settings).DownloadAsync(_seriesContext, _actionsContext, mcId.Key, CancellationToken.None, refresh: true);
 
         string newFile = Path.Join(_settings.CoverImageCacheOriginal, (await _seriesContext.Series.FirstAsync()).CoverFileNameInCache);
         Assert.NotEqual(oldFile, newFile);

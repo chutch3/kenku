@@ -34,7 +34,7 @@ public class SearchControllerTests
         Func<string, string, (SchemaSeries, SchemaConnectorId)?>? connectorLookup = null)
     {
         var connectors = Enumerable.Empty<API.Sources.SeriesSource>();
-        var controller = new SearchController(ctx, connectors, connectorLookup ?? ((_, _) => null));
+        var controller = new SearchController(ctx, new SourceRegistry(connectors), connectorLookup ?? ((_, _) => null));
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()
@@ -67,7 +67,7 @@ public class SearchControllerTests
         var manga = MakeTestSeries("I Am a Hero");
         var connectorId = MakeConnectorId(manga, "MangaDex", "ff5ef336");
         var settings = new KenkuSettings { AppData = Path.Combine(Path.GetTempPath(), "kenku-search-" + Guid.NewGuid().ToString("N")) };
-        var controller = new SearchController(ctx, [new FakeGlobalConnector(settings, (manga, connectorId))])
+        var controller = new SearchController(ctx, new SourceRegistry([new FakeGlobalConnector(settings, (manga, connectorId))]))
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
         };
@@ -166,7 +166,7 @@ public class SearchControllerTests
         // Enabled is true by default, and Name is set in constructor.
 
         var connectors = new[] { mockConnector.Object };
-        var controller = new SearchController(ctx, connectors);
+        var controller = new SearchController(ctx, new SourceRegistry(connectors));
         controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
         var result = await controller.SearchSeries("MangaDex", "one punch man");
@@ -197,9 +197,9 @@ public class SearchControllerTests
         var services = new ServiceCollection();
         services.AddSingleton(mangaSource.Object);
         services.AddSingleton(torrentSource.Object);
-        var global = new Global(settings, services.BuildServiceProvider());
+        var global = new Global(settings, services.AddSingleton<SourceRegistry>().BuildServiceProvider());
 
-        var controller = new SearchController(ctx, [global, mangaSource.Object, torrentSource.Object]);
+        var controller = new SearchController(ctx, new SourceRegistry([global, mangaSource.Object, torrentSource.Object]));
         controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
         var result = await controller.SearchSeries("Global", "q", ContentType.Manga, includeTorrents: false);
@@ -232,9 +232,9 @@ public class SearchControllerTests
         var services = new ServiceCollection();
         services.AddSingleton(weeb.Object);
         services.AddSingleton(dex.Object);
-        var global = new Global(settings, services.BuildServiceProvider());
+        var global = new Global(settings, services.AddSingleton<SourceRegistry>().BuildServiceProvider());
 
-        var controller = new SearchController(ctx, [global, weeb.Object, dex.Object]);
+        var controller = new SearchController(ctx, new SourceRegistry([global, weeb.Object, dex.Object]));
         controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
         var result = await controller.SearchSeries("Global", "naruto");
@@ -269,9 +269,9 @@ public class SearchControllerTests
         var services = new ServiceCollection();
         services.AddSingleton(english.Object);
         services.AddSingleton(italian.Object);
-        var global = new Global(settings, services.BuildServiceProvider());
+        var global = new Global(settings, services.AddSingleton<SourceRegistry>().BuildServiceProvider());
 
-        var controller = new SearchController(ctx, [global, english.Object, italian.Object]);
+        var controller = new SearchController(ctx, new SourceRegistry([global, english.Object, italian.Object]));
         controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
         var result = await controller.SearchSeries("Global", "q", ContentType.Manga);
@@ -289,7 +289,7 @@ public class SearchControllerTests
         torrentSource.Setup(c => c.ContentType).Returns(ContentType.Comic);
         torrentSource.Setup(c => c.Kind).Returns(AcquisitionKind.Torrent);
 
-        var controller = new SearchController(ctx, [torrentSource.Object]);
+        var controller = new SearchController(ctx, new SourceRegistry([torrentSource.Object]));
         controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
         var result = await controller.SearchSeries("Indexers", "q", ContentType.Comic, includeTorrents: false);
@@ -346,7 +346,7 @@ public class SearchControllerTests
         // We need to inject the mock connector. The CreateController helper doesn't support it well currently.
         // Let's manually create it.
         var connectors = new[] { mockConnector.Object };
-        var searchController = new SearchController(ctx, connectors, null);
+        var searchController = new SearchController(ctx, new SourceRegistry(connectors), null);
         searchController.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
         var result = await searchController.SearchSeries("MangaDex", "One Piece");
@@ -359,7 +359,7 @@ public class SearchControllerTests
     }
 
     private static SearchController ConnectorController(SeriesContext ctx, API.Sources.SeriesSource connector) =>
-        new(ctx, [connector]) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+        new(ctx, new SourceRegistry([connector])) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
 
     [Fact]
     public async Task GetChaptersFromConnector_PreviewsTheLiveChapterList_WithoutSaving()

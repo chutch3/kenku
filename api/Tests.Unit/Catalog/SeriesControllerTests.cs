@@ -5,6 +5,7 @@ using API.Platform;
 using API.Jobs;
 using API.Catalog;
 using API.Catalog.Dtos;
+using API.Sources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +23,7 @@ public class SeriesControllerTests
         var settings = new KenkuSettings();
         var store = new InMemoryJobStore();
         var clock = new SystemClock();
-        return new API.Catalog.SeriesLibraryService(connectors, store, clock, new SeriesJobs(store, clock, settings),
+        return new API.Catalog.SeriesLibraryService(new SourceRegistry(connectors), store, clock, new SeriesJobs(store, clock, settings),
             new RunningJobRegistry());
     }
 
@@ -44,7 +45,7 @@ public class SeriesControllerTests
     {
         var settings = new KenkuSettings { AppData = Path.GetTempPath() };
         var connectorsList = connectors ?? Enumerable.Empty<API.Sources.SeriesSource>();
-        var controller = new SeriesController(ctx, actionsCtx, settings, connectorsList);
+        var controller = new SeriesController(ctx, actionsCtx, settings, new SourceRegistry(connectorsList));
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()

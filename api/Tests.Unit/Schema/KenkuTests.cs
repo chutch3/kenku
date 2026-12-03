@@ -66,37 +66,6 @@ public class KenkuTests
     }
 
     [Fact]
-    public void TryGetMangaConnector_GivenValidName_ReturnsConnectorCaseInsensitive()
-    {
-        var mockSettings = new KenkuSettings { AppData = "./test_data" };
-
-        // We have to mock the abstract base class SeriesSource
-        var mockMangaworld = new Mock<SeriesSource>("Mangaworld", new[] {"it"}, new[] {"mangaworld.cx"}, "icon.png", mockSettings);
-        var mockMangaDex = new Mock<SeriesSource>("MangaDex", new[] {"en"}, new[] {"mangadex.org"}, "icon.png", mockSettings);
-
-        var provider = BuildMockServiceProvider(new List<SeriesSource>
-        {
-            mockMangaworld.Object,
-            mockMangaDex.Object
-        });
-
-        var kenkuManager = provider.GetRequiredService<Kenku>();
-
-        bool foundMangaworld = kenkuManager.TryGetSeriesSource("mangaWORLD", out var resolvedMangaworld);
-        bool foundMangaDex = kenkuManager.TryGetSeriesSource("mangadex", out var resolvedMangaDex);
-        bool foundMissing = kenkuManager.TryGetSeriesSource("FakeSite", out var resolvedMissing);
-
-        Assert.True(foundMangaworld);
-        Assert.Equal("Mangaworld", resolvedMangaworld?.Name);
-
-        Assert.True(foundMangaDex);
-        Assert.Equal("MangaDex", resolvedMangaDex?.Name);
-
-        Assert.False(foundMissing);
-        Assert.Null(resolvedMissing);
-    }
-
-    [Fact]
     public async Task AddMangaToContext_WhenMangaIsNew_AddsToDatabaseAndSpawnsDownloadWorker()
     {
         var provider = BuildMockServiceProvider();

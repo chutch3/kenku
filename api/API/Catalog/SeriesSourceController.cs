@@ -14,7 +14,7 @@ namespace API.Catalog;
 [ApiVersion(2)]
 [ApiController]
 [Route("v{v:apiVersion}/[controller]")]
-public class SeriesSourceController(SeriesContext context, IEnumerable<SeriesSourceImpl> connectors, KenkuSettings settings) : ControllerBase
+public class SeriesSourceController(SeriesContext context, SourceRegistry sources, KenkuSettings settings) : ControllerBase
 {
     /// <summary>
     /// Get all <see cref="API.Sources.SeriesSource"/> (Scanlation-Sites)
@@ -24,7 +24,7 @@ public class SeriesSourceController(SeriesContext context, IEnumerable<SeriesSou
     [ProducesResponseType<List<Sources.Dtos.SeriesSource>>(Status200OK, "application/json")]
     public Ok<List<Sources.Dtos.SeriesSource>> GetConnectors()
     {
-        return TypedResults.Ok(connectors
+        return TypedResults.Ok(sources.All
             .Select(ToDto)
             .ToList());
     }
@@ -40,7 +40,7 @@ public class SeriesSourceController(SeriesContext context, IEnumerable<SeriesSou
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public Results<Ok<Sources.Dtos.SeriesSource>, NotFound<string>> GetConnector(string SeriesSourceName)
     {
-        if (connectors.FirstOrDefault(c => c.Name.Equals(SeriesSourceName, StringComparison.InvariantCultureIgnoreCase)) is not { } connector)
+        if (sources.Find(SeriesSourceName) is not { } connector)
             return TypedResults.NotFound(nameof(SeriesSourceName));
         
         return TypedResults.Ok(ToDto(connector));
@@ -54,7 +54,7 @@ public class SeriesSourceController(SeriesContext context, IEnumerable<SeriesSou
     [ProducesResponseType<List<Sources.Dtos.SeriesSource>>(Status200OK, "application/json")]
     public Ok<List<Sources.Dtos.SeriesSource>> GetEnabledConnectors(bool Enabled)
     {
-        return TypedResults.Ok(connectors
+        return TypedResults.Ok(sources.All
             .Where(c => c.Enabled == Enabled)
             .Select(ToDto)
             .ToList());
@@ -73,7 +73,7 @@ public class SeriesSourceController(SeriesContext context, IEnumerable<SeriesSou
     [ProducesResponseType<string>(Status404NotFound, "text/plain")]
     public Results<Ok, NotFound<string>> SetEnabled(string SeriesSourceName, bool Enabled)
     {
-        if (connectors.FirstOrDefault(c => c.Name.Equals(SeriesSourceName, StringComparison.InvariantCultureIgnoreCase)) is not { } connector)
+        if (sources.Find(SeriesSourceName) is not { } connector)
             return TypedResults.NotFound(nameof(SeriesSourceName));
         
         connector.Enabled = Enabled;

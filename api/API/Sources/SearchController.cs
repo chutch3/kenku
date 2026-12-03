@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using SeriesSourceImpl = API.Sources.SeriesSource;
 using API.Schema.SeriesContext;
 using API;
 using API.Catalog;
@@ -21,7 +20,7 @@ namespace API.Sources;
 [Route("v{v:apiVersion}/[controller]")]
 public class SearchController(
     SeriesContext context,
-    IEnumerable<SeriesSourceImpl> connectors,
+    SourceRegistry sources,
     Func<string, string, (Series, Schema.SeriesContext.SourceId<Series>)?>? connectorLookup = null)
     : ControllerBase
 {
@@ -30,7 +29,7 @@ public class SearchController(
         if (connectorLookup is not null)
             return connectorLookup(connectorName, mangaIdOnSite);
 
-        if (connectors.FirstOrDefault(c => c.Name.Equals(connectorName, StringComparison.InvariantCultureIgnoreCase)) is not { } connector)
+        if (sources.Find(connectorName) is not { } connector)
             return null;
         return await connector.GetSeriesFromId(mangaIdOnSite);
     }
@@ -53,7 +52,7 @@ public class SearchController(
         string SeriesSourceName, string Query,
         [FromQuery] ContentType? contentType = null, [FromQuery] bool includeTorrents = true)
     {
-        if (connectors.FirstOrDefault(c => c.Name.Equals(SeriesSourceName, StringComparison.InvariantCultureIgnoreCase)) is not { } connector)
+        if (sources.Find(SeriesSourceName) is not { } connector)
             return TypedResults.NotFound(nameof(SeriesSourceName));
         if (!connector.Enabled)
             return TypedResults.StatusCode(Status412PreconditionFailed);
@@ -121,7 +120,7 @@ public class SearchController(
     public async Task<Results<Ok<List<ChapterPreview>>, NotFound<string>, InternalServerError<string>>> GetChaptersFromConnector(
         string SeriesSourceName, [FromQuery] string ConnectorSeriesId, [FromServices] KenkuSettings settings)
     {
-        if (connectors.FirstOrDefault(c => c.Name.Equals(SeriesSourceName, StringComparison.InvariantCultureIgnoreCase)) is not { } connector)
+        if (sources.Find(SeriesSourceName) is not { } connector)
             return TypedResults.NotFound(nameof(SeriesSourceName));
         if (await LookupFromConnector(SeriesSourceName, ConnectorSeriesId) is not ({ } _, { } id))
             return TypedResults.NotFound(nameof(ConnectorSeriesId));
@@ -154,7 +153,7 @@ public class SearchController(
         [FromQuery] string url, [FromServices] API.Catalog.SeriesJobs seriesJobs)
     {
         url = url.Trim('"', '\'', ' '); // Trim extraneous values
-        if (connectors.FirstOrDefault(c => c.Name.Equals("Global", StringComparison.InvariantCultureIgnoreCase)) is not { } connector)
+        if (sources.Find("Global") is not { } connector)
             return TypedResults.InternalServerError("Could not find Global Connector.");
 
         if (await connector.GetSeriesFromUrl(url) is not ({ } m, not null) manga)

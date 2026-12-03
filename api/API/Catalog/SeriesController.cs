@@ -20,7 +20,6 @@ using Author = API.Catalog.Dtos.Author;
 using Chapter = API.Schema.SeriesContext.Chapter;
 using Link = API.Catalog.Dtos.Link;
 using Series = API.Catalog.Dtos.Series;
-using SeriesSourceImpl = API.Sources.SeriesSource;
 
 // ReSharper disable InconsistentNaming
 
@@ -29,7 +28,7 @@ namespace API.Catalog;
 [ApiVersion(2)]
 [ApiController]
 [Route("v{v:apiVersion}/[controller]")]
-public class SeriesController(SeriesContext context, ActionsContext actionsContext, KenkuSettings settings, IEnumerable<SeriesSourceImpl> connectors) : ControllerBase
+public class SeriesController(SeriesContext context, ActionsContext actionsContext, KenkuSettings settings, SourceRegistry sources) : ControllerBase
 {
     
     /// <summary>
@@ -343,7 +342,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
                 .Include(m => m.SourceIds.Where(mId => mId.SeriesSourceName == SeriesSourceName))
                 .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
-        if(!connectors.Any(c => c.Name.Equals(SeriesSourceName, StringComparison.InvariantCultureIgnoreCase)))
+        if(!sources.Contains(SeriesSourceName))
             return TypedResults.NotFound(nameof(SeriesSourceName));
 
         if (manga.SourceIds.FirstOrDefault(mId => mId.SeriesSourceName == SeriesSourceName) is not { } mcId)
@@ -392,7 +391,7 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
         if (await context.Series.FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
 
-        return await new SearchController(context, connectors).SearchSeries(SeriesSourceName, manga.Name);
+        return await new SearchController(context, sources).SearchSeries(SeriesSourceName, manga.Name);
     }
     
     /// <summary>

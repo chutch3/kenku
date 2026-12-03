@@ -5,6 +5,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Platform.Http;
 using API.Catalog;
+using API.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -37,7 +38,7 @@ public class DownloadCoverHandlerTests : IDisposable
         ServiceCollection services = new();
         services.AddDbContext<SeriesContext>(o => o.UseInMemoryDatabase(seriesDb));
         services.AddDbContext<ActionsContext>(o => o.UseInMemoryDatabase(actionsDb));
-        services.AddSingleton(new CoverDownloadService([connector], settings));
+        services.AddSingleton(new CoverDownloadService(new SourceRegistry([connector]), settings));
         await using ServiceProvider provider = services.BuildServiceProvider();
 
         string sourceKey;

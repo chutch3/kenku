@@ -1,3 +1,4 @@
+using API.Sources;
 using API.Schema.SeriesContext;
 using API;
 using API.Library.Volumes;
@@ -13,7 +14,6 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using static Microsoft.AspNetCore.Http.StatusCodes;
 using Chapter = API.Catalog.Dtos.Chapter;
-using SeriesSourceImpl = API.Sources.SeriesSource;
 
 
 // ReSharper disable InconsistentNaming
@@ -23,7 +23,7 @@ namespace API.Catalog;
 [ApiVersion(2)]
 [ApiController]
 [Route("v{v:apiVersion}/[controller]")]
-public class ChaptersController(SeriesContext context, KenkuSettings settings, IEnumerable<SeriesSourceImpl> connectors, IChapterThumbnailService chapterThumbnailService) : ControllerBase
+public class ChaptersController(SeriesContext context, KenkuSettings settings, SourceRegistry sources, IChapterThumbnailService chapterThumbnailService) : ControllerBase
 {
     /// <summary>
     /// Returns all <see cref="Schema.SeriesContext.Chapter"/> of <see cref="Schema.SeriesContext.Series"/> with <paramref name="SeriesId"/>
@@ -433,8 +433,7 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, I
     /// endpoint and the pinned-download validation).</summary>
     private async Task<DownloadOptionsResponse> ResolveDownloadOptions(API.Schema.SeriesContext.SourceId<API.Schema.SeriesContext.Chapter> chId)
     {
-        if (connectors.FirstOrDefault(c => c.Name.Equals(chId.SeriesSourceName, StringComparison.OrdinalIgnoreCase))
-            is not IArchiveUrlResolver resolver)
+        if (sources.Find(chId.SeriesSourceName) is not IArchiveUrlResolver resolver)
             return new DownloadOptionsResponse([], "this source resolves its downloads automatically");
 
         return await resolver.ResolveArchiveUrl(chId, HttpContext.RequestAborted) switch
