@@ -119,8 +119,6 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<IVolumeResolver>(sp => sp.GetRequiredService<WikipediaVolumeResolver>());
         services.AddHttpClient<MangaDexSearchService>();
         services.AddSingleton<IMangaDexSearchService>(sp => sp.GetRequiredService<MangaDexSearchService>());
-        services.AddHttpClient<AniListSearchService>();
-        services.AddSingleton<IAniListSearchService>(sp => sp.GetRequiredService<AniListSearchService>());
         return services;
     }
 
@@ -154,7 +152,8 @@ public static class ApplicationServiceCollectionExtensions
 
         // Discovery rails: edge clients own their HTTP; results cache for an hour per rail.
         services.AddSingleton<API.Discovery.DiscoveryCache>();
-        services.AddHttpClient<API.Sources.AniList.IAniListClient, API.Sources.AniList.AniListClient>();
+        services.AddSingleton<API.Sources.AniList.IAniListClient>(sp => new API.Sources.AniList.AniListClient(
+            new HttpClient(sp.GetRequiredService<API.Platform.Http.RateLimitHandler>(), disposeHandler: false)));
         // AniList's shelves as Discover rails — a standalone IDiscoveryRailProvider (AniList isn't a connector).
         services.AddSingleton<API.Discovery.IDiscoveryRailProvider, API.Discovery.AniListRailProvider>();
         services.AddHttpClient<API.Discovery.IRedditFeedClient, API.Discovery.Reddit.RedditFeedClient>(

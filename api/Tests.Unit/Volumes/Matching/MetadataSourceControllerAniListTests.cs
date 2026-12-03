@@ -3,6 +3,7 @@ using API.Catalog.Dtos;
 using API.Volumes.Matching;
 using API.Volumes.Matching.Dtos;
 using API.Metadata;
+using API.Sources.AniList;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -24,10 +25,10 @@ public class MetadataSourceControllerAniListTests
     private MetadataSourceController CreateController(
         SeriesContext ctx,
         IMangaDexSearchService? mangaDexService = null,
-        IAniListSearchService? aniListService = null)
+        IAniListClient? aniListService = null)
     {
         var mockMangaDex = mangaDexService ?? new Mock<IMangaDexSearchService>().Object;
-        var mockAniList = aniListService ?? new Mock<IAniListSearchService>().Object;
+        var mockAniList = aniListService ?? new Mock<IAniListClient>().Object;
         var controller = new MetadataSourceController(ctx, new SeriesMatcher(mockMangaDex, mockAniList));
         controller.ControllerContext = new ControllerContext
         {
@@ -48,7 +49,7 @@ public class MetadataSourceControllerAniListTests
         await ctx.SaveChangesAsync();
 
         var mockMangaDex = new Mock<IMangaDexSearchService>();
-        var mockAniList = new Mock<IAniListSearchService>();
+        var mockAniList = new Mock<IAniListClient>();
         mockAniList.Setup(s => s.SearchAsync("Berserk", It.IsAny<CancellationToken>()))
             .ReturnsAsync([
                 new AniListSearchResult
@@ -95,7 +96,7 @@ public class MetadataSourceControllerAniListTests
                     ChapterCount = 1100
                 }
             ]);
-        var mockAniList = new Mock<IAniListSearchService>();
+        var mockAniList = new Mock<IAniListClient>();
 
         var controller = CreateController(ctx, mockMangaDex.Object, mockAniList.Object);
         var result = await controller.GetMetadataSourceCandidates(manga.Key, "One Piece", "mangadex");
@@ -121,7 +122,7 @@ public class MetadataSourceControllerAniListTests
         var mockMangaDex = new Mock<IMangaDexSearchService>();
         mockMangaDex.Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
-        var mockAniList = new Mock<IAniListSearchService>();
+        var mockAniList = new Mock<IAniListClient>();
 
         var controller = CreateController(ctx, mockMangaDex.Object, mockAniList.Object);
         // Call with no source (default)
@@ -136,7 +137,7 @@ public class MetadataSourceControllerAniListTests
     {
         using var ctx = CreateContext();
 
-        var mockAniList = new Mock<IAniListSearchService>();
+        var mockAniList = new Mock<IAniListClient>();
         var controller = CreateController(ctx, aniListService: mockAniList.Object);
         var result = await controller.GetMetadataSourceCandidates("nonexistent", "Anything", "anilist");
 
@@ -151,7 +152,7 @@ public class MetadataSourceControllerAniListTests
         ctx.Series.Add(manga);
         await ctx.SaveChangesAsync();
 
-        var mockAniList = new Mock<IAniListSearchService>();
+        var mockAniList = new Mock<IAniListClient>();
         mockAniList.Setup(s => s.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([
                 new AniListSearchResult

@@ -5,6 +5,7 @@ using API.Catalog.Dtos;
 using API.Volumes.Matching;
 using API.Volumes.Matching.Dtos;
 using API.Metadata;
+using API.Sources.AniList;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +21,7 @@ public class MetadataSourceControllerTests
     {
         // ASP.NET Core's controller activator requires a single applicable constructor. A second
         // (test-only) ctor made every endpoint 500 with "Multiple constructors accepting all given
-        // argument types" once IAniListSearchService was registered in DI.
+        // argument types" once IAniListClient was registered in DI.
         Assert.Single(typeof(MetadataSourceController).GetConstructors());
     }
 
@@ -35,7 +36,7 @@ public class MetadataSourceControllerTests
     private MetadataSourceController CreateController(SeriesContext ctx, IMangaDexSearchService? searchService = null)
     {
         var mockSearchService = searchService ?? new Mock<IMangaDexSearchService>().Object;
-        var controller = new MetadataSourceController(ctx, new SeriesMatcher(mockSearchService, new Mock<IAniListSearchService>().Object));
+        var controller = new MetadataSourceController(ctx, new SeriesMatcher(mockSearchService, new Mock<IAniListClient>().Object));
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()

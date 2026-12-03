@@ -1,6 +1,7 @@
 using API.Schema.SeriesContext;
 using API.Volumes.Matching;
 using API.Metadata;
+using API.Sources.AniList;
 using Moq;
 using Xunit;
 using SchemaChapter = API.Schema.SeriesContext.Chapter;
@@ -15,7 +16,7 @@ namespace API.Tests.Unit.Volumes.Matching;
 public class SeriesMatcherTests
 {
     private readonly Mock<IMangaDexSearchService> _mangaDex = new();
-    private readonly Mock<IAniListSearchService> _aniList = new();
+    private readonly Mock<IAniListClient> _aniList = new();
 
     private SeriesMatcher Matcher() => new(_mangaDex.Object, _aniList.Object);
 

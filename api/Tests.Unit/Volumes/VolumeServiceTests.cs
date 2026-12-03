@@ -9,6 +9,7 @@ using Xunit;
 using API.Volumes.Matching;
 using API;
 using API.Metadata;
+using API.Sources.AniList;
 using SchemaChapter = API.Schema.SeriesContext.Chapter;
 using SchemaFileLibrary = API.Schema.SeriesContext.FileLibrary;
 using SchemaSeries = API.Schema.SeriesContext.Series;
@@ -41,7 +42,7 @@ public class VolumeServiceTests : IDisposable
     {
         search ??= Mock.Of<IMangaDexSearchService>();
         return new VolumeService(settings, jobStore, new SystemClock(), new VolumeBundler(settings),
-            new SeriesMatcher(search, Mock.Of<IAniListSearchService>()),
+            new SeriesMatcher(search, Mock.Of<IAniListClient>()),
             new ExactVolumeSources(mangaDexResolver ?? Mock.Of<IMangaDexVolumeResolver>()),
             new ColorVolumeHeuristic(new ArchiveCoverColorDetector()), sources);
     }

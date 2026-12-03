@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using API.Schema.SeriesContext;
 using API.Volumes.Matching.Dtos;
 using API.Metadata;
+using API.Sources.AniList;
 using log4net;
 
 namespace API.Volumes.Matching;
@@ -34,7 +35,7 @@ public record AutoMatchDecision(AutoMatchKind Kind, MetadataSourceStatus Status 
 /// turns punctuation into spaces, ranking drops it) and are kept as they were, since unifying them would
 /// change scores.
 /// </summary>
-public class SeriesMatcher(IMangaDexSearchService mangaDexSearchService, IAniListSearchService aniListSearchService)
+public class SeriesMatcher(IMangaDexSearchService mangaDexSearchService, IAniListClient aniListClient)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(SeriesMatcher));
 
@@ -191,7 +192,7 @@ public class SeriesMatcher(IMangaDexSearchService mangaDexSearchService, IAniLis
         IEnumerable<Entry> entries;
         if (string.Equals(source, "anilist", StringComparison.OrdinalIgnoreCase))
         {
-            var results = await aniListSearchService.SearchAsync(query, ct);
+            var results = await aniListClient.SearchAsync(query, ct);
             entries = results.Select(r => new Entry(r.AniListId.ToString(), r.Title, r.Author, r.ChapterCount ?? 0));
         }
         else
