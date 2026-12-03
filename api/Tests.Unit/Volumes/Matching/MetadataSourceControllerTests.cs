@@ -35,7 +35,7 @@ public class MetadataSourceControllerTests
     private MetadataSourceController CreateController(SeriesContext ctx, IMangaDexSearchService? searchService = null)
     {
         var mockSearchService = searchService ?? new Mock<IMangaDexSearchService>().Object;
-        var controller = new MetadataSourceController(ctx, mockSearchService, new Mock<IAniListSearchService>().Object);
+        var controller = new MetadataSourceController(ctx, new SeriesMatcher(mockSearchService, new Mock<IAniListSearchService>().Object));
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()

@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
 using API.Metadata;
+using API.Volumes.Matching;
 using SchemaChapter = API.Schema.SeriesContext.Chapter;
 using SchemaFileLibrary = API.Schema.SeriesContext.FileLibrary;
 using SchemaSeries = API.Schema.SeriesContext.Series;
@@ -35,7 +36,8 @@ public class VolumeServiceTests : IDisposable
     internal static VolumeService CreateService(KenkuSettings settings, IJobStore jobStore) =>
         new(settings, jobStore, new SystemClock(),
             new VolumeResolutionService(settings, Mock.Of<IMangaDexVolumeResolver>(), Mock.Of<IMangaDexSearchService>(),
-                new ColorVolumeHeuristic(new ArchiveCoverColorDetector())),
+                new ColorVolumeHeuristic(new ArchiveCoverColorDetector()),
+                new SeriesMatcher(Mock.Of<IMangaDexSearchService>(), Mock.Of<IAniListSearchService>())),
             new VolumeBundler(settings));
 
     private VolumeService Service() => CreateService(new KenkuSettings { AppData = _tempDir }, _jobs);

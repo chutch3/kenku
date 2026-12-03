@@ -6,6 +6,7 @@ using API;
 using API.Sources;
 using API.Metadata;
 using API.Volumes;
+using API.Volumes.Matching;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -63,7 +64,8 @@ public class VolumeResolutionServiceTests : IDisposable
     private async Task Resolve(KenkuSettings settings, string mangaKey,
         IMangaDexVolumeResolver? resolver = null, SeriesContext? context = null)
     {
-        await new VolumeResolutionService(settings, resolver ?? _mockMangaDexResolver.Object, _mockSearchService.Object, new ColorVolumeHeuristic(new ArchiveCoverColorDetector()))
+        await new VolumeResolutionService(settings, resolver ?? _mockMangaDexResolver.Object, _mockSearchService.Object, new ColorVolumeHeuristic(new ArchiveCoverColorDetector()),
+            new SeriesMatcher(_mockSearchService.Object, Mock.Of<IAniListSearchService>()))
             .ResolveAsync(context ?? _mangaContext, mangaKey, CancellationToken.None);
     }
 
@@ -88,6 +90,7 @@ public class VolumeResolutionServiceTests : IDisposable
             [new FakeSeriesSource("FakeComics", settings, contentType: API.Sources.ContentType.Comic)];
 
         await new VolumeResolutionService(settings, _mockMangaDexResolver.Object, _mockSearchService.Object, new ColorVolumeHeuristic(new ArchiveCoverColorDetector()),
+            new SeriesMatcher(_mockSearchService.Object, Mock.Of<IAniListSearchService>()),
                 sources: new SourceRegistry(connectors))
             .ResolveAsync(_mangaContext, manga.Key, CancellationToken.None);
 

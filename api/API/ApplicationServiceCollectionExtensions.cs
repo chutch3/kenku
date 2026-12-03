@@ -25,6 +25,7 @@ using API.Chapters;
 using API.Chapters.Acquisition;
 using API.Metadata;
 using API.Volumes;
+using API.Volumes.Matching;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
@@ -147,6 +148,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<VolumeBundler>();
         services.AddSingleton<ICoverColorDetector, ArchiveCoverColorDetector>();
         services.AddScoped<ColorVolumeHeuristic>();
+        services.AddScoped<SeriesMatcher>();
         services.AddScoped<VolumeResolutionService>();
         services.AddScoped<VolumeService>();
 

@@ -20,22 +20,8 @@ namespace API.Volumes.Matching;
 [ApiVersion(2)]
 [ApiController]
 [Route("v{v:apiVersion}/Series")]
-public class MetadataSourceController : ControllerBase
+public class MetadataSourceController(SeriesContext context, SeriesMatcher matcher) : ControllerBase
 {
-    private readonly SeriesContext context;
-    private readonly IMangaDexSearchService mangaDexSearchService;
-    private readonly IAniListSearchService aniListSearchService;
-
-    public MetadataSourceController(
-        SeriesContext context,
-        IMangaDexSearchService mangaDexSearchService,
-        IAniListSearchService aniListSearchService)
-    {
-        this.context = context;
-        this.mangaDexSearchService = mangaDexSearchService;
-        this.aniListSearchService = aniListSearchService;
-    }
-
     /// <summary>
     /// Returns the <see cref="MetadataSource"/> for a given <see cref="Schema.SeriesContext.Series"/>.
     /// </summary>
@@ -128,41 +114,7 @@ public class MetadataSourceController : ControllerBase
                 .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
 
-        int ourChapterCount = manga.Chapters.Count;
-        string? ourAuthor = manga.Authors.FirstOrDefault()?.AuthorName;
-        bool hasAuthor = !string.IsNullOrEmpty(ourAuthor);
-
-        List<MetadataSourceCandidate> candidates;
-
-        if (string.Equals(source, "anilist", StringComparison.OrdinalIgnoreCase))
-        {
-            var aniListResults = await aniListSearchService.SearchAsync(q, HttpContext.RequestAborted);
-            candidates = aniListResults.Select(r =>
-            {
-                float score = ScoreAniListCandidate(q, r, ourChapterCount, ourAuthor, hasAuthor);
-                var reasons = BuildAniListMatchReasons(q, r, ourChapterCount, ourAuthor, hasAuthor);
-                string externalId = r.AniListId.ToString();
-                return new MetadataSourceCandidate(externalId, r.Title, r.Author, r.ChapterCount ?? 0, score, reasons, externalId);
-            })
-            .OrderByDescending(c => c.Score)
-            .Take(10)
-            .ToList();
-        }
-        else
-        {
-            var searchResults = await mangaDexSearchService.SearchAsync(q, HttpContext.RequestAborted);
-            candidates = searchResults.Select(r =>
-            {
-                float score = ScoreCandidate(q, r, ourChapterCount, ourAuthor, hasAuthor);
-                var reasons = BuildMatchReasons(q, r, ourChapterCount, ourAuthor, hasAuthor);
-                return new MetadataSourceCandidate(r.MangaDexId, r.Title, r.Author, r.ChapterCount, score, reasons, r.MangaDexId);
-            })
-            .OrderByDescending(c => c.Score)
-            .Take(10)
-            .ToList();
-        }
-
-        return TypedResults.Ok(candidates);
+        return TypedResults.Ok(await matcher.RankCandidatesAsync(manga, q, source, HttpContext.RequestAborted));
     }
 
     /// <summary>
@@ -197,90 +149,4 @@ public class MetadataSourceController : ControllerBase
     }
 
     // --- Scoring helpers ---
-
-    private static float ScoreCandidate(string query, MangaDexSearchResult candidate, int ourChapterCount, string? ourAuthor, bool hasAuthor)
-    {
-        float titleSim = TitleSimilarity.JaroWinkler(Normalize(query), Normalize(candidate.Title));
-        float countProx = ChapterCountProximity(ourChapterCount, candidate.ChapterCount);
-        float authorMatch = hasAuthor && !string.IsNullOrEmpty(candidate.Author)
-            ? (Normalize(candidate.Author!).Contains(Normalize(ourAuthor!)) || Normalize(ourAuthor!).Contains(Normalize(candidate.Author!)) ? 1f : 0f)
-            : float.NaN;
-
-        if (float.IsNaN(authorMatch))
-        {
-            // No author info: redistribute weight
-            return titleSim * 0.65f + countProx * 0.35f;
-        }
-
-        return titleSim * 0.6f + countProx * 0.3f + authorMatch * 0.1f;
-    }
-
-    private static List<string> BuildMatchReasons(string query, MangaDexSearchResult candidate, int ourChapterCount, string? ourAuthor, bool hasAuthor)
-    {
-        var reasons = new List<string>();
-        float titleSim = TitleSimilarity.JaroWinkler(Normalize(query), Normalize(candidate.Title));
-        if (titleSim > 0.9f) reasons.Add("Title is very similar");
-        else if (titleSim > 0.7f) reasons.Add("Title is somewhat similar");
-
-        float countProx = ChapterCountProximity(ourChapterCount, candidate.ChapterCount);
-        if (countProx > 0.9f) reasons.Add("Chapter count matches closely");
-        else if (countProx > 0.7f) reasons.Add("Chapter count is similar");
-
-        if (hasAuthor && !string.IsNullOrEmpty(candidate.Author))
-        {
-            bool match = Normalize(candidate.Author!).Contains(Normalize(ourAuthor!))
-                || Normalize(ourAuthor!).Contains(Normalize(candidate.Author!));
-            if (match) reasons.Add("Author matches");
-        }
-
-        return reasons;
-    }
-
-    private static float ScoreAniListCandidate(string query, AniListSearchResult candidate, int ourChapterCount, string? ourAuthor, bool hasAuthor)
-    {
-        float titleSim = TitleSimilarity.JaroWinkler(Normalize(query), Normalize(candidate.Title));
-        float countProx = ChapterCountProximity(ourChapterCount, candidate.ChapterCount ?? 0);
-        float authorMatch = hasAuthor && !string.IsNullOrEmpty(candidate.Author)
-            ? (Normalize(candidate.Author!).Contains(Normalize(ourAuthor!)) || Normalize(ourAuthor!).Contains(Normalize(candidate.Author!)) ? 1f : 0f)
-            : float.NaN;
-
-        if (float.IsNaN(authorMatch))
-            return titleSim * 0.65f + countProx * 0.35f;
-
-        return titleSim * 0.6f + countProx * 0.3f + authorMatch * 0.1f;
-    }
-
-    private static List<string> BuildAniListMatchReasons(string query, AniListSearchResult candidate, int ourChapterCount, string? ourAuthor, bool hasAuthor)
-    {
-        var reasons = new List<string>();
-        float titleSim = TitleSimilarity.JaroWinkler(Normalize(query), Normalize(candidate.Title));
-        if (titleSim > 0.9f) reasons.Add("Title is very similar");
-        else if (titleSim > 0.7f) reasons.Add("Title is somewhat similar");
-
-        float countProx = ChapterCountProximity(ourChapterCount, candidate.ChapterCount ?? 0);
-        if (countProx > 0.9f) reasons.Add("Chapter count matches closely");
-        else if (countProx > 0.7f) reasons.Add("Chapter count is similar");
-
-        if (hasAuthor && !string.IsNullOrEmpty(candidate.Author))
-        {
-            bool match = Normalize(candidate.Author!).Contains(Normalize(ourAuthor!))
-                || Normalize(ourAuthor!).Contains(Normalize(candidate.Author!));
-            if (match) reasons.Add("Author matches");
-        }
-
-        return reasons;
-    }
-
-    private static float ChapterCountProximity(int ours, int theirs)
-    {
-        if (ours == 0 && theirs == 0) return 1f;
-        int max = Math.Max(ours, theirs);
-        if (max == 0) return 1f;
-        return 1f - (Math.Abs(ours - theirs) / (float)max);
-    }
-
-    private static string Normalize(string s)
-        => System.Text.RegularExpressions.Regex.Replace(s.ToLowerInvariant(), @"[^\w\s]", "")
-            .Trim();
-
 }

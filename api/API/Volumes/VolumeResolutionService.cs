@@ -19,6 +19,7 @@ public class VolumeResolutionService(
     IMangaDexVolumeResolver mangaDexVolumeResolver,
     IMangaDexSearchService mangaDexSearchService,
     ColorVolumeHeuristic heuristic,
+    SeriesMatcher matcher,
     IEnumerable<IVolumeResolver>? volumeResolvers = null,
     Sources.SourceRegistry? sources = null)
 {
@@ -68,7 +69,7 @@ public class VolumeResolutionService(
         bool confidentlyLinked = manga.MetadataSource?.Status
             is MetadataSourceStatus.AutoMatched or MetadataSourceStatus.Confirmed;
         if (!confidentlyLinked &&
-            (manga.MetadataSource?.Status == MetadataSourceStatus.Unlinked || GetAniListId(manga) is not null))
+            (manga.MetadataSource?.Status == MetadataSourceStatus.Unlinked || SeriesMatcher.AniListIdOf(manga) is not null))
             await TryAutoMatch(context, manga, chapters, ct);
 
         // A user-confirmed link is always synced from its source, regardless of the global auto-resolution
@@ -160,20 +161,12 @@ public class VolumeResolutionService(
     /// </summary>
     private async Task TryAutoMatch(SeriesContext context, Series manga, List<Chapter> allChapters, CancellationToken ct)
     {
-        string normalizedTitle = NormalizeTitle(manga.Name);
+        AutoMatchDecision decision = await matcher.DecideAsync(manga, allChapters.Count, ct);
 
-        List<MangaDexSearchResult> candidates;
-        try
-        {
-            candidates = await mangaDexSearchService.SearchAsync(normalizedTitle, ct);
-        }
-        catch (Exception ex)
-        {
-            Log.Error($"Auto-match search failed for {manga.Name}: {ex.Message}");
+        if (decision.Kind == AutoMatchKind.SearchFailed)
             return;
-        }
 
-        if (candidates.Count == 0)
+        if (decision.Kind == AutoMatchKind.NoCandidates)
         {
             Log.Info($"Auto-match: no candidates found for {manga.Name}. Setting NoMatch.");
             manga.MetadataSource!.Status = MetadataSourceStatus.NoMatch;
@@ -181,59 +174,10 @@ public class VolumeResolutionService(
             return;
         }
 
-        string topId;
-        string decision;
-        float topScore;
-        float secondScore = 0f;
-        MetadataSourceStatus newStatus;
+        string topId = decision.TopId!;
+        Log.Info($"Auto-match decision: seriesId={manga.Key} topCandidateId={topId} topScore={decision.TopScore:F4} secondScore={decision.SecondScore:F4} decision={decision.Label}");
 
-        // An exact AniList-id match is authoritative — take it over any fuzzy title/count score. This is
-        // what disambiguates e.g. a manga from its same-named webcomic when the title alone can't.
-        string? ourAniListId = GetAniListId(manga);
-        MangaDexSearchResult? idMatch = ourAniListId is null
-            ? null
-            : candidates.FirstOrDefault(c => string.Equals(c.AniListId, ourAniListId, StringComparison.Ordinal));
-
-        if (idMatch is not null)
-        {
-            topId = idMatch.MangaDexId;
-            topScore = 1f;
-            newStatus = MetadataSourceStatus.AutoMatched;
-            decision = "AutoMatched(anilist)";
-        }
-        else
-        {
-            int ourChapterCount = allChapters.Count;
-            var scored = candidates
-                .Select(c => (candidate: c, score: ScoreCandidate(normalizedTitle, ourChapterCount, c)))
-                .OrderByDescending(x => x.score)
-                .ToList();
-
-            topScore = scored[0].score;
-            secondScore = scored.Count > 1 ? scored[1].score : 0f;
-            topId = scored[0].candidate.MangaDexId;
-
-            if (topScore >= 0.90f && (scored.Count == 1 || topScore - secondScore >= 0.10f))
-            {
-                newStatus = MetadataSourceStatus.AutoMatched;
-                decision = "AutoMatched";
-            }
-            else if (topScore >= 0.50f && scored.Count > 1 && topScore - secondScore < 0.10f)
-            {
-                newStatus = MetadataSourceStatus.Ambiguous;
-                decision = "Ambiguous";
-            }
-            else
-            {
-                // Single candidate 0.50–0.90, or top below 0.50: not confident enough to link.
-                newStatus = MetadataSourceStatus.NoMatch;
-                decision = "NoMatch";
-            }
-        }
-
-        Log.Info($"Auto-match decision: seriesId={manga.Key} topCandidateId={topId} topScore={topScore:F4} secondScore={secondScore:F4} decision={decision}");
-
-        if (newStatus == MetadataSourceStatus.AutoMatched)
+        if (decision.Status == MetadataSourceStatus.AutoMatched)
         {
             // An id match is authoritative — persist the link even if no volumes come back yet (they can
             // arrive from the all-languages aggregate, Wikipedia, or a later run). A scored match is only
@@ -246,12 +190,12 @@ public class VolumeResolutionService(
             catch (Exception ex)
             {
                 Log.Error($"Auto-match volume fetch failed for {manga.Name} (externalId={topId}): {ex.Message}");
-                if (idMatch is null)
+                if (!decision.ByAniListId)
                     return; // scored match: roll back on fetch failure
                 map = [];
             }
 
-            if (map.Count == 0 && idMatch is null)
+            if (map.Count == 0 && !decision.ByAniListId)
             {
                 Log.Info($"Auto-match succeeded for {manga.Name} but volume fetch returned 0 mappings. Rolling back to Unlinked.");
                 await context.Sync(ct, typeof(VolumeResolutionService), nameof(TryAutoMatch));
@@ -261,7 +205,7 @@ public class VolumeResolutionService(
             // Commit the auto-match
             manga.MetadataSource!.ExternalId = topId;
             manga.MetadataSource.Status = MetadataSourceStatus.AutoMatched;
-            manga.MetadataSource.MatchScore = topScore;
+            manga.MetadataSource.MatchScore = decision.TopScore;
 
             // Apply volume assignments with Exact confidence, but never over a manual assignment —
             // the manual floor applies here too, not just in the merger.
@@ -281,53 +225,10 @@ public class VolumeResolutionService(
         }
         else
         {
-            manga.MetadataSource!.Status = newStatus;
+            manga.MetadataSource!.Status = decision.Status;
         }
 
         await context.Sync(ct, typeof(VolumeResolutionService), nameof(TryAutoMatch));
     }
 
-    private static float ScoreCandidate(string normalizedSeriesTitle, int ourChapterCount, MangaDexSearchResult candidate)
-    {
-        string candidateTitle = NormalizeTitle(candidate.Title);
-        float titleSim = TitleSimilarity.JaroWinkler(normalizedSeriesTitle, candidateTitle);
-
-        // MangaDex's lastChapter is frequently empty for ongoing series (e.g. Dandadan), which
-        // leaves us with no chapter-count signal. When the count is unavailable, score on title
-        // alone — otherwise a zero count-proximity drags a perfect title match (1.0) down to 0.65
-        // and a correct, sole candidate gets rejected as NoMatch.
-        if (ourChapterCount <= 0 || candidate.ChapterCount <= 0)
-            return titleSim;
-
-        int maxCount = Math.Max(ourChapterCount, candidate.ChapterCount);
-        float countProximity = 1.0f - (float)Math.Abs(ourChapterCount - candidate.ChapterCount) / maxCount;
-        return titleSim * 0.65f + countProximity * 0.35f;
-    }
-
-    private static readonly Regex PunctuationRegex = new(@"[^\w\s]", RegexOptions.Compiled);
-    private static readonly Regex WhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
-
-    private static string NormalizeTitle(string title)
-    {
-        string lower = title.ToLowerInvariant();
-        string noPunct = PunctuationRegex.Replace(lower, " ");
-        return WhitespaceRegex.Replace(noPunct, " ").Trim();
-    }
-
-    private static readonly Regex AniListIdRegex = new(@"anilist\.co/manga/(\d+)", RegexOptions.Compiled);
-
-    /// <summary>The AniList id from the series' external links, if it carries one (e.g. captured from a
-    /// connector page). This is the identifier we match against a MangaDex entry's <c>links.al</c>.</summary>
-    private static string? GetAniListId(Series manga)
-    {
-        foreach (Link link in manga.Links)
-        {
-            if (!link.LinkProvider.Equals("AniList", StringComparison.OrdinalIgnoreCase))
-                continue;
-            Match m = AniListIdRegex.Match(link.LinkUrl);
-            if (m.Success)
-                return m.Groups[1].Value;
-        }
-        return null;
-    }
 }
