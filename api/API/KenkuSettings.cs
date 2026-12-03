@@ -1,9 +1,9 @@
 ﻿using System.Runtime.InteropServices;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
-using API.Catalog.Sources;
 using API.Library;
 using API.Library.Volumes;
+using API.Search.Sources;
 
 namespace API;
 
@@ -87,8 +87,8 @@ public class KenkuSettings
     public int RefreshLibraryWhileDownloadingEveryMinutes { get; set; } = 10;
 
     /// <summary>
-    /// Explicit on/off choices for <see cref="API.Catalog.Sources.SeriesSource"/>s, by name. A source without an entry
-    /// uses its <see cref="API.Catalog.Sources.SeriesSource.EnabledByDefault"/>.
+    /// Explicit on/off choices for <see cref="API.Search.Sources.SeriesSource"/>s, by name. A source without an entry
+    /// uses its <see cref="API.Search.Sources.SeriesSource.EnabledByDefault"/>.
     /// </summary>
     public Dictionary<string, bool> ConnectorEnabled { get; set; } = new();
 
@@ -107,7 +107,7 @@ public class KenkuSettings
     // to point at Kenku as a Mylar application and syncs the matching indexers into SyncedIndexers.
 
     /// <summary>Manually-configured Torznab/Newznab indexers.</summary>
-    public List<API.Downloads.ManualIndexerConfig> ManualIndexers { get; set; } = [];
+    public List<API.Search.Indexers.ManualIndexerConfig> ManualIndexers { get; set; } = [];
 
     /// <summary>Indexers Prowlarr has pushed/synced into Kenku (source of truth lives in Prowlarr).</summary>
     public List<SyncedIndexerConfig> SyncedIndexers { get; set; } = [];
@@ -125,7 +125,7 @@ public class KenkuSettings
     /// <summary>
     /// Fallback comic category IDs for indexer searches, used ONLY for indexers that carry no
     /// categories of their own — an indexer's Prowlarr-synced / manually-configured categories take
-    /// precedence (see <see cref="API.Downloads.Torznab.TorznabIndexer"/>). Default 8000 is the Newznab
+    /// precedence (see <see cref="API.Search.Indexers.TorznabIndexer"/>). Default 8000 is the Newznab
     /// "Books" parent (the comics subcategory is 8030, and many trackers use their own IDs), so this
     /// is only a coarse last resort.
     /// </summary>
@@ -288,7 +288,7 @@ public class KenkuSettings
             return SyncedIndexers.ToArray();
     }
 
-    public void AddOrUpdateManualIndexer(API.Downloads.ManualIndexerConfig config)
+    public void AddOrUpdateManualIndexer(API.Search.Indexers.ManualIndexerConfig config)
     {
         lock (_listLock)
         {
@@ -317,7 +317,7 @@ public class KenkuSettings
     }
 
     /// <summary>Thread-safe snapshot of the manual indexers for concurrent reads.</summary>
-    public API.Downloads.ManualIndexerConfig[] SnapshotManualIndexers()
+    public API.Search.Indexers.ManualIndexerConfig[] SnapshotManualIndexers()
     {
         lock (_listLock)
             return ManualIndexers.ToArray();

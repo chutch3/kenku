@@ -1,9 +1,9 @@
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Sources;
 using API.Platform;
 using API.Platform.Jobs;
+using API.Search.Sources;
 using log4net;
 
 namespace API.Downloads;
@@ -55,7 +55,7 @@ public class DownloadReconciler(SeriesContext series, IJobStore store, IClock cl
             Log.InfoFormat("Retired {0} stale download job(s) whose chapters are no longer missing.", retired);
 
         var torrentSourceNames = connectors
-            .Where(c => c.Kind == Downloads.AcquisitionKind.Torrent)
+            .Where(c => c.Kind == Search.Sources.AcquisitionKind.Torrent)
             .Select(c => c.Name)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 

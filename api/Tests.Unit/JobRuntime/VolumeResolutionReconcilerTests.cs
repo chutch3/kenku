@@ -99,9 +99,9 @@ public class VolumeResolutionReconcilerTests : IDisposable
         ctx.Chapters.Add(new Chapter(manga, "1", null, null));
         await ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
-        API.Catalog.Sources.SeriesSource[] connectors =
+        API.Search.Sources.SeriesSource[] connectors =
         [
-            new FakeSeriesSource("FakeComics", settings, contentType: API.Catalog.Sources.ContentType.Comic),
+            new FakeSeriesSource("FakeComics", settings, contentType: API.Search.Sources.ContentType.Comic),
             new FakeSeriesSource("FakeSeries", settings),
         ];
 

@@ -1,9 +1,10 @@
 using API.Schema.SeriesContext;
-using API.Catalog;
 using API.Catalog.Dtos;
-using API.Downloads;
 using API.Platform;
 using API.Platform.Jobs;
+using API.Catalog;
+using API.Downloads;
+using API.Search.Sources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -33,11 +34,11 @@ public class ChaptersControllerTests: IDisposable
     }
 
     private static ChaptersController CreateController(SeriesContext ctx, API.KenkuSettings? settings = null,
-        IEnumerable<API.Catalog.Sources.SeriesSource>? connectors = null)
+        IEnumerable<API.Search.Sources.SeriesSource>? connectors = null)
     {
         var testSettings = settings ?? new API.KenkuSettings { AppData = Path.GetTempPath() };
 
-        connectors ??= Enumerable.Empty<API.Catalog.Sources.SeriesSource>();
+        connectors ??= Enumerable.Empty<API.Search.Sources.SeriesSource>();
         var mockThumbnailService = new Mock<API.Catalog.IChapterThumbnailService>();
 
         var controller = new ChaptersController(ctx, testSettings, connectors, mockThumbnailService.Object);
@@ -400,7 +401,7 @@ public class ChaptersControllerTests: IDisposable
     }
 
     private sealed class ChoiceResolvingSource(API.KenkuSettings settings, ArchiveResolution resolution)
-        : API.Catalog.Sources.SeriesSource("FakeArchive", ["en"], ["fake.test"], "icon", settings), IArchiveUrlResolver
+        : API.Search.Sources.SeriesSource("FakeArchive", ["en"], ["fake.test"], "icon", settings), IArchiveUrlResolver
     {
         public override AcquisitionKind Kind => AcquisitionKind.DirectArchive;
         public Task<ArchiveResolution> ResolveArchiveUrl(API.Schema.SeriesContext.SourceId<API.Schema.SeriesContext.Chapter> chapter, CancellationToken ct) =>

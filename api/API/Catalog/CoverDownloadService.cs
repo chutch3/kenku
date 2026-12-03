@@ -2,7 +2,7 @@ using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Sources;
+using API.Search.Sources;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 

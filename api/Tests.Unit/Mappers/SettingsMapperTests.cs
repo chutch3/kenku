@@ -1,7 +1,9 @@
 using System.Text.Json;
-using API.Downloads;
 using API.Platform;
 using API.Settings;
+using API;
+using API.Downloads;
+using API.Search.Indexers;
 
 namespace API.Tests.Unit.Mappers;
 

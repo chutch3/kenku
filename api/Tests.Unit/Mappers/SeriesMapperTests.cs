@@ -1,6 +1,6 @@
 using System.Reflection;
-using API.Catalog;
 using API.Schema.SeriesContext;
+using API.Catalog;
 
 namespace API.Tests.Unit.Mappers;
 

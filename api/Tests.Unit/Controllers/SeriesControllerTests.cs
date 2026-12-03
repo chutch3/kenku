@@ -1,10 +1,10 @@
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog;
 using API.Catalog.Dtos;
 using API.Platform;
 using API.Platform.Jobs;
+using API.Catalog;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +17,7 @@ namespace API.Tests.Unit.Controllers;
 
 public class SeriesControllerTests
 {
-    private static API.Catalog.SeriesLibraryService LibraryService(IEnumerable<API.Catalog.Sources.SeriesSource> connectors)
+    private static API.Catalog.SeriesLibraryService LibraryService(IEnumerable<API.Search.Sources.SeriesSource> connectors)
     {
         var settings = new KenkuSettings();
         var store = new InMemoryJobStore();
@@ -40,10 +40,10 @@ public class SeriesControllerTests
     private static SeriesController CreateController(
         SeriesContext ctx, 
         ActionsContext actionsCtx, 
-        IEnumerable<API.Catalog.Sources.SeriesSource>? connectors = null)
+        IEnumerable<API.Search.Sources.SeriesSource>? connectors = null)
     {
         var settings = new KenkuSettings { AppData = Path.GetTempPath() };
-        var connectorsList = connectors ?? Enumerable.Empty<API.Catalog.Sources.SeriesSource>();
+        var connectorsList = connectors ?? Enumerable.Empty<API.Search.Sources.SeriesSource>();
         var controller = new SeriesController(ctx, actionsCtx, settings, connectorsList);
         controller.ControllerContext = new ControllerContext
         {
@@ -79,7 +79,7 @@ public class SeriesControllerTests
         var manga = MakeTestSeries("New Series");
         var connectorId = new ConnectorId(manga, "MangaDex", "ext-id", null);
 
-        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Search.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
@@ -106,7 +106,7 @@ public class SeriesControllerTests
         // that feed cover must win and stick (User rank), so the cover doesn't swap on the first sync.
         var manga = MakeTestSeries("New Series", "https://connector/cover.jpg");
         var connectorId = new ConnectorId(manga, "MangaDex", "ext-id", null);
-        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Search.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);
@@ -132,7 +132,7 @@ public class SeriesControllerTests
 
         var manga = MakeTestSeries("New Series");
         var connectorId = new ConnectorId(manga, "MangaDex", "ext-id", null);
-        var mockConnector = new Mock<API.Catalog.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
+        var mockConnector = new Mock<API.Search.Sources.SeriesSource>("MangaDex", new[] { "en" }, new[] { "mangadex.org" }, "icon.png", new KenkuSettings());
         mockConnector.Setup(c => c.GetSeriesFromId("ext-id")).ReturnsAsync((manga, connectorId));
 
         var controller = CreateController(ctx, actionsCtx, [mockConnector.Object]);

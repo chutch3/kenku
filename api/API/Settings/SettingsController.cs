@@ -2,10 +2,10 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using API;
-using API.Downloads;
 using API.Library;
 using API.Metadata;
 using API.Platform.Http;
+using API.Downloads;
 using static Microsoft.AspNetCore.Http.StatusCodes;
 // ReSharper disable InconsistentNaming
 
@@ -22,7 +22,7 @@ public class SettingsController(KenkuSettings settings) : ControllerBase
     /// <response code="200"></response>
     [HttpGet]
     [ProducesResponseType<SettingsResponse>(Status200OK, "application/json")]
-    public Ok<SettingsResponse> GetSettings([FromServices] API.Downloads.IndexerCooldown cooldowns)
+    public Ok<SettingsResponse> GetSettings([FromServices] API.Search.Indexers.IndexerCooldown cooldowns)
     {
         return TypedResults.Ok(settings.ToDto(cooldowns));
     }
@@ -499,7 +499,7 @@ public class SettingsController(KenkuSettings settings) : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(requestData.Name) || string.IsNullOrWhiteSpace(requestData.Url))
             return TypedResults.BadRequest();
-        settings.AddOrUpdateManualIndexer(new API.Downloads.ManualIndexerConfig(
+        settings.AddOrUpdateManualIndexer(new API.Search.Indexers.ManualIndexerConfig(
             requestData.Name, requestData.Url, requestData.ApiKey ?? "", requestData.Categories ?? []));
         return TypedResults.Ok();
     }

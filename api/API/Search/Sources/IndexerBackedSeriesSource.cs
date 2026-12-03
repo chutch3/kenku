@@ -1,9 +1,9 @@
 using API.Schema.SeriesContext;
 using API;
-using API.Downloads;
 using API.Platform.Http;
+using API.Search.Indexers;
 
-namespace API.Catalog.Sources;
+namespace API.Search.Sources;
 
 /// <summary>
 /// A series source whose "site" is the configured set of indexers (see <see cref="IIndexerClient"/>).

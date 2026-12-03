@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using API;
-using API.Catalog.Sources;
 using API.Schema;
+using API.Search.Sources;
 
 namespace API.Schema.SeriesContext;
 

@@ -2,9 +2,10 @@ using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using API;
-using API.Catalog.Sources;
-using API.Downloads;
 using API.Platform.Http;
+using API.Downloads;
+using API.Search.Indexers;
+using API.Search.Sources;
 
 namespace API.Hosting;
 

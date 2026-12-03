@@ -1,10 +1,9 @@
 using API.Schema.SeriesContext;
 using API;
-using API.Downloads;
 using Microsoft.Extensions.DependencyInjection;
 
 
-namespace API.Catalog.Sources;
+namespace API.Search.Sources;
 
 public class Global : SeriesSource
 {

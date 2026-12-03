@@ -3,7 +3,6 @@ using System.Web;
 using HtmlAgilityPack;
 using API.Schema.SeriesContext;
 using API;
-using API.Downloads;
 using API.Platform.Http;
 using log4net;
 using System.Collections.Generic;
@@ -13,7 +12,7 @@ using System.Text;
 using System.Threading;
 
 
-namespace API.Catalog.Sources;
+namespace API.Search.Sources;
 
 public class WeebCentral : SeriesSource
 {

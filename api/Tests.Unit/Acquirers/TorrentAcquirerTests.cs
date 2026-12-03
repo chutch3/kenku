@@ -2,6 +2,8 @@ using API.Tests;
 using API.Schema.SeriesContext;
 using API;
 using API.Downloads;
+using API.Search.Indexers;
+using API.Search.Sources;
 using Moq;
 using Xunit;
 

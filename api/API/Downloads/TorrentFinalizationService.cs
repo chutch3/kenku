@@ -2,6 +2,7 @@ using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.SeriesContext;
 using API;
+using API.Search.Indexers;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 

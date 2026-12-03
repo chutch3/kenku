@@ -22,7 +22,7 @@ public class VolumeResolutionService(
     IMangaDexVolumeResolver mangaDexVolumeResolver,
     IMangaDexSearchService mangaDexSearchService,
     IEnumerable<IVolumeResolver>? volumeResolvers = null,
-    IEnumerable<Catalog.Sources.SeriesSource>? connectors = null)
+    IEnumerable<Search.Sources.SeriesSource>? connectors = null)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(VolumeResolutionService));
 
@@ -42,7 +42,7 @@ public class VolumeResolutionService(
 
         // Volume mapping is a manga concept; MangaDex has nothing to say about a comic, and a fuzzy
         // auto-match against it can only mislink. Comics stay untouched.
-        if (connectors is not null && Catalog.Sources.SeriesContentType.IsComic(manga, connectors))
+        if (connectors is not null && Search.Sources.SeriesContentType.IsComic(manga, connectors))
         {
             Log.Debug($"{manga.Name} is comic-content; skipping volume resolution.");
             return;

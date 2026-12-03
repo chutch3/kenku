@@ -1,9 +1,9 @@
 using System.Net;
 using API.Schema.SeriesContext;
 using API;
-using API.Catalog.Sources;
-using API.Downloads;
 using API.Platform.Http;
+using API.Search.Indexers;
+using API.Search.Sources;
 using Moq;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;

@@ -1,7 +1,6 @@
 using API;
-using API.Downloads.Torznab;
 
-namespace API.Downloads;
+namespace API.Search.Indexers;
 
 /// <summary>A manually-configured Torznab/Newznab indexer (name + endpoint + key + categories).</summary>
 public record ManualIndexerConfig(string Name, string Url, string ApiKey, int[] Categories);

@@ -72,7 +72,7 @@ public class KenkuSettingsTests : IDisposable
     {
         var settings = new KenkuSettings
         {
-            ManualIndexers = [new API.Downloads.ManualIndexerConfig("Tracker", "http://t.test/api", "k", [8000])]
+            ManualIndexers = [new API.Search.Indexers.ManualIndexerConfig("Tracker", "http://t.test/api", "k", [8000])]
         };
 
         Assert.True(settings.IndexerConfigured); // manual indexers are sufficient — not coupled to Prowlarr

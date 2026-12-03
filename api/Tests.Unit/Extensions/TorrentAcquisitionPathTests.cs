@@ -2,9 +2,9 @@ using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using API;
-using API.Catalog.Sources;
-using API.Downloads;
 using API.Hosting;
+using API.Search.Indexers;
+using API.Search.Sources;
 
 namespace API.Tests.Unit.Extensions;
 

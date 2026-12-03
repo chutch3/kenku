@@ -2,7 +2,7 @@ using System.Text.Json;
 using Newtonsoft.Json;
 using Xunit;
 using API;
-using API.Downloads.Mylar;
+using API.Search.Mylar;
 
 namespace API.Tests.Unit.Prowlarr;
 

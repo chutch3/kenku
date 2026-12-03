@@ -3,11 +3,10 @@ using System.Text.RegularExpressions;
 using System.Web;
 using API.Schema.SeriesContext;
 using API;
-using API.Downloads;
 using API.Platform.Http;
 using HtmlAgilityPack;
 
-namespace API.Catalog.Sources;
+namespace API.Search.Sources;
 
 public class Comix : SeriesSource
 {

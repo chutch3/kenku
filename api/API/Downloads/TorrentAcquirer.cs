@@ -1,5 +1,6 @@
 using API.Schema.SeriesContext;
-using API.Catalog.Sources;
+using API.Search.Indexers;
+using API.Search.Sources;
 using log4net;
 
 namespace API.Downloads;

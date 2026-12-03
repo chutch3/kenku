@@ -47,8 +47,8 @@ bool retVal = xyz?
 
 ### If you want to add a new source connector:
 
-1. Copy one of the existing connectors in `API/Catalog/Sources/`, or start from scratch and inherit from
-   `API.Catalog.Sources.SeriesSource` (override `SearchManga`, `GetMangaFromUrl`, `GetMangaFromId`,
+1. Copy one of the existing connectors in `API/Search/Sources/`, or start from scratch and inherit from
+   `API.Search.Sources.SeriesSource` (override `SearchManga`, `GetMangaFromUrl`, `GetMangaFromId`,
    `GetChapters`, and `GetChapterImageUrls` for page-reader sources).
 2. Register it in `API/Hosting/ApplicationServiceCollectionExtensions.cs` as
    `services.AddSingleton<SeriesSource, YourConnector>();`. It is then picked up everywhere connectors
@@ -74,9 +74,10 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 ### A broad overview of where is what:
 
 - `Program.cs`, `StartupTasks.cs` Application entry point and startup (migrations, seeding)
-- `Catalog/` Series, chapters and their endpoints; `Catalog/Sources/` holds the `SeriesSource` base class and the source connectors
+- `Catalog/` Series, chapters and their endpoints
+- `Search/` Finding things outside Kenku: `Sources/` holds the `SeriesSource` base class and the source connectors, `Indexers/` the release indexers (Torznab), `Mylar/` the Mylar-compatible endpoint
 - `Library/` File libraries and library servers (`Kavita/`, `Komga/`); `Layout/` and `Volumes/` for on-disk layout and volume handling
-- `Downloads/` Release search, selection and acquisition, download clients (`QBittorrent/`), indexers (`Torznab/`, `Mylar/`) and torrent finalization
+- `Downloads/` Release selection and acquisition for whatever is triggered, download clients (`QBittorrent/`) and torrent finalization
 - `Metadata/` External metadata matching and refresh (`AniList/`)
 - `Discovery/` Discover rails (`Reddit/`)
 - `Notifications/`, `Maintenance/`, `Settings/` Notifications, cleanup and data moves, application settings

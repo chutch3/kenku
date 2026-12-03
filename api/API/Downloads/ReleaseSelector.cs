@@ -1,3 +1,5 @@
+using API.Search.Indexers;
+
 namespace API.Downloads;
 
 /// <summary>

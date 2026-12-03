@@ -1,4 +1,4 @@
-namespace API.Catalog.Sources;
+namespace API.Search.Sources;
 
 /// <summary>
 /// Resolves a series' content type from its sources: comic when every linked source serves comics;

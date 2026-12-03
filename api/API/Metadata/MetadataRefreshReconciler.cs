@@ -1,8 +1,8 @@
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
-using API.Catalog;
 using API.Platform;
 using API.Platform.Jobs;
+using API.Catalog;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Metadata;

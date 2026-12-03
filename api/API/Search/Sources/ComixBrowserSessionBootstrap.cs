@@ -2,7 +2,7 @@ using Newtonsoft.Json.Linq;
 using PuppeteerSharp;
 using API.Platform.Http;
 
-namespace API.Catalog.Sources;
+namespace API.Search.Sources;
 
 /// <summary>Opt-in beta deployment support for a solved Comix session file (userAgent + comix.to cookies).
 /// The file is a runtime secret, not an image asset. This does not refresh or solve challenges.</summary>

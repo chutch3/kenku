@@ -8,9 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
 using Newtonsoft.Json.Converters;
 using API;
-using API.Catalog.Sources;
 using API.Hosting;
 using API.Platform.Http;
+using API.Search.Sources;
 
 string kenkuBanner =
     "\n\n" +

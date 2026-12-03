@@ -1,6 +1,6 @@
 using log4net;
 
-namespace API.Downloads;
+namespace API.Search.Indexers;
 
 /// <summary>
 /// Default <see cref="IIndexerClient"/>: gathers every indexer from every configured provider
