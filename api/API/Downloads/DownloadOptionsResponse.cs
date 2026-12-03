@@ -1,7 +1,7 @@
 
 using API.Downloads;
 
-namespace API.Torrents;
+namespace API.Downloads;
 
 /// <summary>
 /// The pickable downloads for a chapter whose post bundles several, resolved live from the post.

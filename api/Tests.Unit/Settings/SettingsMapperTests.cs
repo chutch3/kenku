@@ -2,8 +2,8 @@ using System.Text.Json;
 using API.Platform;
 using API.Settings;
 using API;
-using API.Torrents;
 using API.Torrents.Indexers;
+using API.Torrents;
 
 namespace API.Tests.Unit.Settings;
 

@@ -6,8 +6,8 @@ using API.Catalog;
 using API.Search.Sources;
 using API.Search.Sources.Comics;
 using API.Search.Sources.Manga;
-using API.Torrents;
 using API.Torrents.Indexers;
+using API.Torrents;
 
 namespace API.Tests.Unit.Search.Sources;
 

@@ -1,7 +1,7 @@
 using Xunit;
 using API;
-using API.Torrents;
 using API.Torrents.QBittorrent;
+using API.Torrents;
 
 namespace API.Tests.Unit.Torrents;
 

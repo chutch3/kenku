@@ -860,7 +860,7 @@
         "tags": [
           "Chapters"
         ],
-        "summary": "Enqueues a download pinned to one of the chapter's API.Torrents.DownloadOptionsResponse\noptions. The URL is re-validated against a live resolve, so a stale pick is rejected rather\nthan fetching something the post no longer offers.",
+        "summary": "Enqueues a download pinned to one of the chapter's API.Downloads.DownloadOptionsResponse\noptions. The URL is re-validated against a live resolve, so a stale pick is rejected rather\nthan fetching something the post no longer offers.",
         "parameters": [
           {
             "name": "ChapterSourceKey",
@@ -7067,7 +7067,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "The pickable downloads for a chapter whose post bundles several, resolved live from the post.\nEmpty options with a API.Torrents.DownloadOptionsResponse.Reason means the post genuinely needs manual handling."
+        "description": "The pickable downloads for a chapter whose post bundles several, resolved live from the post.\nEmpty options with a API.Downloads.DownloadOptionsResponse.Reason means the post genuinely needs manual handling."
       },
       "EnqueueJobRequest": {
         "required": [
@@ -7607,7 +7607,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "A user-chosen download URL from API.Torrents.DownloadOptionsResponse."
+        "description": "A user-chosen download URL from API.Downloads.DownloadOptionsResponse."
       },
       "ProblemDetails": {
         "type": "object",

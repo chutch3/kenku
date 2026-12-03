@@ -1,7 +1,7 @@
 
 using API;
-using API.Torrents;
 using API.Torrents.Indexers;
+using API.Torrents;
 
 namespace API.Settings;
 

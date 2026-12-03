@@ -1,6 +1,6 @@
 using Xunit;
-using API.Torrents;
 using API.Torrents.Indexers;
+using API.Torrents;
 
 namespace API.Tests.Unit.Torrents;
 
