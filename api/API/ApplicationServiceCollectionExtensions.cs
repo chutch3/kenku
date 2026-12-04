@@ -144,7 +144,6 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<ICoverColorDetector, ArchiveCoverColorDetector>();
         services.AddScoped<ColorVolumeHeuristic>();
         services.AddScoped<CandidateRanker>();
-        services.AddScoped<ExactVolumeSources>();
         services.AddScoped<VolumeService>();
 
         // Discovery rails: edge clients own their HTTP; results cache for an hour per rail.

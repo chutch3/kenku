@@ -4,6 +4,7 @@ using API.Platform;
 using API.Schema.SeriesContext;
 using API.Volumes.Dtos;
 using API.Sources.Manga;
+using API.Sources.Wikipedia;
 using API.Volumes.Matching;
 using API;
 using log4net;
@@ -26,11 +27,11 @@ public record VolumeJobOutcome(VolumeJobStatus Status, string? JobKey = null, st
 /// <summary>
 /// The volume operations: listing a series' volumes, assigning volumes by hand, requesting a bundle or
 /// unbundle, the unresolved dashboard, and resolving a series' volumes (match it to its external entry, apply
-/// the exact sources, then guess from cover colour). The exact sources, the colour heuristic and bundling
-/// each sit in their own class behind this one.
+/// the exact sources, then guess from cover colour). The colour heuristic and bundling each sit in their own
+/// class behind this one.
 /// </summary>
 public class VolumeService(KenkuSettings settings, IJobStore jobStore, IClock clock, VolumeBundler bundler,
-    IMangaDex mangaDex, ExactVolumeSources exactSources, ColorVolumeHeuristic heuristic, Sources.SourceRegistry? sources = null)
+    IMangaDex mangaDex, IWikipediaClient wikipedia, ColorVolumeHeuristic heuristic, Sources.SourceRegistry? sources = null)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(VolumeService));
 
@@ -51,7 +52,11 @@ public class VolumeService(KenkuSettings settings, IJobStore jobStore, IClock cl
     /// committed only if its entry yields volumes, while an id match is committed regardless, since volumes
     /// can arrive later from the all-languages map, Wikipedia or another run. Manual assignments are never
     /// overwritten. Second, the exact sources are applied, always for a confirmed link and otherwise when
-    /// the strategy allows. Third, the colour heuristic places what is left when the strategy is
+    /// the strategy allows: MangaDex's volume map from a confirmed or auto-matched external id, else from the
+    /// id of a MangaDex source the series was added from (never a blind title search, since an unverified top
+    /// hit can link the wrong series), plus Wikipedia's by series name. The maps merge by confidence with
+    /// MangaDex first, so it wins ties and Wikipedia fills the holes; a stronger existing assignment is never
+    /// downgraded and each provider's failure is absorbed. Third, the colour heuristic places what is left when the strategy is
     /// ExactThenGuess; whatever is still unresolved is left for a person to assign.
     /// </summary>
 
@@ -213,7 +218,42 @@ public class VolumeService(KenkuSettings settings, IJobStore jobStore, IClock cl
 
         // Step 1: exact sources — merged by confidence, re-runnable, never overriding a manual fix.
         if (exactAllowed)
-            await exactSources.ApplyAsync(manga, chapters, ct);
+        {
+            var results = new List<VolumeResolverResult>();
+            MetadataSource? link = manga.MetadataSource;
+            string? mangaDexId = link is { ExternalId.Length: > 0, Status: MetadataSourceStatus.Confirmed or MetadataSourceStatus.AutoMatched }
+                ? link.ExternalId
+                : manga.SourceIds.FirstOrDefault(c => c.SeriesSourceName.Equals("MangaDex", StringComparison.OrdinalIgnoreCase))?.IdOnConnectorSite;
+
+            try
+            {
+                if (!string.IsNullOrEmpty(mangaDexId))
+                {
+                    results.Add(new VolumeResolverResult(MetadataConfidence.Exact,
+                        await mangaDex.GetVolumeMapAsync(mangaDexId, VolumeLanguages.EnglishThenAll, ct)));
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"MangaDex volume resolution failed for {manga.Name}: {ex.Message}");
+            }
+
+            try
+            {
+                results.Add(new VolumeResolverResult(MetadataConfidence.Exact, await wikipedia.GetVolumeMapAsync(manga.Name, ct)));
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Wikipedia volume resolution failed for {manga.Name}: {ex.Message}");
+            }
+
+            var changes = VolumeAssignmentMerger.ComputeChanges(chapters, results);
+            foreach (var change in changes)
+                change.Chapter.AssignVolume(change.Volume, change.Confidence);
+
+            if (changes.Count > 0)
+                Log.Info($"Applied {changes.Count} exact volume assignment(s) for {manga.Name}.");
+        }
 
         // Record the sync time for a confirmed source so the UI can show "last refreshed".
         if (confirmed)
