@@ -1,9 +1,9 @@
-using API.Maintenance;
-using ActionRecordDto = API.Maintenance.Dtos.ActionRecord;
+using ActionRecordDto = API.History.Dtos.ActionRecord;
 using API.Schema.ActionsContext.Actions;
+using API.History;
 using ActionKind = API.Schema.ActionsContext.Actions.Actions;
 
-namespace API.Tests.Unit.Maintenance;
+namespace API.Tests.Unit.History;
 
 public class ActionRecordMapperTests
 {

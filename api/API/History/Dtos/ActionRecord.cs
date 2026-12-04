@@ -5,7 +5,7 @@ using API.Schema.ActionsContext.Actions.Generic;
 using API.Platform;
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 
-namespace API.Maintenance.Dtos;
+namespace API.History.Dtos;
 
 public sealed record ActionRecord(string Key) : Identifiable(Key)
 {

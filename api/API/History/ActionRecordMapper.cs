@@ -1,9 +1,9 @@
-using API.Maintenance.Dtos;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.ActionsContext.Actions.Generic;
+using API.History.Dtos;
 using ActionRecordEntity = API.Schema.ActionsContext.ActionRecord;
 
-namespace API.Maintenance;
+namespace API.History;
 
 /// <summary>Flattens the polymorphic action records into one shape; fields a given action does not have stay null.</summary>
 public static class ActionRecordMapper

@@ -1,11 +1,12 @@
 using API.Schema.JobsContext;
 using API.Discovery;
-using API.Maintenance;
 using API.Jobs;
 using API.Chapters.Acquisition;
+using API.Admin;
+using API.Maintenance;
 using Xunit;
 
-namespace API.Tests.Unit.Maintenance;
+namespace API.Tests.Unit.Admin;
 
 public class ScheduledJobsTests
 {

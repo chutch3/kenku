@@ -3,8 +3,9 @@ using API.Discovery;
 using API.Platform;
 using API.Jobs;
 using API.Chapters.Acquisition;
+using API.Maintenance;
 
-namespace API.Maintenance;
+namespace API.Admin;
 
 /// <summary>
 /// Enqueues the jobs Kenku runs on a timer, each deduped so a tick (or a manual trigger) coalesces with a

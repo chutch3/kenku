@@ -2,20 +2,21 @@ using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
 using API;
 using API.Discovery;
-using API.Maintenance;
 using API.Platform;
 using API.Jobs;
 using API.Sources;
 using API.Volumes;
+using API.Admin;
+using API.Maintenance;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
 
-namespace API.Tests.Unit.Maintenance;
+namespace API.Tests.Unit.Admin;
 
-public class MaintenanceControllerTests
+public class AdminControllerTests
 {
     private (SeriesContext, ActionsContext) CreateContexts()
     {
@@ -29,9 +30,9 @@ public class MaintenanceControllerTests
         return (new SeriesContext(mangaOptions), new ActionsContext(actionsOptions));
     }
 
-    private static MaintenanceController CreateController(SeriesContext mangaCtx, ActionsContext actionsCtx)
+    private static AdminController CreateController(SeriesContext mangaCtx, ActionsContext actionsCtx)
     {
-        var controller = new MaintenanceController(mangaCtx, actionsCtx);
+        var controller = new AdminController(mangaCtx, actionsCtx);
         controller.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext
         {
             HttpContext = new DefaultHttpContext()

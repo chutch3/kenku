@@ -4,18 +4,19 @@ using API.Library.Layout;
 using API.Platform;
 using API.Jobs;
 using API.Volumes;
+using API.Maintenance;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using static Microsoft.AspNetCore.Http.StatusCodes;
 
-namespace API.Maintenance;
+namespace API.Admin;
 
 [ApiVersion(2)]
 [ApiController]
-[Route("v{v:apiVersion}/[controller]")]
-public class MaintenanceController(SeriesContext mangaContext, ActionsContext actionContext) : ControllerBase
+[Route("v{v:apiVersion}/Maintenance")]
+public class AdminController(SeriesContext mangaContext, ActionsContext actionContext) : ControllerBase
 {
     
     /// <summary>
