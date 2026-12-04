@@ -26,7 +26,6 @@ using API.Chapters.Acquisition;
 using API.Volumes;
 using API.Volumes.Matching;
 using API.Admin;
-using API.Maintenance;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
@@ -134,7 +133,6 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<ILibraryLayoutResolver, LibraryLayoutResolver>();
         services.AddScoped<ChapterDownloadService>();
         services.AddScoped<ChapterFilePlacementService>();
-        services.AddScoped<CleanupService>();
         services.AddScoped<CoverDownloadService>();
         services.AddScoped<LibraryService>();
         services.AddScoped<DownloadStateService>();

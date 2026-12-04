@@ -3,7 +3,6 @@ using API.Discovery;
 using API.Platform;
 using API.Jobs;
 using API.Chapters.Acquisition;
-using API.Maintenance;
 
 namespace API.Admin;
 

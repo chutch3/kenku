@@ -8,6 +8,7 @@ using API.Torrents;
 using API.Jobs;
 using API.Sources;
 using API.Library.Layout;
+using API;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Catalog;

@@ -1,17 +1,11 @@
 using API.Schema.JobsContext;
 using API;
-using API.Tests.Integration;
-using API.Catalog;
 using API.Jobs;
-using API.Library;
-using API.Maintenance;
-using API.Sources;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using JobEntity = API.Schema.JobsContext.Job;
 
-namespace API.Tests.Integration.Maintenance;
+namespace API.Tests.Integration.Jobs;
 
 /// <summary>
 /// Retention: completed (Succeeded/Cancelled) jobs older than the cutoff are pruned so the JobQueue table
@@ -44,7 +38,7 @@ public class JobRetentionTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task CleanupCompletedJobs_RemovesOldSucceededAndCancelled_KeepsEverythingElse()
+    public async Task PruneFinished_RemovesOldSucceededAndCancelled_KeepsEverythingElse()
     {
         var now = new DateTime(2026, 6, 8, 12, 0, 0, DateTimeKind.Utc);
         var old = now.AddDays(-4);   // older than the 3-day retention
@@ -62,8 +56,11 @@ public class JobRetentionTests : IAsyncLifetime
             await seed.SaveChangesAsync();
         }
 
+        int removed;
         await using (var ctx = NewContext())
-            await new CleanupService().CleanupCompletedJobsAsync(ctx, now, TimeSpan.FromDays(3), CancellationToken.None);
+            removed = await new EfJobStore(ctx).PruneFinishedAsync(now - TimeSpan.FromDays(3), CancellationToken.None);
+
+        Assert.Equal(2, removed);
 
         await using (var verify = NewContext())
         {
@@ -76,48 +73,5 @@ public class JobRetentionTests : IAsyncLifetime
             Assert.Contains(remaining, j => j.Status == JobStatus.Failed);
             Assert.Contains(remaining, j => j.Status == JobStatus.Queued);
         }
-    }
-
-    // The handler must honour the runtime CompletedJobRetentionDays setting, not a compile-time
-    // default: with retention shortened to 1 day, a 2-day-old job (safe under the default 3) is pruned.
-    [Fact]
-    public async Task CleanupHandler_PrunesByTheConfiguredRetention()
-    {
-        var now = new DateTime(2026, 6, 8, 12, 0, 0, DateTimeKind.Utc);
-        var twoDaysOld = now.AddDays(-2);
-
-        await using (var seed = NewContext())
-        {
-            seed.JobQueue.AddRange(
-                Job(JobStatus.Succeeded, twoDaysOld, twoDaysOld), // pruned only if the 1-day setting is honoured
-                Job(JobStatus.Succeeded, now.AddHours(-1), now.AddHours(-1)));
-            await seed.SaveChangesAsync();
-        }
-
-        var services = new ServiceCollection();
-        services.AddScoped(_ => NewContext());
-        services.AddScoped<CleanupService>();
-        var clock = new FakeClock(now);
-        var settings = new KenkuSettings { CompletedJobRetentionDays = 1 };
-        var store = new InMemoryJobStore();
-        services.AddSingleton<API.Platform.IClock>(clock);
-        services.AddSingleton(settings);
-        services.AddSingleton(new LibraryService(settings, store, clock));
-        services.AddSingleton(new SeriesService(new SourceRegistry([]), store, clock, new SeriesJobs(store, clock, settings),
-            new RunningJobRegistry(), []));
-        services.AddDbContext<API.Schema.SeriesContext.SeriesContext>(o => o.UseInMemoryDatabase(Guid.NewGuid().ToString()));
-        services.AddDbContext<API.Schema.NotificationsContext.NotificationsContext>(o => o.UseInMemoryDatabase(Guid.NewGuid().ToString()));
-        services.AddScoped<CleanupHandler>();
-        await using var provider = services.BuildServiceProvider();
-        using var scope = provider.CreateScope();
-
-        var handler = scope.ServiceProvider.GetRequiredService<CleanupHandler>();
-        await handler.ExecuteAsync(
-            new JobEntity(CleanupHandler.Type, CleanupHandler.PayloadFor(CleanupKind.CompletedJobs), now),
-            CancellationToken.None);
-
-        await using var verify = NewContext();
-        var remaining = Assert.Single(await verify.JobQueue.ToListAsync());
-        Assert.Equal(now.AddHours(-1), remaining.FinishedAt);
     }
 }

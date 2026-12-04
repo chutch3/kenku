@@ -3,7 +3,6 @@ using API.Discovery;
 using API.Jobs;
 using API.Chapters.Acquisition;
 using API.Admin;
-using API.Maintenance;
 using Xunit;
 
 namespace API.Tests.Unit.Admin;

@@ -1,5 +1,6 @@
 using API.Catalog.Covers;
 using API.Schema.SeriesContext;
+using API;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

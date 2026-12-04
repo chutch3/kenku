@@ -4,6 +4,7 @@ using API.Catalog;
 using API.Schema.SeriesContext;
 using API.Sources;
 using API.Tests.Integration;
+using API;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

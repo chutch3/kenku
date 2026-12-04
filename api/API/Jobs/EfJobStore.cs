@@ -97,4 +97,10 @@ public class EfJobStore(JobsContext context) : IJobStore
 
     public async Task DeleteAsync(string key, CancellationToken ct = default) =>
         await context.JobQueue.Where(j => j.Key == key).ExecuteDeleteAsync(ct);
+
+    public async Task<int> PruneFinishedAsync(DateTime finishedBefore, CancellationToken ct = default) =>
+        await context.JobQueue
+            .Where(j => (j.Status == JobStatus.Succeeded || j.Status == JobStatus.Cancelled)
+                        && j.FinishedAt != null && j.FinishedAt < finishedBefore)
+            .ExecuteDeleteAsync(ct);
 }

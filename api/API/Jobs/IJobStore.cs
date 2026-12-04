@@ -32,4 +32,11 @@ public interface IJobStore
 
     /// <summary>Removes a job from the queue — used to dismiss a job the user has acknowledged.</summary>
     Task DeleteAsync(string key, CancellationToken ct = default);
+
+    /// <summary>
+    /// Removes Succeeded and Cancelled jobs that finished before <paramref name="finishedBefore"/> and returns
+    /// how many went. Failed and NeedsAttention jobs are kept whatever their age so they stay visible for action,
+    /// and so is anything still active.
+    /// </summary>
+    Task<int> PruneFinishedAsync(DateTime finishedBefore, CancellationToken ct = default);
 }

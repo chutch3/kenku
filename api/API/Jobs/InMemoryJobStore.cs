@@ -61,4 +61,11 @@ public class InMemoryJobStore : IJobStore
             _jobs.RemoveAll(j => j.Key == key);
         return Task.CompletedTask;
     }
+
+    public Task<int> PruneFinishedAsync(DateTime finishedBefore, CancellationToken ct = default)
+    {
+        lock (_lock)
+            return Task.FromResult(_jobs.RemoveAll(j => (j.Status == JobStatus.Succeeded || j.Status == JobStatus.Cancelled)
+                                                        && j.FinishedAt != null && j.FinishedAt < finishedBefore));
+    }
 }

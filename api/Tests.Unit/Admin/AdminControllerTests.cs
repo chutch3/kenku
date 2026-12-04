@@ -7,7 +7,6 @@ using API.Jobs;
 using API.Sources;
 using API.Volumes;
 using API.Admin;
-using API.Maintenance;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -192,9 +191,9 @@ public class AdminControllerTests
         await controller.PruneCompletedJobs(jobStore, new API.Platform.SystemClock());
 
         var job = Assert.Single(await jobStore.GetAllAsync());
-        Assert.Equal(API.Maintenance.CleanupHandler.Type, job.Type);
-        var payload = System.Text.Json.JsonSerializer.Deserialize<API.Maintenance.CleanupPayload>(job.Payload);
-        Assert.Equal(API.Maintenance.CleanupKind.CompletedJobs, payload!.Kind);
+        Assert.Equal(API.Admin.CleanupHandler.Type, job.Type);
+        var payload = System.Text.Json.JsonSerializer.Deserialize<API.Admin.CleanupPayload>(job.Payload);
+        Assert.Equal(API.Admin.CleanupKind.CompletedJobs, payload!.Kind);
     }
 
     [Fact]

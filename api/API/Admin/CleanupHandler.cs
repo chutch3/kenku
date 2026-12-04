@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using API.Schema.JobsContext;
 using API.Schema.NotificationsContext;
 using API.Schema.SeriesContext;
@@ -10,16 +11,31 @@ using API.Catalog;
 using API.Library;
 using API.Sources;
 
-namespace API.Maintenance;
+namespace API.Admin;
+
+/// <summary>What a Cleanup job targets.</summary>
+public enum CleanupKind
+{
+    /// <summary>Delete already-sent notifications.</summary>
+    OldNotifications,
+    /// <summary>Delete cover-cache files no series references.</summary>
+    SeriesCovers,
+    /// <summary>Delete source-ids whose connector no longer exists (orphans).</summary>
+    OrphanSourceIds,
+    /// <summary>Delete library archive files not tracked as downloaded chapters or volume bundles.</summary>
+    OrphanedFiles,
+    /// <summary>Delete completed (Succeeded/Cancelled) jobs older than the retention window.</summary>
+    CompletedJobs
+}
 
 /// <summary>Payload for <see cref="CleanupHandler"/>. DryRun/Force apply only to <see cref="CleanupKind.OrphanedFiles"/>.</summary>
 public record CleanupPayload(CleanupKind Kind, bool DryRun = false, bool Force = false);
 
 /// <summary>
-/// Parameterized cleanup job: runs one <see cref="CleanupKind"/> via <see cref="CleanupService"/> — replacing
-/// the RemoveOldNotifications / CleanupSeriesCovers / CleanupSourceIdsWithoutSource workers.
+/// Parameterized cleanup job: runs one <see cref="CleanupKind"/> by calling the domain that owns the data —
+/// the library, the cover cache, the series service and the job store — and deletes sent notifications itself.
 /// </summary>
-public class CleanupHandler(CleanupService cleanupService, LibraryService libraryService, SeriesService seriesService, NotificationsContext notificationsContext, SeriesContext seriesContext, KenkuSettings settings, JobsContext jobsContext, IClock clock) : IJobHandler
+public class CleanupHandler(LibraryService libraryService, SeriesService seriesService, NotificationsContext notificationsContext, SeriesContext seriesContext, KenkuSettings settings, IJobStore jobStore, IClock clock) : IJobHandler
 {
     public const string Type = "Cleanup";
 
@@ -34,7 +50,7 @@ public class CleanupHandler(CleanupService cleanupService, LibraryService librar
         switch (payload.Kind)
         {
             case CleanupKind.OldNotifications:
-                await cleanupService.RemoveOldNotificationsAsync(notificationsContext, ct);
+                await notificationsContext.Notifications.Where(n => n.IsSent).ExecuteDeleteAsync(ct);
                 break;
             case CleanupKind.SeriesCovers:
                 CoverImageCache.RemoveUnreferenced(seriesContext, settings);
@@ -47,9 +63,7 @@ public class CleanupHandler(CleanupService cleanupService, LibraryService librar
                     payload.DryRun, payload.Force, ct);
                 break;
             case CleanupKind.CompletedJobs:
-                await cleanupService.CleanupCompletedJobsAsync(jobsContext,
-                    clock.UtcNow,
-                    TimeSpan.FromDays(settings.CompletedJobRetentionDays), ct);
+                await jobStore.PruneFinishedAsync(clock.UtcNow - TimeSpan.FromDays(settings.CompletedJobRetentionDays), ct);
                 break;
         }
     }
