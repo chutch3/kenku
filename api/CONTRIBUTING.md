@@ -79,7 +79,7 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 - `Torrents/` The whole torrent pipeline: `Indexers/` (Torznab, aggregate search, release selection), `Mylar/` (the Prowlarr sync endpoint), `QBittorrent/`, the torrent acquirer, finalization and completion reconcilers, and the indexer-backed source
 - `Chapters/` Chapters and their endpoints; `ChapterService` (syncing a source's chapter list), thumbnails, and `Acquisition/` (page-list and archive acquirers, download state, the download jobs)
 - `Library/` File libraries, `LibraryService` (file moves, reorganize and layout changes) and library servers (`Kavita/`, `Komga/`); `Layout/` for on-disk layout
-- `Volumes/` `VolumeService` (volume listing, manual assignment, bundle requests, the unresolved dashboard, resolving a series' volumes) with `ExactVolumeSources`, `ColorVolumeHeuristic` and `VolumeBundler` behind it, and `Matching/` (`SeriesMatcher`, linking a series to its AniList or MangaDex entry)
+- `Volumes/` `VolumeService` (volume listing, manual assignment, bundle requests, the unresolved dashboard, resolving a series' volumes) with `ColorVolumeHeuristic` and `VolumeBundler` behind it (resolving a series' volumes includes linking it to its MangaDex entry and applying the MangaDex and Wikipedia volume maps), and `Matching/` (`CandidateRanker`, the ranked candidates for picking a match by hand, and the metadata source endpoints)
 - `Discovery/` Discover rails (`Reddit/`)
 - `Notifications/`, `Maintenance/`, `Settings/` Notifications, cleanup and data moves, application settings
 - `Jobs/` The job queue and engine: store, dispatcher, handler and reconciler registries, backoff, periodic tasks, and the queue endpoint
