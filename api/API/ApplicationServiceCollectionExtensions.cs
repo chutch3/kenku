@@ -76,9 +76,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<SeriesSource, Comix>();
         services.AddSingleton<SeriesSource, ComicHubFree>();
         services.AddSingleton<SeriesSource, GetComics>();
-        services.AddSingleton<MangaDex>();
-        services.AddSingleton<SeriesSource>(sp => sp.GetRequiredService<MangaDex>());
-        services.AddSingleton<IMangaDex>(sp => sp.GetRequiredService<MangaDex>());
+        services.AddSingleton<SeriesSource, MangaDex>();
+        services.AddSingleton<IMangaDex, MangaDex>();
         services.AddSingleton<SeriesSource, Mangaworld>();
         services.AddSingleton<SeriesSource, WeebCentral>();
         services.AddSingleton<SourceRegistry>();
