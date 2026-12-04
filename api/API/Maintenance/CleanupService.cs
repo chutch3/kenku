@@ -53,29 +53,4 @@ public class CleanupService
             .ExecuteDeleteAsync(ct);
         Log.DebugFormat("Removed {0} completed jobs finished before {1:o}.", removed, cutoff);
     }
-
-    public async Task CleanupOrphanSourceIdsAsync(SeriesContext context, IEnumerable<SeriesSource> connectors, KenkuSettings settings, CancellationToken ct)
-    {
-        Log.Info("Cleaning up old connector-data...");
-        string[] connectorNames = connectors.Select(c => c.Name).ToArray();
-        int deletedChapterIds = await context.ChapterSourceIds
-            .Where(chId => connectorNames.All(n => n != chId.SeriesSourceName)).ExecuteDeleteAsync(ct);
-        Log.InfoFormat("Deleted {0} chapterIds.", deletedChapterIds);
-
-        // Series without a connector are written out before deletion, to not lose data.
-        if (await context.SeriesSourceIds.Include(id => id.Obj)
-                .Where(mcId => connectorNames.All(name => name != mcId.SeriesSourceName)).ToListAsync(ct) is { Count: > 0 } list)
-        {
-            string filePath = Path.Join(settings.WorkingDirectory, $"deletedSeries-{DateTime.UtcNow.Ticks}.txt");
-            Log.DebugFormat("Writing deleted manga to {0}.", filePath);
-            await File.WriteAllLinesAsync(filePath,
-                list.Select(id => string.Join('-', id.SeriesSourceName, id.IdOnConnectorSite, id.Obj.Name, id.WebsiteUrl)), ct);
-        }
-        int deletedSeriesIds = await context.SeriesSourceIds
-            .Where(mcId => connectorNames.All(name => name != mcId.SeriesSourceName)).ExecuteDeleteAsync(ct);
-        Log.InfoFormat("Deleted {0} mangaIds.", deletedSeriesIds);
-
-        if (await context.Sync(ct, typeof(CleanupService), nameof(CleanupOrphanSourceIdsAsync)) is { success: false } e)
-            Log.ErrorFormat("Failed to save database changes: {0}", e.exceptionMessage);
-    }
 }

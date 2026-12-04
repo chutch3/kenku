@@ -6,6 +6,7 @@ using API;
 using API.Platform;
 using API.Jobs;
 using API.Catalog.Covers;
+using API.Catalog;
 using API.Library;
 using API.Sources;
 
@@ -18,7 +19,7 @@ public record CleanupPayload(CleanupKind Kind, bool DryRun = false, bool Force =
 /// Parameterized cleanup job: runs one <see cref="CleanupKind"/> via <see cref="CleanupService"/> — replacing
 /// the RemoveOldNotifications / CleanupSeriesCovers / CleanupSourceIdsWithoutSource workers.
 /// </summary>
-public class CleanupHandler(CleanupService cleanupService, LibraryService libraryService, NotificationsContext notificationsContext, SeriesContext seriesContext, KenkuSettings settings, IEnumerable<SeriesSource> connectors, JobsContext jobsContext, IClock clock) : IJobHandler
+public class CleanupHandler(CleanupService cleanupService, LibraryService libraryService, SeriesService seriesService, NotificationsContext notificationsContext, SeriesContext seriesContext, KenkuSettings settings, JobsContext jobsContext, IClock clock) : IJobHandler
 {
     public const string Type = "Cleanup";
 
@@ -39,8 +40,7 @@ public class CleanupHandler(CleanupService cleanupService, LibraryService librar
                 CoverImageCache.RemoveUnreferenced(seriesContext, settings);
                 break;
             case CleanupKind.OrphanSourceIds:
-                await cleanupService.CleanupOrphanSourceIdsAsync(seriesContext,
-                    connectors, settings, ct);
+                await seriesService.RemoveOrphanSourceIdsAsync(seriesContext, settings, ct);
                 break;
             case CleanupKind.OrphanedFiles:
                 await libraryService.RemoveOrphanedFilesAsync(seriesContext,
