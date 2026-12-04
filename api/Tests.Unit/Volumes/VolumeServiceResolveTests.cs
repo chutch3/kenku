@@ -8,6 +8,7 @@ using API.Jobs;
 using API.Volumes;
 using API.Volumes.Matching;
 using API.Sources.Manga;
+using API.Sources.Wikipedia;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -61,9 +62,9 @@ public class VolumeServiceResolveTests : IDisposable
     }
 
     private async Task Resolve(KenkuSettings settings, string mangaKey,
-        IMangaDex? mangaDex = null, SeriesContext? context = null)
+        IMangaDex? mangaDex = null, SeriesContext? context = null, IWikipediaClient? wikipedia = null)
     {
-        await VolumeServiceTests.CreateService(settings, new InMemoryJobStore(), mangaDex ?? _mockMangaDex.Object)
+        await VolumeServiceTests.CreateService(settings, new InMemoryJobStore(), mangaDex ?? _mockMangaDex.Object, wikipedia: wikipedia)
             .ResolveAsync(context ?? _mangaContext, mangaKey, CancellationToken.None);
     }
 
@@ -960,5 +961,143 @@ public class VolumeServiceResolveTests : IDisposable
             for (int x = 0; x < 10; x++)
                 img[x, y] = new SixLabors.ImageSharp.PixelFormats.Rgb24(128, 128, 128);
         img.SaveAsJpeg(stream);
+    }
+
+    private async Task<Series> SeedUnresolvedSeries(string name, MetadataSourceStatus status, string? externalId = null,
+        string? mangaDexSourceId = null, params string[] chapterNumbers)
+    {
+        var library = new FileLibrary(_testRoot, "Test Library");
+        _mangaContext.FileLibraries.Add(library);
+        var manga = new Series(name, "Desc", "url", SeriesReleaseStatus.Continuing, [], [], [], [], library);
+        manga.MetadataSource!.Status = status;
+        manga.MetadataSource.ExternalId = externalId;
+        if (mangaDexSourceId is not null)
+            manga.SourceIds.Add(new SourceId<Series>(manga, "MangaDex", mangaDexSourceId, null));
+        _mangaContext.Series.Add(manga);
+        foreach (string number in chapterNumbers.DefaultIfEmpty("1"))
+            _mangaContext.Chapters.Add(new Chapter(manga, number, null, null));
+        await _mangaContext.SaveChangesAsync();
+        return manga;
+    }
+
+    private async Task<MetadataSource> SourceOf(Series manga) =>
+        await _mangaContext.Set<MetadataSource>().FirstAsync(s => s.SeriesId == manga.Key);
+
+    [Fact]
+    public async Task Resolve_WhenTheAutoMatchSearchFails_LeavesTheSeriesUnlinked()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Unlinked);
+        _mockMangaDex.Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("down"));
+
+        await Resolve(settings, manga.Key);
+
+        Assert.Equal(MetadataSourceStatus.Unlinked, (await SourceOf(manga)).Status);
+    }
+
+    [Fact]
+    public async Task Resolve_WhenTheAutoMatchFindsNoCandidates_SetsNoMatch()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Unlinked);
+
+        await Resolve(settings, manga.Key);
+
+        Assert.Equal(MetadataSourceStatus.NoMatch, (await SourceOf(manga)).Status);
+    }
+
+    [Fact]
+    public async Task Resolve_WhenOneCandidateClearlyLeads_AutoMatchesItAndAppliesItsVolumes()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Unlinked);
+        _mockMangaDex.Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new MangaDexSearchResult { MangaDexId = "other", Title = "Dragon Ball" },
+                new MangaDexSearchResult { MangaDexId = "lead", Title = "Dandadan" }]);
+        _mockMangaDex.Setup(s => s.GetVolumeMapAsync("lead", VolumeLanguages.EnglishOnly, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int> { ["1"] = 1 });
+
+        await Resolve(settings, manga.Key);
+
+        MetadataSource source = await SourceOf(manga);
+        Assert.Equal(MetadataSourceStatus.AutoMatched, source.Status);
+        Assert.Equal("lead", source.ExternalId);
+        Assert.Equal(1, (await _mangaContext.Chapters.SingleAsync()).VolumeNumber);
+    }
+
+    [Fact]
+    public async Task Resolve_ATrustedExternalIdIsReadInsteadOfTheMangaDexSourceId()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Confirmed, externalId: "ext-id", mangaDexSourceId: "source-id");
+        _mockMangaDex.Setup(s => s.GetVolumeMapAsync("ext-id", VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int> { ["1"] = 4 });
+
+        await Resolve(settings, manga.Key);
+
+        Assert.Equal(4, (await _mangaContext.Chapters.SingleAsync()).VolumeNumber);
+        _mockMangaDex.Verify(s => s.GetVolumeMapAsync("source-id", It.IsAny<VolumeLanguages>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Resolve_WithNoMangaDexIdAtAll_NeverAsksMangaDexForVolumes()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.NoMatch);
+
+        await Resolve(settings, manga.Key);
+
+        _mockMangaDex.Verify(s => s.GetVolumeMapAsync(It.IsAny<string>(), It.IsAny<VolumeLanguages>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Resolve_WikipediaFillsWhatMangaDexLeavesOut_AndMangaDexWinsTheRest()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Confirmed, externalId: "ext-id", chapterNumbers: ["1", "2"]);
+        _mockMangaDex.Setup(s => s.GetVolumeMapAsync("ext-id", VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int> { ["1"] = 1 });
+        var wikipedia = new Mock<IWikipediaClient>();
+        wikipedia.Setup(w => w.GetVolumeMapAsync("Dandadan", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int> { ["1"] = 9, ["2"] = 2 });
+
+        await Resolve(settings, manga.Key, wikipedia: wikipedia.Object);
+
+        var chapters = await _mangaContext.Chapters.ToDictionaryAsync(c => c.ChapterNumber, c => c);
+        Assert.Equal(1, chapters["1"].VolumeNumber);
+        Assert.Equal(2, chapters["2"].VolumeNumber);
+        Assert.Equal(MetadataConfidence.Exact, chapters["2"].MetadataConfidence);
+    }
+
+    [Fact]
+    public async Task Resolve_WhenWikipediaFails_MangaDexVolumesStillApply()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Confirmed, externalId: "ext-id");
+        _mockMangaDex.Setup(s => s.GetVolumeMapAsync("ext-id", VolumeLanguages.EnglishThenAll, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int> { ["1"] = 1 });
+        var wikipedia = new Mock<IWikipediaClient>();
+        wikipedia.Setup(w => w.GetVolumeMapAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new HttpRequestException("down"));
+
+        await Resolve(settings, manga.Key, wikipedia: wikipedia.Object);
+
+        Assert.Equal(1, (await _mangaContext.Chapters.SingleAsync()).VolumeNumber);
+    }
+
+    [Fact]
+    public async Task Resolve_WhenMangaDexFails_WikipediaVolumesStillApply()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Confirmed, externalId: "ext-id");
+        _mockMangaDex.Setup(s => s.GetVolumeMapAsync(It.IsAny<string>(), It.IsAny<VolumeLanguages>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("down"));
+        var wikipedia = new Mock<IWikipediaClient>();
+        wikipedia.Setup(w => w.GetVolumeMapAsync("Dandadan", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int> { ["1"] = 5 });
+
+        await Resolve(settings, manga.Key, wikipedia: wikipedia.Object);
+
+        Assert.Equal(5, (await _mangaContext.Chapters.SingleAsync()).VolumeNumber);
     }
 }
