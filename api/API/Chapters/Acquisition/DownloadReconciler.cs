@@ -2,7 +2,6 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API;
 using API.Platform;
-using API.Torrents;
 using API.Jobs;
 using API.Sources;
 using log4net;
@@ -17,18 +16,25 @@ namespace API.Chapters.Acquisition;
 /// rate limiter — no more blind re-queue loop (#31).
 /// </summary>
 public class DownloadReconciler(SeriesContext series, IJobStore store, IClock clock,
-    IEnumerable<SeriesSource> connectors, KenkuSettings settings, IDownloadClient? downloadClient = null) : IReconciler
+    IEnumerable<SeriesSource> connectors, KenkuSettings settings) : IReconciler
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(DownloadReconciler));
 
     public static string DedupKey(string sourceIdKey) => $"download:{sourceIdKey}";
 
+    /// <summary>Enqueues the DownloadChapter job for a chapter source, deduped per source-id and keyed on its
+    /// series. Shared with the torrent reconciler so both build the job the same way.</summary>
+    public static Task EnqueueAsync(IJobStore store, SourceId<Chapter> chapterSourceId, DateTime now, int maxAttempts, CancellationToken ct) =>
+        store.EnqueueAsync(new Job(DownloadChapterHandler.Type,
+            DownloadChapterHandler.PayloadFor(chapterSourceId.Key), now,
+            resourceKey: chapterSourceId.Obj.ParentSeriesId, dedupKey: DedupKey(chapterSourceId.Key),
+            maxAttempts: maxAttempts), ct);
+
     /// <summary>
     /// Enqueues a download job for each missing chapter, deduped per source-id, keyed on its series.
-    /// Torrent-kind chapters whose torrent is already in the download client are skipped — they are not
-    /// missing, they are in flight, and <see cref="TorrentCompletionReconciler"/> owns their completion.
-    /// Each job carries the user-configured retry budget (<see cref="KenkuSettings.DownloadMaxAttempts"/>).
-    /// The download client is only registered on the torrent path, so it is optional.
+    /// Torrent-kind chapters are left to the torrent module's own reconciler; they still count as wanted, so
+    /// a parked failure for one that is still missing is kept. Each job carries the user-configured retry
+    /// budget (<see cref="KenkuSettings.DownloadMaxAttempts"/>).
     /// </summary>
     public async Task<int> ReconcileAsync(CancellationToken ct)
     {
@@ -61,33 +67,11 @@ public class DownloadReconciler(SeriesContext series, IJobStore store, IClock cl
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         int enqueued = 0;
-        foreach (SourceId<Chapter> chapterSourceId in missing)
+        foreach (SourceId<Chapter> chapterSourceId in missing.Where(m => !torrentSourceNames.Contains(m.SeriesSourceName)))
         {
-            if (downloadClient is not null && await TorrentInFlight(chapterSourceId))
-                continue;
-
-            await store.EnqueueAsync(new Job(DownloadChapterHandler.Type,
-                DownloadChapterHandler.PayloadFor(chapterSourceId.Key), now,
-                resourceKey: chapterSourceId.Obj.ParentSeriesId, dedupKey: DedupKey(chapterSourceId.Key),
-                maxAttempts: settings.DownloadMaxAttempts), ct);
+            await EnqueueAsync(store, chapterSourceId, now, settings.DownloadMaxAttempts, ct);
             enqueued++;
         }
         return enqueued;
-
-        async Task<bool> TorrentInFlight(SourceId<Chapter> chId)
-        {
-            if (!torrentSourceNames.Contains(chId.SeriesSourceName))
-                return false;
-            try
-            {
-                return await downloadClient.GetStatus(chId.Key, ct) is DownloadStatus.Downloading or DownloadStatus.Completed;
-            }
-            catch (Exception e)
-            {
-                // Client unreachable: enqueue anyway — the download job surfaces the error, bounded.
-                Log.Warn($"Could not query download client for {chId.Key}: {e.Message}");
-                return false;
-            }
-        }
     }
 }

@@ -1,19 +1,17 @@
 using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using API;
 using API.Platform.Http;
 using API.Torrents.Indexers;
-using API.Torrents;
 using API.Sources;
 using API.Chapters.Acquisition;
 
-namespace API;
+namespace API.Torrents;
 
 /// <summary>
-/// DI registration helpers. Keep Program.cs lean by grouping coherent registration blocks here.
+/// Registers the whole torrent module, so with the feature off none of it exists.
 /// </summary>
-public static class ServiceCollectionExtensions
+public static class TorrentsServiceCollectionExtensions
 {
     /// <summary>
     /// Registers the indexer search path (always) and the torrent acquisition path (when a download
@@ -28,7 +26,7 @@ public static class ServiceCollectionExtensions
     /// The acquisition path (download client, release selector, acquirer, completion worker) is gated
     /// on <see cref="KenkuSettings.AnyDownloadClientConfigured"/>.
     /// </summary>
-    public static IServiceCollection AddTorrentAcquisitionPath(this IServiceCollection services, KenkuSettings settings, ILog log)
+    public static IServiceCollection AddTorrents(this IServiceCollection services, KenkuSettings settings, ILog log)
     {
         // IClock is normally registered by the job runtime; TryAdd so this path also composes standalone.
         services.TryAddSingleton<API.Platform.IClock, API.Platform.SystemClock>();
@@ -102,9 +100,11 @@ public static class ServiceCollectionExtensions
                 sp.GetRequiredService<ReleaseSelector>(),
                 new TorrentAcquirerSettings(settings.TorrentStagingDirectory, settings.IndexerComicCategories)));
 
-        services.AddReconciler<API.Torrents.TorrentCompletionReconciler>(TimeSpan.FromSeconds(30));
-        services.AddJobHandler<API.Torrents.FinalizeTorrentHandler>(API.Torrents.FinalizeTorrentHandler.Type);
-        services.AddJobHandler<API.Torrents.FinalizePackHandler>(API.Torrents.FinalizePackHandler.Type);
+        services.AddScoped<TorrentFinalizationService>();
+        services.AddReconciler<TorrentDownloadReconciler>(TimeSpan.FromSeconds(10));
+        services.AddReconciler<TorrentCompletionReconciler>(TimeSpan.FromSeconds(30));
+        services.AddJobHandler<FinalizeTorrentHandler>(FinalizeTorrentHandler.Type);
+        services.AddJobHandler<FinalizePackHandler>(FinalizePackHandler.Type);
 
         return services;
     }

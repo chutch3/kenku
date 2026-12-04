@@ -3,7 +3,6 @@ using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
 using API;
 using API.Jobs;
-using API.Torrents;
 using API.Sources;
 using API.Chapters.Acquisition;
 using Microsoft.EntityFrameworkCore;
@@ -45,11 +44,11 @@ public class DownloadReconcilerTests : IDisposable
     }
 
     private static void AddChapter(SeriesContext ctx, Series manga, string number, bool downloaded = false,
-        bool useForDownload = true, bool bundled = false)
+        bool useForDownload = true, bool bundled = false, string sourceName = "MockConnector")
     {
         var chapter = new Chapter(manga, number, null, null) { Downloaded = downloaded, IsBundled = bundled };
         ctx.Chapters.Add(chapter);
-        ctx.ChapterSourceIds.Add(new SourceId<Chapter>(chapter, "MockConnector", $"site{number}", $"url{number}", useForDownload));
+        ctx.ChapterSourceIds.Add(new SourceId<Chapter>(chapter, sourceName, $"site{number}", $"url{number}", useForDownload));
     }
 
     [Fact]
@@ -102,23 +101,6 @@ public class DownloadReconcilerTests : IDisposable
     }
 
     [Fact]
-    public async Task Scan_SkipsTorrentChaptersAlreadyInFlightAtTheClient()
-    {
-        var (ctx, manga) = await SeedSeries();
-        AddChapter(ctx, manga, "1");
-        await ctx.SaveChangesAsync();
-        var store = new InMemoryJobStore();
-        var client = new Mock<IDownloadClient>();
-        client.Setup(c => c.GetStatus(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-              .ReturnsAsync(new DownloadStatus.Downloading(0.5));
-
-        int enqueued = await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow), [new FakeSeriesSource("MockConnector", new KenkuSettings { AppData = "/tmp" }, AcquisitionKind.Torrent)], new KenkuSettings { DownloadMaxAttempts = 5 }, client.Object).ReconcileAsync(default);
-
-        Assert.Equal(0, enqueued);
-        Assert.Empty(await store.GetAllAsync()); // in flight — the completion reconciler owns it
-    }
-
-    [Fact]
     public async Task Scan_RetiresAParkedFailure_WhenItsChapterIsAlreadyDownloaded()
     {
         var (ctx, manga) = await SeedSeries();
@@ -168,18 +150,42 @@ public class DownloadReconcilerTests : IDisposable
     }
 
     [Fact]
-    public async Task Scan_StillEnqueues_WhenTheClientIsUnreachable()
+    public async Task Scan_LeavesTorrentChaptersToTheTorrentReconciler()
     {
         var (ctx, manga) = await SeedSeries();
-        AddChapter(ctx, manga, "1");
+        AddChapter(ctx, manga, "1", sourceName: "Torrents");
+        AddChapter(ctx, manga, "2", sourceName: "Scraper");
         await ctx.SaveChangesAsync();
         var store = new InMemoryJobStore();
-        var client = new Mock<IDownloadClient>();
-        client.Setup(c => c.GetStatus(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-              .ThrowsAsync(new HttpRequestException("connection refused"));
+        var settings = new KenkuSettings { AppData = "/tmp", DownloadMaxAttempts = 5 };
+        IEnumerable<SeriesSource> sources =
+            [new FakeSeriesSource("Torrents", settings, AcquisitionKind.Torrent), new FakeSeriesSource("Scraper", settings)];
 
-        int enqueued = await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow), [new FakeSeriesSource("MockConnector", new KenkuSettings { AppData = "/tmp" }, AcquisitionKind.Torrent)], new KenkuSettings { DownloadMaxAttempts = 5 }, client.Object).ReconcileAsync(default);
+        int enqueued = await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow), sources, settings).ReconcileAsync(default);
 
-        Assert.Equal(1, enqueued); // the download job surfaces the client error, bounded by attempts
+        Assert.Equal(1, enqueued);
+        Assert.Equal(DownloadReconciler.DedupKey((await ctx.ChapterSourceIds.SingleAsync(i => i.SeriesSourceName == "Scraper")).Key),
+            Assert.Single(await store.GetAllAsync()).DedupKey);
+    }
+
+    [Fact]
+    public async Task Scan_KeepsAParkedFailureOfATorrentChapter_WhileItIsStillMissing()
+    {
+        var (ctx, manga) = await SeedSeries();
+        AddChapter(ctx, manga, "1", sourceName: "Torrents");
+        await ctx.SaveChangesAsync();
+        var sourceId = await ctx.ChapterSourceIds.SingleAsync();
+        var store = new InMemoryJobStore();
+        var settings = new KenkuSettings { AppData = "/tmp", DownloadMaxAttempts = 5 };
+        var parked = await store.EnqueueAsync(new Job(DownloadChapterHandler.Type,
+            DownloadChapterHandler.PayloadFor(sourceId.Key), DateTime.UtcNow,
+            resourceKey: manga.Key, dedupKey: DownloadReconciler.DedupKey(sourceId.Key)));
+        parked.Status = JobStatus.NeedsAttention;
+        await store.UpdateAsync(parked);
+
+        await new DownloadReconciler(ctx, store, new FakeClock(DateTime.UtcNow),
+            [new FakeSeriesSource("Torrents", settings, AcquisitionKind.Torrent)], settings).ReconcileAsync(default);
+
+        Assert.Equal(JobStatus.NeedsAttention, (await store.GetAsync(parked.Key))!.Status);
     }
 }
