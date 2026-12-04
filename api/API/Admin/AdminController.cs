@@ -21,7 +21,7 @@ public class AdminController(SeriesContext mangaContext, ActionsContext actionCo
     
     /// <summary>
     /// Removes leftover <see cref="Series"/> rows: untracked AND not marked for download on any
-    /// <see cref="SeriesSource"/>. Tracked series are never touched — "Add only" (watchlist) and
+    /// <see cref="API.Sources.SeriesSource"/>. Tracked series are never touched — "Add only" (watchlist) and
     /// Paused series have every source off by design and are not junk.
     /// </summary>
     /// <response code="200"></response>
@@ -55,6 +55,8 @@ public class AdminController(SeriesContext mangaContext, ActionsContext actionCo
     /// <param name="dryRun">If true, only log what would be deleted without actually deleting it.</param>
     /// <param name="force">If true, bypass the safety guards that skip wiping an untracked library or
     /// deleting a majority of a library's archives. Use only for a deliberate bulk cleanup.</param>
+    /// <param name="jobStore">The job queue the cleanup job is added to.</param>
+    /// <param name="clock">Supplies the time the job is scheduled for.</param>
     /// <response code="200">Cleanup job enqueued</response>
     [HttpPost("CleanupOrphanedFiles")]
     [ProducesResponseType(Status200OK)]

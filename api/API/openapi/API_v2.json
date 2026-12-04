@@ -33,7 +33,7 @@
         "tags": [
           "Actions"
         ],
-        "summary": "Returns API.Schema.ActionsContext.ActionRecord performed in !:Interval",
+        "summary": "Returns API.Schema.ActionsContext.ActionRecord matching the filter (series, chapter, time interval and action)",
         "parameters": [
           {
             "name": "page",
@@ -123,7 +123,7 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Removes leftover API.Schema.SeriesContext.Series rows: untracked AND not marked for download on any\n!:SeriesSource. Tracked series are never touched — \"Add only\" (watchlist) and\nPaused series have every source off by design and are not junk.",
+        "summary": "Removes leftover API.Schema.SeriesContext.Series rows: untracked AND not marked for download on any\nAPI.Sources.SeriesSource. Tracked series are never touched — \"Add only\" (watchlist) and\nPaused series have every source off by design and are not junk.",
         "responses": {
           "200": {
             "description": ""

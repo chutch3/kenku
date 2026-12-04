@@ -28,7 +28,7 @@ public class ActionsController(ActionsContext context) : ControllerBase
     }
 
     /// <summary>
-    /// Returns <see cref="Schema.ActionsContext.ActionRecord"/> performed in <see cref="Interval"/>
+    /// Returns <see cref="Schema.ActionsContext.ActionRecord"/> matching the <paramref name="filter"/> (series, chapter, time interval and action)
     /// </summary>
     /// <param name="filter"></param>
     /// <param name="page">Page to request (default 1)</param>
