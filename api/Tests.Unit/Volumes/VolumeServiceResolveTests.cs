@@ -1027,6 +1027,85 @@ public class VolumeServiceResolveTests : IDisposable
     }
 
     [Fact]
+    public async Task Resolve_WhenTheOnlyCandidateIsSimilarButNotClose_SetsNoMatch()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Unlinked);
+        _mockMangaDex.Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new MangaDexSearchResult { MangaDexId = "near", Title = "Dandelion" }]);
+
+        await Resolve(settings, manga.Key);
+
+        Assert.Equal(MetadataSourceStatus.NoMatch, (await SourceOf(manga)).Status);
+    }
+
+    [Fact]
+    public async Task Resolve_WhenTwoStrongCandidatesAreNarrowlyApart_SetsAmbiguous()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Unlinked);
+        _mockMangaDex.Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new MangaDexSearchResult { MangaDexId = "exact", Title = "Dandadan" },
+                new MangaDexSearchResult { MangaDexId = "typo", Title = "Dandadam" }]);
+
+        await Resolve(settings, manga.Key);
+
+        Assert.Equal(MetadataSourceStatus.Ambiguous, (await SourceOf(manga)).Status);
+    }
+
+    [Fact]
+    public async Task Resolve_WhenTwoPoorCandidatesScoreAlike_SetsNoMatchRatherThanAmbiguous()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Unlinked);
+        _mockMangaDex.Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new MangaDexSearchResult { MangaDexId = "a", Title = "Bleach" },
+                new MangaDexSearchResult { MangaDexId = "b", Title = "Naruto" }]);
+
+        await Resolve(settings, manga.Key);
+
+        Assert.Equal(MetadataSourceStatus.NoMatch, (await SourceOf(manga)).Status);
+    }
+
+    [Fact]
+    public async Task Resolve_WhenTheChapterCountIsCloseEnough_LetsAnExactTitleReachTheAutoMatchThreshold()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        Series manga = await SeedUnresolvedSeries("Dandadan", MetadataSourceStatus.Unlinked, null, null, "1", "2", "3");
+        _mockMangaDex.Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new MangaDexSearchResult { MangaDexId = "close", Title = "Dandadan", ChapterCount = 4 }]);
+        _mockMangaDex.Setup(s => s.GetVolumeMapAsync("close", VolumeLanguages.EnglishOnly, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int> { ["1"] = 1 });
+
+        await Resolve(settings, manga.Key);
+
+        Assert.Equal(MetadataSourceStatus.AutoMatched, (await SourceOf(manga)).Status);
+    }
+
+    [Fact]
+    public async Task Resolve_WhenAnAniListIdMatchCannotFetchVolumes_StillKeepsTheLink()
+    {
+        var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
+        var library = new FileLibrary(_testRoot, "Test Library");
+        _mangaContext.FileLibraries.Add(library);
+        var manga = new Series("Berserk", "Desc", "url", SeriesReleaseStatus.Continuing, [], [],
+            [new Link("AniList", "https://anilist.co/manga/87170")], [], library);
+        _mangaContext.Series.Add(manga);
+        _mangaContext.Chapters.Add(new Chapter(manga, "1", null, null));
+        await _mangaContext.SaveChangesAsync();
+        _mockMangaDex.Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new MangaDexSearchResult { MangaDexId = "true-uuid", Title = "Berserk Deluxe", AniListId = "87170" }]);
+        _mockMangaDex.Setup(s => s.GetVolumeMapAsync("true-uuid", VolumeLanguages.EnglishOnly, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("down"));
+
+        await Resolve(settings, manga.Key);
+
+        MetadataSource source = await SourceOf(manga);
+        Assert.Equal(MetadataSourceStatus.AutoMatched, source.Status);
+        Assert.Equal("true-uuid", source.ExternalId);
+    }
+
+    [Fact]
     public async Task Resolve_ATrustedExternalIdIsReadInsteadOfTheMangaDexSourceId()
     {
         var settings = new KenkuSettings { VolumeResolutionStrategy = VolumeResolutionStrategy.ExactOnly };
