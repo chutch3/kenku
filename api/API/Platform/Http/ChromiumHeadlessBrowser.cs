@@ -19,6 +19,9 @@ internal sealed class ChromiumHeadlessBrowser : IHeadlessBrowser, IAsyncDisposab
     private const int MaxPages = 2;
     private readonly SemaphoreSlim _pageSlots = new(MaxPages, MaxPages);
     private const int SelectorTimeoutMs = 15000;
+
+    /// <summary>How long one page load may take before it counts as stalled and is retried.</summary>
+    internal int NavigationTimeoutMs { get; init; } = 30000;
     private readonly SemaphoreSlim _sessionsLock = new(1, 1);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ChromiumBrowserSession> _sessions = new();
 
@@ -116,12 +119,12 @@ internal sealed class ChromiumHeadlessBrowser : IHeadlessBrowser, IAsyncDisposab
             {
                 try
                 {
-                    await page.GoToAsync(url);
+                    await page.GoToAsync(url, new NavigationOptions { Timeout = NavigationTimeoutMs });
                     success = true;
                     Log.DebugFormat("Page loaded on retry {0}. {1}", retry + 1, url);
                     break;
                 }
-                catch (Exception ex) when (ex is TaskCanceledException || ex.Message.Contains("Timeout"))
+                catch (Exception ex) when (ex is TaskCanceledException or TimeoutException or NavigationException { InnerException: TimeoutException })
                 {
                     lastEx = ex;
                     Log.WarnFormat("Timeout for {0} on retry {1}; waiting {2}ms...", url, retry + 1, 1000 * (retry + 1));
