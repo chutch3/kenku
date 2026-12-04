@@ -54,31 +54,6 @@ public class CleanupService
         Log.DebugFormat("Removed {0} completed jobs finished before {1:o}.", removed, cutoff);
     }
 
-    public void CleanupSeriesCovers(SeriesContext context, KenkuSettings settings, CancellationToken ct)
-    {
-        Log.Info("Removing stale cover files...");
-        string[] usedFiles = context.Series.Where(m => m.CoverFileNameInCache != null)
-            .Select(m => m.CoverFileNameInCache!).ToArray();
-        foreach (string cache in new[]
-                 {
-                     settings.CoverImageCacheOriginal, settings.CoverImageCacheLarge,
-                     settings.CoverImageCacheMedium, settings.CoverImageCacheSmall
-                 })
-            DeleteExtraneous(usedFiles, cache);
-    }
-
-    private static void DeleteExtraneous(string[] retainFilenames, string imageCachePath)
-    {
-        DirectoryInfo directory = new(imageCachePath);
-        if (!directory.Exists)
-            return;
-        foreach (string path in directory.GetFiles().Where(f => !retainFilenames.Contains(f.Name)).Select(f => f.FullName))
-        {
-            Log.InfoFormat("Deleting {0}", path);
-            File.Delete(path);
-        }
-    }
-
     public async Task CleanupOrphanSourceIdsAsync(SeriesContext context, IEnumerable<SeriesSource> connectors, KenkuSettings settings, CancellationToken ct)
     {
         Log.Info("Cleaning up old connector-data...");

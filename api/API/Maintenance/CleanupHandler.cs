@@ -5,6 +5,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Platform;
 using API.Jobs;
+using API.Catalog.Covers;
 using API.Library;
 using API.Sources;
 
@@ -35,7 +36,7 @@ public class CleanupHandler(CleanupService cleanupService, LibraryService librar
                 await cleanupService.RemoveOldNotificationsAsync(notificationsContext, ct);
                 break;
             case CleanupKind.SeriesCovers:
-                cleanupService.CleanupSeriesCovers(seriesContext, settings, ct);
+                CoverImageCache.RemoveUnreferenced(seriesContext, settings);
                 break;
             case CleanupKind.OrphanSourceIds:
                 await cleanupService.CleanupOrphanSourceIdsAsync(seriesContext,

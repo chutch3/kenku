@@ -67,4 +67,30 @@ public static class CoverImageCache
 
         return filename;
     }
+
+    /// <summary>Deletes cached cover files, in every size variant, that no series references.</summary>
+    public static void RemoveUnreferenced(SeriesContext context, KenkuSettings settings)
+    {
+        Log.Info("Removing stale cover files...");
+        string[] usedFiles = context.Series.Where(m => m.CoverFileNameInCache != null)
+            .Select(m => m.CoverFileNameInCache!).ToArray();
+        foreach (string cache in new[]
+                 {
+                     settings.CoverImageCacheOriginal, settings.CoverImageCacheLarge,
+                     settings.CoverImageCacheMedium, settings.CoverImageCacheSmall
+                 })
+            DeleteExtraneous(usedFiles, cache);
+    }
+
+    private static void DeleteExtraneous(string[] retainFilenames, string imageCachePath)
+    {
+        DirectoryInfo directory = new(imageCachePath);
+        if (!directory.Exists)
+            return;
+        foreach (string path in directory.GetFiles().Where(f => !retainFilenames.Contains(f.Name)).Select(f => f.FullName))
+        {
+            Log.InfoFormat("Deleting {0}", path);
+            File.Delete(path);
+        }
+    }
 }
