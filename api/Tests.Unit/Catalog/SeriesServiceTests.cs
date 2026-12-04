@@ -29,6 +29,12 @@ public class SeriesServiceTests : IDisposable
         }
     }
 
+    private sealed class FailingSaveContext(DbContextOptions<SeriesContext> options) : SeriesContext(options)
+    {
+        internal override Task<(bool success, string? exceptionMessage)> Sync(CancellationToken token, Type? trigger = null, string? reason = null) =>
+            Task.FromResult<(bool, string?)>((false, "disk full"));
+    }
+
     private readonly SeriesContext _series = new(new DbContextOptionsBuilder<SeriesContext>()
         .UseInMemoryDatabase("rollup-" + Guid.NewGuid().ToString("N")).Options);
     private readonly JobsContext _jobs = new(new DbContextOptionsBuilder<JobsContext>()
@@ -165,5 +171,53 @@ public class SeriesServiceTests : IDisposable
         await Service([new RecordingFetcher("Metron")]).RefreshMetadataAsync(_series, _actions, series.Key, CancellationToken.None);
 
         Assert.Empty(await _actions.Actions.ToListAsync());
+    }
+
+    [Fact]
+    public async Task RemoveNoDownloadSeries_RemovesUntrackedSeriesNoSourceDownloadsFrom()
+    {
+        var junk = await SeedSeries("Junk");
+        junk.SourceIds.Add(new SourceId<Series>(junk, "MangaDex", "id", null, false));
+        await _series.SaveChangesAsync();
+
+        string? error = await Service().RemoveNoDownloadSeriesAsync(_series, CancellationToken.None);
+
+        Assert.Null(error);
+        Assert.Empty(await _series.Series.ToListAsync());
+    }
+
+    [Fact]
+    public async Task RemoveNoDownloadSeries_SparesTrackedSeries_WatchlistAndPausedAreNotJunk()
+    {
+        var watchlisted = new Series("Watchlisted", "Desc", "c", SeriesReleaseStatus.Continuing, [], [], [], []) { IsTracked = true };
+        _series.Series.Add(watchlisted);
+        await SeedSeries("Untracked");
+
+        await Service().RemoveNoDownloadSeriesAsync(_series, CancellationToken.None);
+
+        Assert.Equal("Watchlisted", Assert.Single(await _series.Series.ToListAsync()).Name);
+    }
+
+    [Fact]
+    public async Task RemoveNoDownloadSeries_SparesAnUntrackedSeriesThatADownloadSourceStillServes()
+    {
+        var served = await SeedSeries("Served");
+        served.SourceIds.Add(new SourceId<Series>(served, "MangaDex", "id", null, true));
+        await _series.SaveChangesAsync();
+
+        await Service().RemoveNoDownloadSeriesAsync(_series, CancellationToken.None);
+
+        Assert.Equal("Served", Assert.Single(await _series.Series.ToListAsync()).Name);
+    }
+
+    [Fact]
+    public async Task RemoveNoDownloadSeries_WhenTheSaveFails_ReturnsTheErrorMessage()
+    {
+        await using var failing = new FailingSaveContext(new DbContextOptionsBuilder<SeriesContext>()
+            .UseInMemoryDatabase("failing-" + Guid.NewGuid().ToString("N")).Options);
+
+        string? error = await Service().RemoveNoDownloadSeriesAsync(failing, CancellationToken.None);
+
+        Assert.Equal("disk full", error);
     }
 }

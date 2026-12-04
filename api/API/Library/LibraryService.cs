@@ -13,8 +13,8 @@ using JobEntity = API.Schema.JobsContext.Job;
 namespace API.Library;
 
 /// <summary>
-/// File-level operations on a series' library files: moving a file or folder on disk, and bringing a
-/// series' files in line with its layout (preview, reorganize, change layout).
+/// File-level operations on a series' library files: moving a file or folder on disk, bringing a series'
+/// files in line with its layout (preview, reorganize, change layout), and removing archives nothing tracks.
 /// </summary>
 public class LibraryService(KenkuSettings settings, IJobStore jobStore, IClock clock)
 {
@@ -197,4 +197,104 @@ public class LibraryService(KenkuSettings settings, IJobStore jobStore, IClock c
             .ComputePath(series.LibraryLayout, series.FullDirectoryPath, chapter.VolumeNumber,
                 chapter.GetArchiveFileName(settings.ChapterNamingScheme))
             .FullPath;
+
+    /// <summary>Refuse to auto-delete more than this fraction of a library's archives without <c>force</c>.</summary>
+    private const double MaxDeleteFraction = 0.5;
+
+    private static readonly HashSet<string> ArchiveExtensions =
+        new(StringComparer.OrdinalIgnoreCase) { ".cbz", ".zip", ".rar" };
+
+    /// <summary>
+    /// Deletes archive files in each library that aren't tracked as downloaded chapters or volume bundles. Destructive, so:
+    /// <c>dryRun</c> only reports; and without <c>force</c> a library is skipped if none of its archives are
+    /// tracked (misconfigured path) or if a majority look orphaned (partial DB) — guarding against wipes.
+    /// </summary>
+    public async Task RemoveOrphanedFilesAsync(SeriesContext context, bool dryRun, bool force, CancellationToken ct)
+    {
+        Log.Info($"Starting Orphaned Files Cleanup (DryRun: {dryRun}, Force: {force})...");
+
+        List<FileLibrary> libraries = await context.FileLibraries.ToListAsync(ct);
+        List<Chapter> chapters = await context.Chapters
+            .Include(c => c.ParentSeries)
+            .ThenInclude(m => m.Library)
+            .Where(c => c.Downloaded && c.FileName != null)
+            .ToListAsync(ct);
+
+        HashSet<string> trackedPaths = new(StringComparer.OrdinalIgnoreCase);
+        foreach (Chapter chapter in chapters)
+            if (chapter.GetFullFilepath(null) is { } path)
+                trackedPaths.Add(Path.GetFullPath(path));
+        List<VolumeMetadata> bundles = await context.VolumeMetadata
+            .Include(v => v.Series)
+            .ThenInclude(m => m.Library)
+            .Where(v => v.ArchiveFileName != null)
+            .ToListAsync(ct);
+        foreach (VolumeMetadata bundle in bundles)
+            if (bundle.Series.Library is not null)
+                trackedPaths.Add(Path.GetFullPath(Path.Join(bundle.Series.FullDirectoryPath, bundle.ArchiveFileName)));
+        Log.Debug($"Found {trackedPaths.Count} tracked files in database.");
+
+        int deletedCount = 0;
+        long deletedSize = 0;
+
+        foreach (FileLibrary library in libraries)
+        {
+            if (!Directory.Exists(library.BasePath))
+            {
+                Log.Warn($"Library path does not exist: {library.BasePath}");
+                continue;
+            }
+
+            Log.Debug($"Scanning library: {library.LibraryName} ({library.BasePath})");
+            List<string> archives = Directory.GetFiles(library.BasePath, "*", SearchOption.AllDirectories)
+                .Select(Path.GetFullPath)
+                .Where(p => ArchiveExtensions.Contains(Path.GetExtension(p)))
+                .ToList();
+            if (archives.Count == 0)
+                continue;
+
+            List<string> orphans = archives.Where(p => !trackedPaths.Contains(p)).ToList();
+            int trackedHere = archives.Count - orphans.Count;
+
+            // Guard 1: on-disk archives but none tracked → misconfigured path / un-imported series, not orphans.
+            if (!force && trackedHere == 0)
+            {
+                Log.Warn($"Skipping cleanup of '{library.LibraryName}' ({library.BasePath}): " +
+                         $"{archives.Count} archive(s) on disk but 0 tracked. Refusing to wipe an untracked library (force=true to override).");
+                continue;
+            }
+
+            // Guard 2: a majority looks orphaned → likely a partial DB, not reality.
+            if (!force && orphans.Count > archives.Count * MaxDeleteFraction)
+            {
+                Log.Warn($"Skipping cleanup of '{library.LibraryName}' ({library.BasePath}): " +
+                         $"{orphans.Count}/{archives.Count} archives appear orphaned (> {MaxDeleteFraction:P0}). Refusing (force=true to override).");
+                continue;
+            }
+
+            foreach (string fullPath in orphans)
+            {
+                FileInfo fileInfo = new(fullPath);
+                Log.Info($"{(dryRun ? "[DRY RUN] Would delete" : "Deleting")} orphaned file: {fullPath} ({fileInfo.Length / 1024.0 / 1024.0:F2} MB)");
+                if (dryRun)
+                {
+                    deletedCount++;
+                    deletedSize += fileInfo.Length;
+                    continue;
+                }
+                try
+                {
+                    File.Delete(fullPath);
+                    deletedCount++;
+                    deletedSize += fileInfo.Length;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Failed to delete {fullPath}: {ex.Message}");
+                }
+            }
+        }
+
+        Log.Info($"Cleanup complete. {(dryRun ? "Found" : "Deleted")} {deletedCount} files ({deletedSize / 1024.0 / 1024.0:F2} MB).");
+    }
 }

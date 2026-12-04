@@ -33,7 +33,7 @@
         "tags": [
           "Actions"
         ],
-        "summary": "Returns API.Schema.ActionsContext.ActionRecord performed in !:Interval",
+        "summary": "Returns API.Schema.ActionsContext.ActionRecord matching the filter (series, chapter, time interval and action)",
         "parameters": [
           {
             "name": "page",
@@ -114,6 +114,158 @@
           },
           "500": {
             "description": "Database error"
+          }
+        }
+      }
+    },
+    "/v2/Maintenance/CleanupNoDownloadSeries": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Removes leftover API.Schema.SeriesContext.Series rows: untracked AND not marked for download on any\nAPI.Sources.SeriesSource. Tracked series are never touched — \"Add only\" (watchlist) and\nPaused series have every source off by design and are not junk.",
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "500": {
+            "description": "Error during Database Operation",
+            "content": {
+              "text/plain; x-version=2.0": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/Maintenance/CleanupActions": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Removes all API.Schema.ActionsContext.ActionRecord",
+        "responses": {
+          "200": {
+            "description": "Number of deleted records",
+            "content": {
+              "text/plain; x-version=2.0": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/Maintenance/CleanupOrphanedFiles": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Enqueues a Cleanup (OrphanedFiles) job to remove files from the library that are not tracked in the database.",
+        "parameters": [
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "If true, only log what would be deleted without actually deleting it.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "If true, bypass the safety guards that skip wiping an untracked library or\n            deleting a majority of a library's archives. Use only for a deliberate bulk cleanup.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cleanup job enqueued"
+          }
+        }
+      }
+    },
+    "/v2/Maintenance/PruneCompletedJobs": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Enqueues a cleanup that prunes Succeeded/Cancelled jobs older than the retention window.",
+        "responses": {
+          "200": {
+            "description": "Prune job enqueued"
+          }
+        }
+      }
+    },
+    "/v2/Maintenance/RefreshDiscoveryFeeds": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Enqueues the discovery feed refresh immediately (normally hourly, on its schedule) — lets an empty or\nstale feed rail be diagnosed live. Coalesces with a scheduled run that is already queued.",
+        "responses": {
+          "200": {
+            "description": "Refresh job enqueued"
+          }
+        }
+      }
+    },
+    "/v2/Maintenance/ResolveMissingVolumes": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Enqueues a ResolveSeriesVolumes job for each series with unresolved chapter volumes.",
+        "responses": {
+          "200": {
+            "description": "Resolve jobs enqueued"
+          }
+        }
+      }
+    },
+    "/v2/Maintenance/SyncChapterFileNames": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Enqueues a PlaceChapterFile job for each chapter whose stored filename no longer matches the current naming scheme.",
+        "responses": {
+          "200": {
+            "description": "Placement jobs enqueued"
+          }
+        }
+      }
+    },
+    "/v2/Maintenance/ResetAndResolveVolumes": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Clears all chapter volume numbers and enqueues ResolveSeriesVolumes jobs to re-resolve them from scratch.",
+        "responses": {
+          "200": {
+            "description": "Volumes cleared and resolve worker queued"
+          },
+          "500": {
+            "description": "Error during database operation",
+            "content": {
+              "text/plain; x-version=2.0": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -2106,158 +2258,6 @@
               "text/json; x-version=2.0": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v2/Maintenance/CleanupNoDownloadSeries": {
-      "post": {
-        "tags": [
-          "Maintenance"
-        ],
-        "summary": "Removes leftover API.Schema.SeriesContext.Series rows: untracked AND not marked for download on any\n!:SeriesSource. Tracked series are never touched — \"Add only\" (watchlist) and\nPaused series have every source off by design and are not junk.",
-        "responses": {
-          "200": {
-            "description": ""
-          },
-          "500": {
-            "description": "Error during Database Operation",
-            "content": {
-              "text/plain; x-version=2.0": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v2/Maintenance/CleanupActions": {
-      "post": {
-        "tags": [
-          "Maintenance"
-        ],
-        "summary": "Removes all API.Schema.ActionsContext.ActionRecord",
-        "responses": {
-          "200": {
-            "description": "Number of deleted records",
-            "content": {
-              "text/plain; x-version=2.0": {
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v2/Maintenance/CleanupOrphanedFiles": {
-      "post": {
-        "tags": [
-          "Maintenance"
-        ],
-        "summary": "Enqueues a Cleanup (OrphanedFiles) job to remove files from the library that are not tracked in the database.",
-        "parameters": [
-          {
-            "name": "dryRun",
-            "in": "query",
-            "description": "If true, only log what would be deleted without actually deleting it.",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
-            "name": "force",
-            "in": "query",
-            "description": "If true, bypass the safety guards that skip wiping an untracked library or\n            deleting a majority of a library's archives. Use only for a deliberate bulk cleanup.",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Cleanup job enqueued"
-          }
-        }
-      }
-    },
-    "/v2/Maintenance/PruneCompletedJobs": {
-      "post": {
-        "tags": [
-          "Maintenance"
-        ],
-        "summary": "Enqueues a cleanup that prunes Succeeded/Cancelled jobs older than the retention window.",
-        "responses": {
-          "200": {
-            "description": "Prune job enqueued"
-          }
-        }
-      }
-    },
-    "/v2/Maintenance/RefreshDiscoveryFeeds": {
-      "post": {
-        "tags": [
-          "Maintenance"
-        ],
-        "summary": "Enqueues the discovery feed refresh immediately (normally hourly, on its schedule) — lets an empty or\nstale feed rail be diagnosed live. Coalesces with a scheduled run that is already queued.",
-        "responses": {
-          "200": {
-            "description": "Refresh job enqueued"
-          }
-        }
-      }
-    },
-    "/v2/Maintenance/ResolveMissingVolumes": {
-      "post": {
-        "tags": [
-          "Maintenance"
-        ],
-        "summary": "Enqueues a ResolveSeriesVolumes job for each series with unresolved chapter volumes.",
-        "responses": {
-          "200": {
-            "description": "Resolve jobs enqueued"
-          }
-        }
-      }
-    },
-    "/v2/Maintenance/SyncChapterFileNames": {
-      "post": {
-        "tags": [
-          "Maintenance"
-        ],
-        "summary": "Enqueues a PlaceChapterFile job for each chapter whose stored filename no longer matches the current naming scheme.",
-        "responses": {
-          "200": {
-            "description": "Placement jobs enqueued"
-          }
-        }
-      }
-    },
-    "/v2/Maintenance/ResetAndResolveVolumes": {
-      "post": {
-        "tags": [
-          "Maintenance"
-        ],
-        "summary": "Clears all chapter volume numbers and enqueues ResolveSeriesVolumes jobs to re-resolve them from scratch.",
-        "responses": {
-          "200": {
-            "description": "Volumes cleared and resolve worker queued"
-          },
-          "500": {
-            "description": "Error during database operation",
-            "content": {
-              "text/plain; x-version=2.0": {
-                "schema": {
-                  "type": "string"
                 }
               }
             }
@@ -8514,6 +8514,9 @@
       "name": "Actions"
     },
     {
+      "name": "Admin"
+    },
+    {
       "name": "Chapters"
     },
     {
@@ -8530,9 +8533,6 @@
     },
     {
       "name": "LibraryConnector"
-    },
-    {
-      "name": "Maintenance"
     },
     {
       "name": "MetadataFetcher"

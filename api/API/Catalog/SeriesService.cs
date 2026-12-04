@@ -3,11 +3,12 @@ using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
 using API.Schema.JobsContext;
 using API.Schema.SeriesContext;
-using API.Maintenance;
 using API.Platform;
 using API.Torrents;
 using API.Jobs;
 using API.Sources;
+using API.Library.Layout;
+using API;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Catalog;
@@ -239,5 +240,53 @@ public class SeriesService(SourceRegistry sources, IJobStore jobStore, IClock cl
                 seriesJobs.Count(j => j.Status == JobStatus.NeedsAttention),
                 lastError, sync?.PerformedAt, sync?.ChapterCount);
         }).ToList();
+    }
+
+    /// <summary>
+    /// Deletes the series and chapter source ids of connectors that no longer exist. The series ids are written
+    /// to a file in the working directory first, so a series detached from its source is not lost silently.
+    /// </summary>
+    public async Task RemoveOrphanSourceIdsAsync(SeriesContext context, KenkuSettings settings, CancellationToken ct)
+    {
+        Log.Info("Cleaning up old connector-data...");
+        string[] connectorNames = sources.All.Select(c => c.Name).ToArray();
+        int deletedChapterIds = await context.ChapterSourceIds
+            .Where(chId => connectorNames.All(n => n != chId.SeriesSourceName)).ExecuteDeleteAsync(ct);
+        Log.InfoFormat("Deleted {0} chapterIds.", deletedChapterIds);
+
+        // Series without a connector are written out before deletion, to not lose data.
+        if (await context.SeriesSourceIds.Include(id => id.Obj)
+                .Where(mcId => connectorNames.All(name => name != mcId.SeriesSourceName)).ToListAsync(ct) is { Count: > 0 } list)
+        {
+            string filePath = Path.Join(settings.WorkingDirectory, $"deletedSeries-{DateTime.UtcNow.Ticks}.txt");
+            Log.DebugFormat("Writing deleted manga to {0}.", filePath);
+            await File.WriteAllLinesAsync(filePath,
+                list.Select(id => string.Join('-', id.SeriesSourceName, id.IdOnConnectorSite, id.Obj.Name, id.WebsiteUrl)), ct);
+        }
+        int deletedSeriesIds = await context.SeriesSourceIds
+            .Where(mcId => connectorNames.All(name => name != mcId.SeriesSourceName)).ExecuteDeleteAsync(ct);
+        Log.InfoFormat("Deleted {0} mangaIds.", deletedSeriesIds);
+
+        if (await context.Sync(ct, typeof(SeriesService), nameof(RemoveOrphanSourceIdsAsync)) is { success: false } e)
+            Log.ErrorFormat("Failed to save database changes: {0}", e.exceptionMessage);
+    }
+
+    /// <summary>
+    /// Removes leftover series rows: untracked and not marked for download on any source. Tracked series are
+    /// never touched, since "Add only" (watchlist) and Paused series have every source off by design and are
+    /// not junk. Returns the error message when the save failed, otherwise null.
+    /// </summary>
+    public async Task<string?> RemoveNoDownloadSeriesAsync(SeriesContext context, CancellationToken ct)
+    {
+        List<Series> remove = await context.Series
+            .Include(m => m.SourceIds)
+            .Where(m => !m.IsTracked && !m.SourceIds.Any(id => id.UseForDownload))
+            .ToListAsync(ct);
+
+        context.RemoveRange(remove);
+
+        return await context.Sync(ct, GetType(), nameof(RemoveNoDownloadSeriesAsync)) is { success: false } result
+            ? result.exceptionMessage
+            : null;
     }
 }

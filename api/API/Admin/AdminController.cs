@@ -1,5 +1,6 @@
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
+using API.Catalog;
 using API.Library.Layout;
 using API.Platform;
 using API.Jobs;
@@ -10,17 +11,17 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using static Microsoft.AspNetCore.Http.StatusCodes;
 
-namespace API.Maintenance;
+namespace API.Admin;
 
 [ApiVersion(2)]
 [ApiController]
-[Route("v{v:apiVersion}/[controller]")]
-public class MaintenanceController(SeriesContext mangaContext, ActionsContext actionContext) : ControllerBase
+[Route("v{v:apiVersion}/Maintenance")]
+public class AdminController(SeriesContext mangaContext, ActionsContext actionContext) : ControllerBase
 {
     
     /// <summary>
     /// Removes leftover <see cref="Series"/> rows: untracked AND not marked for download on any
-    /// <see cref="SeriesSource"/>. Tracked series are never touched — "Add only" (watchlist) and
+    /// <see cref="API.Sources.SeriesSource"/>. Tracked series are never touched — "Add only" (watchlist) and
     /// Paused series have every source off by design and are not junk.
     /// </summary>
     /// <response code="200"></response>
@@ -28,22 +29,11 @@ public class MaintenanceController(SeriesContext mangaContext, ActionsContext ac
     [HttpPost("CleanupNoDownloadSeries")]
     [ProducesResponseType(Status200OK)]
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
-    public async Task<Results<Ok, InternalServerError<string>>> CleanupNoDownloadSeries()
-    {
-        if (await mangaContext.Series
-                .Include(m => m.SourceIds)
-                .Where(m => !m.IsTracked && !m.SourceIds.Any(id => id.UseForDownload))
-                .ToListAsync(HttpContext.RequestAborted) is not { } remove)
-            return TypedResults.InternalServerError("Database error");
-        
-        mangaContext.RemoveRange(remove);
-        
-        if(await mangaContext.Sync(HttpContext.RequestAborted, GetType(), System.Reflection.MethodBase.GetCurrentMethod()?.Name) is { success: false } result)
-            return TypedResults.InternalServerError(result.exceptionMessage);
-        return TypedResults.Ok();
-    }
-    
-    
+    public async Task<Results<Ok, InternalServerError<string>>> CleanupNoDownloadSeries([FromServices] SeriesService seriesService) =>
+        await seriesService.RemoveNoDownloadSeriesAsync(mangaContext, HttpContext.RequestAborted) is { } error
+            ? TypedResults.InternalServerError(error)
+            : TypedResults.Ok();
+
     /// <summary>
     /// Removes all <see cref="ActionRecord"/>
     /// </summary>
@@ -65,6 +55,8 @@ public class MaintenanceController(SeriesContext mangaContext, ActionsContext ac
     /// <param name="dryRun">If true, only log what would be deleted without actually deleting it.</param>
     /// <param name="force">If true, bypass the safety guards that skip wiping an untracked library or
     /// deleting a majority of a library's archives. Use only for a deliberate bulk cleanup.</param>
+    /// <param name="jobStore">The job queue the cleanup job is added to.</param>
+    /// <param name="clock">Supplies the time the job is scheduled for.</param>
     /// <response code="200">Cleanup job enqueued</response>
     [HttpPost("CleanupOrphanedFiles")]
     [ProducesResponseType(Status200OK)]

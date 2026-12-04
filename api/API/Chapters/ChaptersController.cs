@@ -192,9 +192,9 @@ public class ChaptersController(SeriesContext context, KenkuSettings settings, S
         // Move the file on disk via a background MoveData job.
         if (fileNameChanged && oldFileName is not null && patch.FileName is not null)
             await jobStore.EnqueueAsync(new API.Schema.JobsContext.Job(
-                API.Maintenance.MoveDataHandler.Type,
-                API.Maintenance.MoveDataHandler.PayloadFor(oldFileName, patch.FileName), clock.UtcNow,
-                dedupKey: API.Maintenance.MoveDataHandler.DedupKey(patch.FileName)), HttpContext.RequestAborted);
+                API.Library.Layout.MoveDataHandler.Type,
+                API.Library.Layout.MoveDataHandler.PayloadFor(oldFileName, patch.FileName), clock.UtcNow,
+                dedupKey: API.Library.Layout.MoveDataHandler.DedupKey(patch.FileName)), HttpContext.RequestAborted);
 
         chapter.FileName = patch.FileName;
         chapter.VolumeNumber = patch.VolumeNumber;

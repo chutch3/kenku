@@ -78,10 +78,10 @@ Mermaid ER diagram in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 - `Sources/` Finding series outside Kenku: the `SeriesSource` base class, the `Global` aggregator, `SearchController`, and the connectors split into `Manga/` and `Comics/`. Each content provider is one class: `MangaDex` (a source that also searches candidates and reads a series' volume map), `AniListClient` (discover rails and candidate search) and `WikipediaClient` (volume lists). They go through the shared rate limiter
 - `Torrents/` The whole torrent pipeline: `Indexers/` (Torznab, aggregate search, release selection), `Mylar/` (the Prowlarr sync endpoint), `QBittorrent/`, the torrent acquirer, finalization and completion reconcilers, and the indexer-backed source
 - `Chapters/` Chapters and their endpoints; `ChapterService` (syncing a source's chapter list), thumbnails, and `Acquisition/` (page-list and archive acquirers, download state, the download jobs)
-- `Library/` File libraries, `LibraryService` (file moves, reorganize and layout changes) and library servers (`Kavita/`, `Komga/`); `Layout/` for on-disk layout
+- `Library/` File libraries, `LibraryService` (file moves, reorganize and layout changes, removing untracked archives) and library servers (`Kavita/`, `Komga/`); `Layout/` for on-disk layout
 - `Volumes/` `VolumeService` (volume listing, manual assignment, bundle requests, the unresolved dashboard, resolving a series' volumes) with `ColorVolumeHeuristic` and `VolumeBundler` behind it (resolving a series' volumes includes linking it to its MangaDex entry and applying the MangaDex and Wikipedia volume maps), and `Matching/` (`CandidateRanker`, the ranked candidates for picking a match by hand, and the metadata source endpoints)
 - `Discovery/` Discover rails (`Reddit/`)
-- `Notifications/`, `Maintenance/`, `Settings/` Notifications, cleanup and data moves, application settings
+- `Notifications/`, `History/`, `Admin/`, `Settings/` Notifications, the action log, the manual "run it now" endpoints with the schedules and the Cleanup job (which calls each domain's cleanup), application settings
 - `Jobs/` The job queue and engine: store, dispatcher, handler and reconciler registries, backoff, periodic tasks, and the queue endpoint
 - `Platform/` Shared infrastructure: `Http/` (request strategies, challenge solving, rate limiting), `Auth/`, the clock, the shared DTO base types, and the version endpoint
 - `Schema/**`, `Migrations/**` Entity-Framework schema definitions and migrations

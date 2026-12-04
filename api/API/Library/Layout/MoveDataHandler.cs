@@ -4,7 +4,7 @@ using API.Schema.JobsContext;
 using API.Jobs;
 using API.Library;
 
-namespace API.Maintenance;
+namespace API.Library.Layout;
 
 /// <summary>Payload for <see cref="MoveDataHandler"/>: the source and destination paths.</summary>
 public record MoveDataPayload(string From, string To);

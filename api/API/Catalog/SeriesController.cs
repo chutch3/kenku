@@ -142,9 +142,9 @@ public class SeriesController(SeriesContext context, ActionsContext actionsConte
 
         foreach ((string from_, string to) in into.MergeFrom(from, context))
             await jobStore.EnqueueAsync(new API.Schema.JobsContext.Job(
-                API.Maintenance.MoveDataHandler.Type,
-                API.Maintenance.MoveDataHandler.PayloadFor(from_, to), clock.UtcNow,
-                dedupKey: API.Maintenance.MoveDataHandler.DedupKey(to)), HttpContext.RequestAborted);
+                API.Library.Layout.MoveDataHandler.Type,
+                API.Library.Layout.MoveDataHandler.PayloadFor(from_, to), clock.UtcNow,
+                dedupKey: API.Library.Layout.MoveDataHandler.DedupKey(to)), HttpContext.RequestAborted);
 
         return TypedResults.Ok();
     }

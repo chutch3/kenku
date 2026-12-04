@@ -2,20 +2,21 @@ using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
 using API;
 using API.Discovery;
-using API.Maintenance;
 using API.Platform;
+using API.Catalog;
 using API.Jobs;
 using API.Sources;
 using API.Volumes;
+using API.Admin;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
 
-namespace API.Tests.Unit.Maintenance;
+namespace API.Tests.Unit.Admin;
 
-public class MaintenanceControllerTests
+public class AdminControllerTests
 {
     private (SeriesContext, ActionsContext) CreateContexts()
     {
@@ -29,9 +30,9 @@ public class MaintenanceControllerTests
         return (new SeriesContext(mangaOptions), new ActionsContext(actionsOptions));
     }
 
-    private static MaintenanceController CreateController(SeriesContext mangaCtx, ActionsContext actionsCtx)
+    private static AdminController CreateController(SeriesContext mangaCtx, ActionsContext actionsCtx)
     {
-        var controller = new MaintenanceController(mangaCtx, actionsCtx);
+        var controller = new AdminController(mangaCtx, actionsCtx);
         controller.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext
         {
             HttpContext = new DefaultHttpContext()
@@ -67,7 +68,7 @@ public class MaintenanceControllerTests
     }
 
     [Fact]
-    public async Task CleanupNoDownloadManga_RemovesUntrackedManga()
+    public async Task CleanupNoDownloadSeries_RemovesJunkSeriesThroughTheSeriesService()
     {
         var (mangaCtx, actionsCtx) = CreateContexts();
         var untracked = new Series("Untracked", "Desc", "http://example.com/cover.jpg", SeriesReleaseStatus.Continuing, [], [], [], []);
@@ -75,29 +76,14 @@ public class MaintenanceControllerTests
         await mangaCtx.SaveChangesAsync();
 
         var controller = CreateController(mangaCtx, actionsCtx);
-        var result = await controller.CleanupNoDownloadSeries();
+        var store = new InMemoryJobStore();
+        var clock = new FakeClock();
+        var service = new SeriesService(new SourceRegistry([]), store, clock, new SeriesJobs(store, clock, new KenkuSettings()),
+            new RunningJobRegistry(), []);
+        var result = await controller.CleanupNoDownloadSeries(service);
 
         Assert.IsType<Ok>(result.Result);
         Assert.Empty(await mangaCtx.Series.ToListAsync());
-    }
-
-    [Fact]
-    public async Task CleanupNoDownloadManga_SparesTrackedSeries_WatchlistAndPausedAreNotJunk()
-    {
-        // "Add only" (watchlist) and Paused series legitimately have every source toggled off; the
-        // cleanup button must not delete a series the user deliberately put in a library.
-        var (mangaCtx, actionsCtx) = CreateContexts();
-        var watchlisted = new Series("Watchlisted", "Desc", "c", SeriesReleaseStatus.Continuing, [], [], [], [])
-            { IsTracked = true };
-        var untracked = new Series("Untracked", "Desc", "c", SeriesReleaseStatus.Continuing, [], [], [], []);
-        mangaCtx.Series.AddRange(watchlisted, untracked);
-        await mangaCtx.SaveChangesAsync();
-
-        var result = await CreateController(mangaCtx, actionsCtx).CleanupNoDownloadSeries();
-
-        Assert.IsType<Ok>(result.Result);
-        var survivor = Assert.Single(await mangaCtx.Series.ToListAsync());
-        Assert.Equal("Watchlisted", survivor.Name);
     }
 
     [Fact]
@@ -191,9 +177,9 @@ public class MaintenanceControllerTests
         await controller.PruneCompletedJobs(jobStore, new API.Platform.SystemClock());
 
         var job = Assert.Single(await jobStore.GetAllAsync());
-        Assert.Equal(API.Maintenance.CleanupHandler.Type, job.Type);
-        var payload = System.Text.Json.JsonSerializer.Deserialize<API.Maintenance.CleanupPayload>(job.Payload);
-        Assert.Equal(API.Maintenance.CleanupKind.CompletedJobs, payload!.Kind);
+        Assert.Equal(API.Admin.CleanupHandler.Type, job.Type);
+        var payload = System.Text.Json.JsonSerializer.Deserialize<API.Admin.CleanupPayload>(job.Payload);
+        Assert.Equal(API.Admin.CleanupKind.CompletedJobs, payload!.Kind);
     }
 
     [Fact]

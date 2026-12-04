@@ -1,15 +1,15 @@
 using API.Schema.ActionsContext;
 using API.Schema.ActionsContext.Actions;
-using API.Maintenance.Dtos;
 using API.Platform;
+using API.History.Dtos;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using static Microsoft.AspNetCore.Http.StatusCodes;
-using ActionRecord = API.Maintenance.Dtos.ActionRecord;
+using ActionRecord = API.History.Dtos.ActionRecord;
 
-namespace API.Maintenance;
+namespace API.History;
 
 [ApiVersion(2)]
 [ApiController]
@@ -28,7 +28,7 @@ public class ActionsController(ActionsContext context) : ControllerBase
     }
 
     /// <summary>
-    /// Returns <see cref="Schema.ActionsContext.ActionRecord"/> performed in <see cref="Interval"/>
+    /// Returns <see cref="Schema.ActionsContext.ActionRecord"/> matching the <paramref name="filter"/> (series, chapter, time interval and action)
     /// </summary>
     /// <param name="filter"></param>
     /// <param name="page">Page to request (default 1)</param>
