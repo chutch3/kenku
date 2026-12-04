@@ -83,6 +83,7 @@ public class TorrentDownloadEndToEndTests : IAsyncLifetime
             {
                 services.AddSingleton<IDownloadClient>(_client);
                 services.AddSingleton<IChapterAcquirer>(acquirer);
+                services.AddScoped<TorrentFinalizationService>();
                 services.AddJobHandler<FinalizeTorrentHandler>(FinalizeTorrentHandler.Type);
             },
         };
@@ -141,7 +142,7 @@ public class TorrentDownloadEndToEndTests : IAsyncLifetime
         {
             using var scope = _app.Services.CreateScope();
             var store = scope.ServiceProvider.GetRequiredService<IJobStore>();
-            return await new DownloadReconciler(ctx, store, new SystemClock(), [_source], new KenkuSettings { DownloadMaxAttempts = 5 }, _client).ReconcileAsync(CancellationToken.None);
+            return await new TorrentDownloadReconciler(ctx, store, new SystemClock(), [_source], new KenkuSettings { DownloadMaxAttempts = 5 }, _client).ReconcileAsync(CancellationToken.None);
         });
         await DrainAsync();
         Assert.Equal(1, _client.Added.Count);

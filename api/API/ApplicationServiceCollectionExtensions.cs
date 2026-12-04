@@ -68,7 +68,7 @@ public static class ApplicationServiceCollectionExtensions
     }
 
     /// <summary>The scrape-site connectors. Registered as the base SeriesSource so DI groups them;
-    /// the indexer-backed source registers separately in AddTorrentAcquisitionPath.</summary>
+    /// the indexer-backed source registers separately in AddTorrents.</summary>
     public static IServiceCollection AddKenkuConnectors(this IServiceCollection services)
     {
         services.AddSingleton<SeriesSource, Global>();
@@ -99,7 +99,7 @@ public static class ApplicationServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>One chapter acquirer per AcquisitionKind (the torrent acquirer is gated, in AddTorrentAcquisitionPath).</summary>
+    /// <summary>One chapter acquirer per AcquisitionKind (the torrent acquirer is gated, in AddTorrents).</summary>
     public static IServiceCollection AddChapterAcquirers(this IServiceCollection services)
     {
         services.AddSingleton<IChapterAcquirer, ImageListAcquirer>();
@@ -138,7 +138,6 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<DownloadStateService>();
         services.AddScoped<ChapterService>();
         services.AddScoped<SeriesService>();
-        services.AddScoped<TorrentFinalizationService>();
         services.AddScoped<VolumeBundler>();
         services.AddSingleton<ICoverColorDetector, ArchiveCoverColorDetector>();
         services.AddScoped<ColorVolumeHeuristic>();

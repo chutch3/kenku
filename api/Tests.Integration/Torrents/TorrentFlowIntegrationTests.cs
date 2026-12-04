@@ -26,7 +26,7 @@ public class TorrentFlowIntegrationTests
         var services = new ServiceCollection();
         services.AddSingleton(settings);
         services.AddSingleton<RateLimitHandler>();
-        services.AddTorrentAcquisitionPath(settings, Log);
+        services.AddTorrents(settings, Log);
         return services.BuildServiceProvider();
     }
 

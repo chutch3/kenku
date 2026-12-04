@@ -1,3 +1,4 @@
+using API.Torrents;
 using System.Reflection;
 using Asp.Versioning;
 using Asp.Versioning.Builder;
@@ -96,7 +97,7 @@ builder.Services
     .AddJobRuntime(settings)
     .AddReconcilers()
     .AddSchedules()
-    .AddTorrentAcquisitionPath(settings, log);
+    .AddTorrents(settings, log);
 
 builder.Services.AddSingleton<RateLimitHandler>();
 builder.Services.AddSingleton<ChallengeSolverClient>();
