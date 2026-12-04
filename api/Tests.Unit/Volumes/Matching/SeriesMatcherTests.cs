@@ -1,7 +1,6 @@
 using API.Schema.SeriesContext;
 using API.Volumes.Matching;
 using API.Sources.Manga;
-using API.Sources.AniList;
 using Moq;
 using Xunit;
 using SchemaChapter = API.Schema.SeriesContext.Chapter;
@@ -10,15 +9,14 @@ using SchemaSeries = API.Schema.SeriesContext.Series;
 namespace API.Tests.Unit.Volumes.Matching;
 
 /// <summary>
-/// Matching a series to its external entry: the automatic decision (an AniList id is authoritative,
-/// otherwise a scored title and chapter-count match) and the ranked candidates offered for a manual match.
+/// Matching a series to its external entry automatically: an AniList id is authoritative, otherwise a
+/// scored title and chapter-count match.
 /// </summary>
 public class SeriesMatcherTests
 {
     private readonly Mock<IMangaDex> _mangaDex = new();
-    private readonly Mock<IAniListClient> _aniList = new();
 
-    private SeriesMatcher Matcher() => new(_mangaDex.Object, _aniList.Object);
+    private SeriesMatcher Matcher() => new(_mangaDex.Object);
 
     private static SchemaSeries Series(string name, int chapters = 0, string? author = null, string? aniListUrl = null)
     {
@@ -124,49 +122,5 @@ public class SeriesMatcherTests
         var decision = await Matcher().DecideAsync(Series("Dandadan"), 150, CancellationToken.None);
 
         Assert.Equal(MetadataSourceStatus.NoMatch, decision.Status);
-    }
-
-    [Fact]
-    public async Task Rank_OffersMangaDexCandidatesBestFirst_WithReasons_AndNoMoreThanTen()
-    {
-        _mangaDex.Setup(s => s.SearchCandidatesAsync("dandadan", It.IsAny<CancellationToken>())).ReturnsAsync(
-            [.. Enumerable.Range(0, 11).Select(i => Result($"x{i}", $"Other {i}", 3)), Result("best", "Dandadan", 3)]);
-
-        var ranked = await Matcher().RankCandidatesAsync(Series("Dandadan", chapters: 3), "dandadan", "mangadex", CancellationToken.None);
-
-        Assert.Equal(10, ranked.Count);
-        Assert.Equal("best", ranked[0].MangaDexId);
-        Assert.Contains("Title is very similar", ranked[0].MatchReasons);
-        Assert.Contains("Chapter count matches closely", ranked[0].MatchReasons);
-        Assert.Equal(ranked.OrderByDescending(c => c.Score).Select(c => c.MangaDexId), ranked.Select(c => c.MangaDexId));
-    }
-
-    [Fact]
-    public async Task Rank_ABetterAuthorMatchScoresHigher_AndIsGivenAsAReason()
-    {
-        _mangaDex.Setup(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(
-            [Result("other", "Berserk", 3, author: "Someone Else"), Result("same", "Berserk", 3, author: "Kentaro Miura")]);
-
-        var ranked = await Matcher().RankCandidatesAsync(Series("Berserk", chapters: 3, author: "Kentaro Miura"), "berserk", "mangadex", CancellationToken.None);
-
-        Assert.Equal(["same", "other"], ranked.Select(c => c.MangaDexId));
-        Assert.Contains("Author matches", ranked[0].MatchReasons);
-        Assert.DoesNotContain("Author matches", ranked[1].MatchReasons);
-        Assert.Equal(1f, ranked[0].Score, 0.0001f);
-    }
-
-    [Fact]
-    public async Task Rank_ForAniList_SearchesAniList_AndUsesTheAniListIdAsTheExternalId()
-    {
-        _aniList.Setup(s => s.SearchAsync("berserk", It.IsAny<CancellationToken>())).ReturnsAsync(
-            [new AniListSearchResult { AniListId = 30002, Title = "Berserk", Author = "Kentaro Miura", ChapterCount = 3 }]);
-
-        var ranked = await Matcher().RankCandidatesAsync(Series("Berserk", chapters: 3, author: "Kentaro Miura"), "berserk", "AniList", CancellationToken.None);
-
-        var candidate = Assert.Single(ranked);
-        Assert.Equal("30002", candidate.ExternalId);
-        Assert.Equal("30002", candidate.MangaDexId);
-        Assert.Equal(3, candidate.ChapterCount);
-        _mangaDex.Verify(s => s.SearchCandidatesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

@@ -49,7 +49,7 @@ public class VolumeServiceTests : IDisposable
             wikipedia = empty.Object;
         }
         return new VolumeService(settings, jobStore, new SystemClock(), new VolumeBundler(settings),
-            new SeriesMatcher(mangaDex, Mock.Of<IAniListClient>()),
+            new SeriesMatcher(mangaDex),
             new ExactVolumeSources(mangaDex, wikipedia),
             new ColorVolumeHeuristic(new ArchiveCoverColorDetector()), sources);
     }

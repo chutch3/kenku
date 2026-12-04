@@ -29,7 +29,7 @@ public class MetadataSourceControllerAniListTests
     {
         var mockMangaDex = mangaDexService ?? new Mock<IMangaDex>().Object;
         var mockAniList = aniListService ?? new Mock<IAniListClient>().Object;
-        var controller = new MetadataSourceController(ctx, new SeriesMatcher(mockMangaDex, mockAniList));
+        var controller = new MetadataSourceController(ctx, new CandidateRanker(mockMangaDex, mockAniList));
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()

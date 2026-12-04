@@ -1,8 +1,6 @@
 using System.Text.RegularExpressions;
 using API.Schema.SeriesContext;
-using API.Volumes.Matching.Dtos;
 using API.Sources.Manga;
-using API.Sources.AniList;
 using log4net;
 
 namespace API.Volumes.Matching;
@@ -30,20 +28,15 @@ public record AutoMatchDecision(AutoMatchKind Kind, MetadataSourceStatus Status 
 /// <summary>
 /// Links a series to its entry in an external catalogue. <see cref="DecideAsync"/> is the automatic path:
 /// an AniList id that agrees is authoritative, otherwise the best candidate must clearly beat the rest on
-/// title and chapter count. <see cref="RankCandidatesAsync"/> offers the same kind of candidates, best
-/// first with reasons, for a person to pick from. The two normalise titles differently (automatic matching
-/// turns punctuation into spaces, ranking drops it) and are kept as they were, since unifying them would
-/// change scores.
+/// title and chapter count.
 /// </summary>
-public class SeriesMatcher(IMangaDex mangaDex, IAniListClient aniListClient)
+public class SeriesMatcher(IMangaDex mangaDex)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(SeriesMatcher));
 
     private static readonly Regex PunctuationRegex = new(@"[^\w\s]", RegexOptions.Compiled);
     private static readonly Regex WhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
     private static readonly Regex AniListIdRegex = new(@"anilist\.co/manga/(\d+)", RegexOptions.Compiled);
-
-    private record Entry(string Id, string Title, string? Author, int ChapterCount);
 
     /// <summary>The AniList id from the series' external links, if it carries one (e.g. captured from a
     /// connector page). This is the identifier we match against a MangaDex entry's <c>links.al</c>.</summary>
@@ -184,31 +177,6 @@ public class SeriesMatcher(IMangaDex mangaDex, IAniListClient aniListClient)
         await context.Sync(ct, typeof(SeriesMatcher), nameof(AutoMatchAsync));
     }
 
-    public async Task<List<MetadataSourceCandidate>> RankCandidatesAsync(Series series, string query, string source, CancellationToken ct)
-    {
-        int ourChapterCount = series.Chapters.Count;
-        string? ourAuthor = series.Authors.FirstOrDefault()?.AuthorName;
-
-        IEnumerable<Entry> entries;
-        if (string.Equals(source, "anilist", StringComparison.OrdinalIgnoreCase))
-        {
-            var results = await aniListClient.SearchAsync(query, ct);
-            entries = results.Select(r => new Entry(r.AniListId.ToString(), r.Title, r.Author, r.ChapterCount ?? 0));
-        }
-        else
-        {
-            var results = await mangaDex.SearchCandidatesAsync(query, ct);
-            entries = results.Select(r => new Entry(r.MangaDexId, r.Title, r.Author, r.ChapterCount));
-        }
-
-        return entries
-            .Select(e => new MetadataSourceCandidate(e.Id, e.Title, e.Author, e.ChapterCount,
-                RankScore(query, e, ourChapterCount, ourAuthor), RankReasons(query, e, ourChapterCount, ourAuthor), e.Id))
-            .OrderByDescending(c => c.Score)
-            .Take(10)
-            .ToList();
-    }
-
     private static float AutoMatchScore(string normalizedSeriesTitle, int ourChapterCount, MangaDexSearchResult candidate)
     {
         string candidateTitle = NormalizeForAutoMatch(candidate.Title);
@@ -226,56 +194,10 @@ public class SeriesMatcher(IMangaDex mangaDex, IAniListClient aniListClient)
         return titleSim * 0.65f + countProximity * 0.35f;
     }
 
-    private static float RankScore(string query, Entry candidate, int ourChapterCount, string? ourAuthor)
-    {
-        float titleSim = TitleSimilarity.JaroWinkler(NormalizeForRanking(query), NormalizeForRanking(candidate.Title));
-        float countProx = ChapterCountProximity(ourChapterCount, candidate.ChapterCount);
-
-        if (!AuthorKnown(candidate, ourAuthor))
-            return titleSim * 0.65f + countProx * 0.35f;
-
-        float authorMatch = AuthorMatches(candidate.Author!, ourAuthor!) ? 1f : 0f;
-        return titleSim * 0.6f + countProx * 0.3f + authorMatch * 0.1f;
-    }
-
-    private static List<string> RankReasons(string query, Entry candidate, int ourChapterCount, string? ourAuthor)
-    {
-        var reasons = new List<string>();
-        float titleSim = TitleSimilarity.JaroWinkler(NormalizeForRanking(query), NormalizeForRanking(candidate.Title));
-        if (titleSim > 0.9f) reasons.Add("Title is very similar");
-        else if (titleSim > 0.7f) reasons.Add("Title is somewhat similar");
-
-        float countProx = ChapterCountProximity(ourChapterCount, candidate.ChapterCount);
-        if (countProx > 0.9f) reasons.Add("Chapter count matches closely");
-        else if (countProx > 0.7f) reasons.Add("Chapter count is similar");
-
-        if (AuthorKnown(candidate, ourAuthor) && AuthorMatches(candidate.Author!, ourAuthor!))
-            reasons.Add("Author matches");
-
-        return reasons;
-    }
-
-    private static bool AuthorKnown(Entry candidate, string? ourAuthor) =>
-        !string.IsNullOrEmpty(ourAuthor) && !string.IsNullOrEmpty(candidate.Author);
-
-    private static bool AuthorMatches(string theirs, string ours) =>
-        NormalizeForRanking(theirs).Contains(NormalizeForRanking(ours)) || NormalizeForRanking(ours).Contains(NormalizeForRanking(theirs));
-
-    private static float ChapterCountProximity(int ours, int theirs)
-    {
-        if (ours == 0 && theirs == 0) return 1f;
-        int max = Math.Max(ours, theirs);
-        if (max == 0) return 1f;
-        return 1f - (Math.Abs(ours - theirs) / (float)max);
-    }
-
     private static string NormalizeForAutoMatch(string title)
     {
         string lower = title.ToLowerInvariant();
         string noPunct = PunctuationRegex.Replace(lower, " ");
         return WhitespaceRegex.Replace(noPunct, " ").Trim();
     }
-
-    private static string NormalizeForRanking(string s) =>
-        Regex.Replace(s.ToLowerInvariant(), @"[^\w\s]", "").Trim();
 }

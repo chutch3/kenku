@@ -17,7 +17,7 @@ namespace API.Volumes.Matching;
 [ApiVersion(2)]
 [ApiController]
 [Route("v{v:apiVersion}/Series")]
-public class MetadataSourceController(SeriesContext context, SeriesMatcher matcher) : ControllerBase
+public class MetadataSourceController(SeriesContext context, CandidateRanker ranker) : ControllerBase
 {
     /// <summary>
     /// Returns the <see cref="MetadataSource"/> for a given <see cref="Schema.SeriesContext.Series"/>.
@@ -111,7 +111,7 @@ public class MetadataSourceController(SeriesContext context, SeriesMatcher match
                 .FirstOrDefaultAsync(m => m.Key == SeriesId, HttpContext.RequestAborted) is not { } manga)
             return TypedResults.NotFound(nameof(SeriesId));
 
-        return TypedResults.Ok(await matcher.RankCandidatesAsync(manga, q, source, HttpContext.RequestAborted));
+        return TypedResults.Ok(await ranker.RankAsync(manga, q, source, HttpContext.RequestAborted));
     }
 
     /// <summary>
