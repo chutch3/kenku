@@ -2,6 +2,7 @@ using API.Schema.SeriesContext;
 using API.Volumes;
 using API.Catalog.Dtos;
 using API.Volumes.Dtos;
+using API;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

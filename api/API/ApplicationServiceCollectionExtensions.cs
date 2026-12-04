@@ -18,12 +18,12 @@ using API.Jobs;
 using API.Sources;
 using API.Sources.Comics;
 using API.Sources.Manga;
+using API.Sources.Wikipedia;
 using API.Catalog.Covers;
 using API.Catalog.Metadata;
 using API.Catalog;
 using API.Chapters;
 using API.Chapters.Acquisition;
-using API.Metadata;
 using API.Volumes;
 using API.Volumes.Matching;
 using Microsoft.EntityFrameworkCore;
@@ -77,6 +77,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<SeriesSource, ComicHubFree>();
         services.AddSingleton<SeriesSource, GetComics>();
         services.AddSingleton<SeriesSource, MangaDex>();
+        services.AddSingleton<IMangaDex, MangaDex>();
         services.AddSingleton<SeriesSource, Mangaworld>();
         services.AddSingleton<SeriesSource, WeebCentral>();
         services.AddSingleton<SourceRegistry>();
@@ -113,14 +114,8 @@ public static class ApplicationServiceCollectionExtensions
     /// <summary>Volume/search metadata resolvers, each on its own typed HttpClient.</summary>
     public static IServiceCollection AddMetadataResolvers(this IServiceCollection services)
     {
-        services.AddHttpClient<MangaDexVolumeResolver>();
-        services.AddSingleton<IMangaDexVolumeResolver>(sp => sp.GetRequiredService<MangaDexVolumeResolver>());
-        services.AddHttpClient<WikipediaVolumeResolver>();
-        services.AddSingleton<IVolumeResolver>(sp => sp.GetRequiredService<WikipediaVolumeResolver>());
-        services.AddHttpClient<MangaDexSearchService>();
-        services.AddSingleton<IMangaDexSearchService>(sp => sp.GetRequiredService<MangaDexSearchService>());
-        services.AddHttpClient<AniListSearchService>();
-        services.AddSingleton<IAniListSearchService>(sp => sp.GetRequiredService<AniListSearchService>());
+        services.AddSingleton<IWikipediaClient>(sp => new WikipediaClient(
+            new HttpClient(sp.GetRequiredService<API.Platform.Http.RateLimitHandler>(), disposeHandler: false)));
         return services;
     }
 
@@ -148,13 +143,13 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<VolumeBundler>();
         services.AddSingleton<ICoverColorDetector, ArchiveCoverColorDetector>();
         services.AddScoped<ColorVolumeHeuristic>();
-        services.AddScoped<SeriesMatcher>();
-        services.AddScoped<ExactVolumeSources>();
+        services.AddScoped<CandidateRanker>();
         services.AddScoped<VolumeService>();
 
         // Discovery rails: edge clients own their HTTP; results cache for an hour per rail.
         services.AddSingleton<API.Discovery.DiscoveryCache>();
-        services.AddHttpClient<API.Metadata.IAniListClient, API.Metadata.AniList.AniListClient>();
+        services.AddSingleton<API.Sources.AniList.IAniListClient>(sp => new API.Sources.AniList.AniListClient(
+            new HttpClient(sp.GetRequiredService<API.Platform.Http.RateLimitHandler>(), disposeHandler: false)));
         // AniList's shelves as Discover rails — a standalone IDiscoveryRailProvider (AniList isn't a connector).
         services.AddSingleton<API.Discovery.IDiscoveryRailProvider, API.Discovery.AniListRailProvider>();
         services.AddHttpClient<API.Discovery.IRedditFeedClient, API.Discovery.Reddit.RedditFeedClient>(

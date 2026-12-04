@@ -2,9 +2,10 @@ using API.Schema.SeriesContext;
 using API.Platform;
 using API.Jobs;
 using API.Catalog.Dtos;
-using API.Metadata;
 using API.Volumes.Matching;
 using API.Volumes.Matching.Dtos;
+using API.Sources.Manga;
+using API.Sources.AniList;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +21,7 @@ public class MetadataSourceControllerTests
     {
         // ASP.NET Core's controller activator requires a single applicable constructor. A second
         // (test-only) ctor made every endpoint 500 with "Multiple constructors accepting all given
-        // argument types" once IAniListSearchService was registered in DI.
+        // argument types" once IAniListClient was registered in DI.
         Assert.Single(typeof(MetadataSourceController).GetConstructors());
     }
 
@@ -32,10 +33,10 @@ public class MetadataSourceControllerTests
         return new SeriesContext(options);
     }
 
-    private MetadataSourceController CreateController(SeriesContext ctx, IMangaDexSearchService? searchService = null)
+    private MetadataSourceController CreateController(SeriesContext ctx, IMangaDex? searchService = null)
     {
-        var mockSearchService = searchService ?? new Mock<IMangaDexSearchService>().Object;
-        var controller = new MetadataSourceController(ctx, new SeriesMatcher(mockSearchService, new Mock<IAniListSearchService>().Object));
+        var mockSearchService = searchService ?? new Mock<IMangaDex>().Object;
+        var controller = new MetadataSourceController(ctx, new CandidateRanker(mockSearchService, new Mock<IAniListClient>().Object));
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext()
@@ -154,8 +155,8 @@ public class MetadataSourceControllerTests
         ctx.Series.Add(manga);
         await ctx.SaveChangesAsync();
 
-        var mockSearch = new Mock<IMangaDexSearchService>();
-        mockSearch.Setup(s => s.SearchAsync("One Piece", It.IsAny<CancellationToken>()))
+        var mockSearch = new Mock<IMangaDex>();
+        mockSearch.Setup(s => s.SearchCandidatesAsync("One Piece", It.IsAny<CancellationToken>()))
             .ReturnsAsync([
                 new MangaDexSearchResult
                 {

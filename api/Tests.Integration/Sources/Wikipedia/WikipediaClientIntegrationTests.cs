@@ -1,21 +1,21 @@
 using API.Schema.SeriesContext;
 using API;
 using API.Tests.Integration;
-using API.Volumes;
+using API.Sources.Wikipedia;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
 using Xunit;
 
-namespace API.Tests.Integration.Volumes;
+namespace API.Tests.Integration.Sources.Wikipedia;
 
 /// <summary>
-/// Plumbing proof + failure-path coverage for the real WikipediaVolumeResolver against a WireMock
+/// Plumbing proof + failure-path coverage for the real WikipediaClient against a WireMock
 /// server (requests redirected there by <see cref="HostRewritingHandler"/>). WireMock lets us assert
 /// the exact request the resolver makes and simulate fault responses.
 /// </summary>
 [Trait("Category", "Integration")]
-public class WikipediaVolumeResolverIntegrationTests : IDisposable
+public class WikipediaClientIntegrationTests : IDisposable
 {
     private readonly WireMockServer _server = WireMockServer.Start();
 
@@ -27,7 +27,7 @@ public class WikipediaVolumeResolverIntegrationTests : IDisposable
     private static Series Manga() =>
         new("Dandadan", "d", "u", SeriesReleaseStatus.Continuing, [], [], [], [], new FileLibrary("/tmp", "Lib"));
 
-    private WikipediaVolumeResolver Resolver() =>
+    private WikipediaClient Resolver() =>
         new(new HttpClient(new HostRewritingHandler(_server.Url!)));
 
     [Fact]
@@ -37,7 +37,7 @@ public class WikipediaVolumeResolverIntegrationTests : IDisposable
             .Given(Request.Create().WithPath("/w/api.php").UsingGet())
             .RespondWith(Response.Create().WithStatusCode(200).WithBody(Fixture("wikitext.json")));
 
-        var map = await Resolver().ResolveAsync(Manga(), [], CancellationToken.None);
+        var map = await Resolver().GetVolumeMapAsync("Dandadan", CancellationToken.None);
 
         Assert.Equal(11, map["86"]);
         Assert.Equal(23, map["201"]);
@@ -58,7 +58,7 @@ public class WikipediaVolumeResolverIntegrationTests : IDisposable
             .Given(Request.Create().WithPath("/w/api.php").UsingGet())
             .RespondWith(Response.Create().WithStatusCode(200).WithBody(Fixture("wikitext.json")));
 
-        await Resolver().ResolveAsync(Manga(), [], CancellationToken.None);
+        await Resolver().GetVolumeMapAsync("Dandadan", CancellationToken.None);
 
         var headers = _server.FindLogEntries(Request.Create().WithPath("/w/api.php").UsingGet())
             .Single().RequestMessage.Headers!;

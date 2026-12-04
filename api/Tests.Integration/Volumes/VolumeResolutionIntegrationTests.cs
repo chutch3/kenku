@@ -117,7 +117,7 @@ public class VolumeResolutionIntegrationTests : OutboundHttpIntegrationTest
     [Fact]
     public async Task WhenAMetadataSourceReturnsInvalidData_StaysHealthy_AndResolvesFromTheRemainingSources()
     {
-        // MangaDexVolumeResolver has no try/catch around JObject.Parse; the pipeline must absorb the throw
+        // MangaDex.GetVolumeMapAsync has no try/catch around JObject.Parse; the pipeline must absorb the throw
         // and still resolve via the other source.
         StubSearch(Ok(Fixture("search.json")));
         StubAggregate(Response.Create().WithStatusCode(200).WithBody("{ this is not valid json"));

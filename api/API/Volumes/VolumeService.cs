@@ -1,8 +1,12 @@
+using System.Text.RegularExpressions;
 using API.Jobs;
 using API.Platform;
 using API.Schema.SeriesContext;
 using API.Volumes.Dtos;
+using API.Sources.Manga;
+using API.Sources.Wikipedia;
 using API.Volumes.Matching;
+using API;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 using JobEntity = API.Schema.JobsContext.Job;
@@ -23,13 +27,38 @@ public record VolumeJobOutcome(VolumeJobStatus Status, string? JobKey = null, st
 /// <summary>
 /// The volume operations: listing a series' volumes, assigning volumes by hand, requesting a bundle or
 /// unbundle, the unresolved dashboard, and resolving a series' volumes (match it to its external entry, apply
-/// the exact sources, then guess from cover colour). Matching, the exact sources, the colour heuristic and
-/// bundling each sit in their own class behind this one.
+/// the exact sources, then guess from cover colour). The colour heuristic and bundling each sit in their own
+/// class behind this one.
 /// </summary>
 public class VolumeService(KenkuSettings settings, IJobStore jobStore, IClock clock, VolumeBundler bundler,
-    SeriesMatcher matcher, ExactVolumeSources exactSources, ColorVolumeHeuristic heuristic, Sources.SourceRegistry? sources = null)
+    IMangaDex mangaDex, IWikipediaClient wikipedia, ColorVolumeHeuristic heuristic, Sources.SourceRegistry? sources = null)
 {
     private static readonly ILog Log = LogManager.GetLogger(typeof(VolumeService));
+
+    private static readonly Regex PunctuationRegex = new(@"[^\w\s]", RegexOptions.Compiled);
+    private static readonly Regex WhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
+    private static readonly Regex AniListIdRegex = new(@"anilist\.co/manga/(\d+)", RegexOptions.Compiled);
+
+    private static string NormalizeTitle(string title) =>
+        WhitespaceRegex.Replace(PunctuationRegex.Replace(title.ToLowerInvariant(), " "), " ").Trim();
+
+    /// <summary>
+    /// Resolves a series' volumes in three steps. First it links the series to its MangaDex entry when it is
+    /// unlinked, or has no confident link yet and now carries an AniList link to match on; a confidently
+    /// linked series is never re-touched. An AniList id that agrees with a candidate's own AniList link is
+    /// authoritative. Otherwise candidates are scored on title similarity (punctuation read as spaces) and
+    /// chapter-count proximity, and the leader is linked only at 0.90 or more with a 0.10 lead over the
+    /// runner-up; a close pair at 0.50 or more is Ambiguous and anything else NoMatch. A scored match is
+    /// committed only if its entry yields volumes, while an id match is committed regardless, since volumes
+    /// can arrive later from the all-languages map, Wikipedia or another run. Manual assignments are never
+    /// overwritten. Second, the exact sources are applied, always for a confirmed link and otherwise when
+    /// the strategy allows: MangaDex's volume map from a confirmed or auto-matched external id, else from the
+    /// id of a MangaDex source the series was added from (never a blind title search, since an unverified top
+    /// hit can link the wrong series), plus Wikipedia's by series name. The maps merge by confidence with
+    /// MangaDex first, so it wins ties and Wikipedia fills the holes; a stronger existing assignment is never
+    /// downgraded and each provider's failure is absorbed. Third, the colour heuristic places what is left when the strategy is
+    /// ExactThenGuess; whatever is still unresolved is left for a person to assign.
+    /// </summary>
 
     public async Task ResolveAsync(SeriesContext context, string seriesId, CancellationToken ct)
     {
@@ -69,14 +98,117 @@ public class VolumeService(KenkuSettings settings, IJobStore jobStore, IClock cl
         int unresolved = chapters.Count(c => c.VolumeNumber == null);
         Log.Info($"Resolving volumes for {manga.Name} ({chapters.Count} chapters, {unresolved} unresolved)...");
 
-        // Establish/refresh a MangaDex link. Always attempt for an Unlinked series; also re-attempt for a
-        // NoMatch/Ambiguous series that now carries an AniList link we can match on. Never re-touch a
-        // series that is already confidently linked (AutoMatched/Confirmed).
+        string? ourAniListId = manga.Links
+            .Where(l => l.LinkProvider.Equals("AniList", StringComparison.OrdinalIgnoreCase))
+            .Select(l => AniListIdRegex.Match(l.LinkUrl))
+            .FirstOrDefault(m => m.Success)?.Groups[1].Value;
         bool confidentlyLinked = manga.MetadataSource?.Status
             is MetadataSourceStatus.AutoMatched or MetadataSourceStatus.Confirmed;
         if (!confidentlyLinked &&
-            (manga.MetadataSource?.Status == MetadataSourceStatus.Unlinked || SeriesMatcher.AniListIdOf(manga) is not null))
-            await matcher.AutoMatchAsync(context, manga, chapters, ct);
+            (manga.MetadataSource?.Status == MetadataSourceStatus.Unlinked || ourAniListId is not null))
+        {
+            string normalizedTitle = NormalizeTitle(manga.Name);
+            List<MangaDexSearchResult>? candidates = null;
+            try
+            {
+                candidates = await mangaDex.SearchCandidatesAsync(normalizedTitle, ct);
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Auto-match search failed for {manga.Name}: {ex.Message}");
+            }
+
+            if (candidates is { Count: 0 })
+            {
+                Log.Info($"Auto-match: no candidates found for {manga.Name}. Setting NoMatch.");
+                manga.MetadataSource!.Status = MetadataSourceStatus.NoMatch;
+            }
+            else if (candidates is not null)
+            {
+                MangaDexSearchResult? idMatch = ourAniListId is null
+                    ? null
+                    : candidates.FirstOrDefault(c => string.Equals(c.AniListId, ourAniListId, StringComparison.Ordinal));
+                bool byAniListId = idMatch is not null;
+                string topId;
+                float topScore;
+                float secondScore = 0f;
+                MetadataSourceStatus status;
+                if (idMatch is not null)
+                {
+                    topId = idMatch.MangaDexId;
+                    topScore = 1f;
+                    status = MetadataSourceStatus.AutoMatched;
+                }
+                else
+                {
+                    var scored = candidates
+                        .Select(c =>
+                        {
+                            float titleSimilarity = TitleSimilarity.JaroWinkler(normalizedTitle, NormalizeTitle(c.Title));
+                            if (chapters.Count <= 0 || c.ChapterCount <= 0)
+                                return (candidate: c, score: titleSimilarity);
+
+                            float countProximity = 1.0f - (float)Math.Abs(chapters.Count - c.ChapterCount)
+                                / Math.Max(chapters.Count, c.ChapterCount);
+                            return (candidate: c, score: titleSimilarity * 0.65f + countProximity * 0.35f);
+                        })
+                        .OrderByDescending(x => x.score)
+                        .ToList();
+                    topId = scored[0].candidate.MangaDexId;
+                    topScore = scored[0].score;
+                    secondScore = scored.Count > 1 ? scored[1].score : 0f;
+                    if (topScore >= 0.90f && (scored.Count == 1 || topScore - secondScore >= 0.10f))
+                        status = MetadataSourceStatus.AutoMatched;
+                    else if (topScore >= 0.50f && scored.Count > 1 && topScore - secondScore < 0.10f)
+                        status = MetadataSourceStatus.Ambiguous;
+                    else
+                        status = MetadataSourceStatus.NoMatch;
+                }
+
+                Log.Info($"Auto-match decision: seriesId={manga.Key} topCandidateId={topId} topScore={topScore:F4} secondScore={secondScore:F4} decision={status}{(byAniListId ? "(anilist)" : "")}");
+
+                if (status != MetadataSourceStatus.AutoMatched)
+                    manga.MetadataSource!.Status = status;
+                else
+                {
+                    Dictionary<string, int> map;
+                    try
+                    {
+                        map = await mangaDex.GetVolumeMapAsync(topId, VolumeLanguages.EnglishOnly, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"Auto-match volume fetch failed for {manga.Name} (externalId={topId}): {ex.Message}");
+                        map = [];
+                    }
+
+                    if (map.Count == 0 && !byAniListId)
+                        Log.Info($"Auto-match for {manga.Name} yielded no volumes. Leaving it unlinked.");
+                    else
+                    {
+                        manga.MetadataSource!.ExternalId = topId;
+                        manga.MetadataSource.Status = MetadataSourceStatus.AutoMatched;
+                        manga.MetadataSource.MatchScore = topScore;
+
+                        int mapped = 0;
+                        foreach (Chapter chapter in chapters)
+                        {
+                            if (chapter.MetadataConfidence == MetadataConfidence.Manual)
+                                continue;
+                            if (map.TryGetValue(chapter.ChapterNumber, out int vol))
+                            {
+                                chapter.AssignVolume(vol, MetadataConfidence.Exact);
+                                mapped++;
+                            }
+                        }
+
+                        Log.Info($"Auto-match applied {mapped}/{chapters.Count} volume assignments for {manga.Name}.");
+                    }
+                }
+            }
+
+            await context.Sync(ct, typeof(VolumeService), nameof(ResolveAsync));
+        }
 
         // A user-confirmed link is always synced from its source, regardless of the global auto-resolution
         // strategy — this is the manual "refresh from metadata source" path (absorbed from RefreshMetadataSource).
@@ -86,7 +218,42 @@ public class VolumeService(KenkuSettings settings, IJobStore jobStore, IClock cl
 
         // Step 1: exact sources — merged by confidence, re-runnable, never overriding a manual fix.
         if (exactAllowed)
-            await exactSources.ApplyAsync(manga, chapters, ct);
+        {
+            var results = new List<VolumeResolverResult>();
+            MetadataSource? link = manga.MetadataSource;
+            string? mangaDexId = link is { ExternalId.Length: > 0, Status: MetadataSourceStatus.Confirmed or MetadataSourceStatus.AutoMatched }
+                ? link.ExternalId
+                : manga.SourceIds.FirstOrDefault(c => c.SeriesSourceName.Equals("MangaDex", StringComparison.OrdinalIgnoreCase))?.IdOnConnectorSite;
+
+            try
+            {
+                if (!string.IsNullOrEmpty(mangaDexId))
+                {
+                    results.Add(new VolumeResolverResult(MetadataConfidence.Exact,
+                        await mangaDex.GetVolumeMapAsync(mangaDexId, VolumeLanguages.EnglishThenAll, ct)));
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"MangaDex volume resolution failed for {manga.Name}: {ex.Message}");
+            }
+
+            try
+            {
+                results.Add(new VolumeResolverResult(MetadataConfidence.Exact, await wikipedia.GetVolumeMapAsync(manga.Name, ct)));
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Wikipedia volume resolution failed for {manga.Name}: {ex.Message}");
+            }
+
+            var changes = VolumeAssignmentMerger.ComputeChanges(chapters, results);
+            foreach (var change in changes)
+                change.Chapter.AssignVolume(change.Volume, change.Confidence);
+
+            if (changes.Count > 0)
+                Log.Info($"Applied {changes.Count} exact volume assignment(s) for {manga.Name}.");
+        }
 
         // Record the sync time for a confirmed source so the UI can show "last refreshed".
         if (confirmed)

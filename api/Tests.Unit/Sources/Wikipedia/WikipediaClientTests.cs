@@ -1,12 +1,12 @@
 using System.Net;
 using API.Schema.SeriesContext;
-using API.Volumes;
+using API.Sources.Wikipedia;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
-namespace API.Tests.Unit.Volumes;
+namespace API.Tests.Unit.Sources.Wikipedia;
 
-public class WikipediaVolumeResolverTests
+public class WikipediaClientTests
 {
     private static readonly FileLibrary Library = new("/tmp", "Test Library");
 
@@ -59,7 +59,7 @@ public class WikipediaVolumeResolverTests
     [Fact]
     public void ParseVolumeMap_MapsEveryChapterToItsVolume()
     {
-        var map = WikipediaVolumeResolver.ParseVolumeMap(Fixture);
+        var map = WikipediaClient.ParseVolumeMap(Fixture);
 
         Assert.Equal(14, map.Count);
         // Volume 1 = chapters 1–5 (3 in ChapterList + 2 in ChapterListCol2)
@@ -88,7 +88,7 @@ public class WikipediaVolumeResolverTests
     [Fact]
     public void ParseVolumeMap_IgnoresPipesInsideNestedTemplatesAndLinks()
     {
-        var map = WikipediaVolumeResolver.ParseVolumeMap(NestedPipeFixture);
+        var map = WikipediaClient.ParseVolumeMap(NestedPipeFixture);
 
         Assert.Equal(3, map.Count);
         foreach (var ch in new[] { "1", "2", "3" })
@@ -97,7 +97,7 @@ public class WikipediaVolumeResolverTests
     }
 
     [Fact]
-    public async Task ResolveAsync_FetchesChapterListPageAndReturnsMap()
+    public async Task GetVolumeMap_FetchesChapterListPageAndReturnsMap()
     {
         var requestedUrls = new List<string>();
         var payload = new JObject { ["parse"] = new JObject { ["wikitext"] = new JObject { ["*"] = Fixture } } };
@@ -107,8 +107,8 @@ public class WikipediaVolumeResolverTests
             return Json(payload.ToString());
         });
 
-        var resolver = new WikipediaVolumeResolver(new HttpClient(handler));
-        var map = await resolver.ResolveAsync(Manga(), [], CancellationToken.None);
+        var resolver = new WikipediaClient(new HttpClient(handler));
+        var map = await resolver.GetVolumeMapAsync("Dandadan", CancellationToken.None);
 
         Assert.Contains(requestedUrls, u => u.Contains("Dandadan") && u.Contains("action=parse"));
         Assert.Equal(1, map["1"]);
@@ -116,33 +116,25 @@ public class WikipediaVolumeResolverTests
     }
 
     [Fact]
-    public async Task ResolveAsync_WhenPageMissing_ReturnsEmpty()
+    public async Task GetVolumeMap_WhenPageMissing_ReturnsEmpty()
     {
         var handler = new FakeHttpMessageHandler(_ =>
             Json("""{ "error": { "code": "missingtitle", "info": "The page you specified doesn't exist." } }"""));
 
-        var resolver = new WikipediaVolumeResolver(new HttpClient(handler));
-        var map = await resolver.ResolveAsync(Manga(), [], CancellationToken.None);
+        var resolver = new WikipediaClient(new HttpClient(handler));
+        var map = await resolver.GetVolumeMapAsync("Dandadan", CancellationToken.None);
 
         Assert.Empty(map);
     }
 
     [Fact]
-    public async Task ResolveAsync_WhenRequestFails_ReturnsEmpty()
+    public async Task GetVolumeMap_WhenRequestFails_ReturnsEmpty()
     {
         var handler = new FakeHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
 
-        var resolver = new WikipediaVolumeResolver(new HttpClient(handler));
-        var map = await resolver.ResolveAsync(Manga(), [], CancellationToken.None);
+        var resolver = new WikipediaClient(new HttpClient(handler));
+        var map = await resolver.GetVolumeMapAsync("Dandadan", CancellationToken.None);
 
         Assert.Empty(map);
-    }
-
-    [Fact]
-    public void Metadata_IsExactConfidenceNamedWikipedia()
-    {
-        var resolver = new WikipediaVolumeResolver(new HttpClient());
-        Assert.Equal("Wikipedia", resolver.SourceName);
-        Assert.Equal(MetadataConfidence.Exact, resolver.Confidence);
     }
 }

@@ -1,7 +1,7 @@
 using API.Schema.DiscoveryContext;
 using API;
 using API.Sources;
-using API.Metadata;
+using API.Sources.AniList;
 using Asp.Versioning;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http.HttpResults;
