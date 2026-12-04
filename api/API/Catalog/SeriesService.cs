@@ -270,4 +270,23 @@ public class SeriesService(SourceRegistry sources, IJobStore jobStore, IClock cl
         if (await context.Sync(ct, typeof(SeriesService), nameof(RemoveOrphanSourceIdsAsync)) is { success: false } e)
             Log.ErrorFormat("Failed to save database changes: {0}", e.exceptionMessage);
     }
+
+    /// <summary>
+    /// Removes leftover series rows: untracked and not marked for download on any source. Tracked series are
+    /// never touched, since "Add only" (watchlist) and Paused series have every source off by design and are
+    /// not junk. Returns the error message when the save failed, otherwise null.
+    /// </summary>
+    public async Task<string?> RemoveNoDownloadSeriesAsync(SeriesContext context, CancellationToken ct)
+    {
+        List<Series> remove = await context.Series
+            .Include(m => m.SourceIds)
+            .Where(m => !m.IsTracked && !m.SourceIds.Any(id => id.UseForDownload))
+            .ToListAsync(ct);
+
+        context.RemoveRange(remove);
+
+        return await context.Sync(ct, GetType(), nameof(RemoveNoDownloadSeriesAsync)) is { success: false } result
+            ? result.exceptionMessage
+            : null;
+    }
 }

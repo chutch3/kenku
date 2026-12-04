@@ -1,5 +1,6 @@
 using API.Schema.ActionsContext;
 using API.Schema.SeriesContext;
+using API.Catalog;
 using API.Library.Layout;
 using API.Platform;
 using API.Jobs;
@@ -28,22 +29,11 @@ public class AdminController(SeriesContext mangaContext, ActionsContext actionCo
     [HttpPost("CleanupNoDownloadSeries")]
     [ProducesResponseType(Status200OK)]
     [ProducesResponseType<string>(Status500InternalServerError, "text/plain")]
-    public async Task<Results<Ok, InternalServerError<string>>> CleanupNoDownloadSeries()
-    {
-        if (await mangaContext.Series
-                .Include(m => m.SourceIds)
-                .Where(m => !m.IsTracked && !m.SourceIds.Any(id => id.UseForDownload))
-                .ToListAsync(HttpContext.RequestAborted) is not { } remove)
-            return TypedResults.InternalServerError("Database error");
-        
-        mangaContext.RemoveRange(remove);
-        
-        if(await mangaContext.Sync(HttpContext.RequestAborted, GetType(), System.Reflection.MethodBase.GetCurrentMethod()?.Name) is { success: false } result)
-            return TypedResults.InternalServerError(result.exceptionMessage);
-        return TypedResults.Ok();
-    }
-    
-    
+    public async Task<Results<Ok, InternalServerError<string>>> CleanupNoDownloadSeries([FromServices] SeriesService seriesService) =>
+        await seriesService.RemoveNoDownloadSeriesAsync(mangaContext, HttpContext.RequestAborted) is { } error
+            ? TypedResults.InternalServerError(error)
+            : TypedResults.Ok();
+
     /// <summary>
     /// Removes all <see cref="ActionRecord"/>
     /// </summary>
