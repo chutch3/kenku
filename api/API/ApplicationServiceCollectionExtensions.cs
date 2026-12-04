@@ -143,7 +143,6 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<VolumeBundler>();
         services.AddSingleton<ICoverColorDetector, ArchiveCoverColorDetector>();
         services.AddScoped<ColorVolumeHeuristic>();
-        services.AddScoped<SeriesMatcher>();
         services.AddScoped<CandidateRanker>();
         services.AddScoped<ExactVolumeSources>();
         services.AddScoped<VolumeService>();
