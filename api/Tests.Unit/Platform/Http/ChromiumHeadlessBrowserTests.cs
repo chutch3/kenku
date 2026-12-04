@@ -83,11 +83,21 @@ public sealed class LocalHttpServer : IDisposable
                 System.Net.HttpListenerContext ctx;
                 try { ctx = await server._listener.GetContextAsync(); }
                 catch (Exception) { return; }
-                var (status, contentType, body) = handler(ctx.Request);
-                ctx.Response.StatusCode = status;
-                ctx.Response.ContentType = contentType;
-                await ctx.Response.OutputStream.WriteAsync(System.Text.Encoding.UTF8.GetBytes(body));
-                ctx.Response.Close();
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        var (status, contentType, body) = handler(ctx.Request);
+                        ctx.Response.StatusCode = status;
+                        ctx.Response.ContentType = contentType;
+                        await ctx.Response.OutputStream.WriteAsync(System.Text.Encoding.UTF8.GetBytes(body));
+                        ctx.Response.Close();
+                    }
+                    catch (Exception)
+                    {
+                        // The browser gave up on this request (a stalled navigation it abandoned); nothing to answer.
+                    }
+                });
             }
         });
         return server;
@@ -127,6 +137,73 @@ public class ChromiumHeadlessBrowserTests : IDisposable
         Assert.Contains("passed=yes|Solver-test", solved);
         Assert.Contains(">|Kenku-test</p>", isolated);
         await Assert.ThrowsAsync<InvalidOperationException>(() => browser.ImportSessionAsync("solved", "Other", []));
+    }
+
+    [RequiresChromiumFact]
+    public async Task ANavigationThatStalls_IsRetried_AndTheSecondAttemptLoads()
+    {
+        using ManualResetEventSlim release = new();
+        int requests = 0;
+        using LocalHttpServer server = LocalHttpServer.Start(path =>
+        {
+            if (path == "/" && Interlocked.Increment(ref requests) == 1)
+                release.Wait(TimeSpan.FromSeconds(30));
+            return (200, "text/html", "<p id='ok'>loaded</p>");
+        });
+        KenkuSettings settings = new();
+        await using ChromiumHeadlessBrowser browser = new(settings, new ChallengeSolverClient(settings)) { NavigationTimeoutMs = 1000 };
+
+        try
+        {
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            string html = await browser.RenderHtmlAsync(server.Url("/"), waitForSelector: "#ok");
+
+            Assert.Contains("loaded", html);
+            Assert.Equal(2, requests);
+            Assert.True(elapsed.Elapsed < TimeSpan.FromSeconds(20));
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
+    [RequiresChromiumFact]
+    public async Task ANavigationThatKeepsStalling_GivesUpAfterThreeAttempts()
+    {
+        using ManualResetEventSlim release = new();
+        int requests = 0;
+        using LocalHttpServer server = LocalHttpServer.Start(path =>
+        {
+            if (path == "/")
+                Interlocked.Increment(ref requests);
+            release.Wait(TimeSpan.FromSeconds(30));
+            return (200, "text/html", "<p>too late</p>");
+        });
+        KenkuSettings settings = new();
+        await using ChromiumHeadlessBrowser browser = new(settings, new ChallengeSolverClient(settings)) { NavigationTimeoutMs = 1000 };
+
+        try
+        {
+            Assert.Equal("", await browser.RenderHtmlAsync(server.Url("/")));
+            Assert.Equal(3, requests);
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
+    [RequiresChromiumFact]
+    public async Task ANavigationFailureThatIsNotATimeout_IsNotRetried()
+    {
+        string closedUrl;
+        using (LocalHttpServer server = LocalHttpServer.Start(_ => (200, "text/html", "")))
+            closedUrl = server.Url("/");
+        KenkuSettings settings = new();
+        await using ChromiumHeadlessBrowser browser = new(settings, new ChallengeSolverClient(settings)) { NavigationTimeoutMs = 1000 };
+
+        await Assert.ThrowsAsync<PuppeteerSharp.NavigationException>(() => browser.RenderHtmlAsync(closedUrl));
     }
 
     [Fact]
