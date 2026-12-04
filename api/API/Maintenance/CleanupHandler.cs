@@ -5,6 +5,7 @@ using API.Schema.SeriesContext;
 using API;
 using API.Platform;
 using API.Jobs;
+using API.Library;
 using API.Sources;
 
 namespace API.Maintenance;
@@ -16,7 +17,7 @@ public record CleanupPayload(CleanupKind Kind, bool DryRun = false, bool Force =
 /// Parameterized cleanup job: runs one <see cref="CleanupKind"/> via <see cref="CleanupService"/> — replacing
 /// the RemoveOldNotifications / CleanupSeriesCovers / CleanupSourceIdsWithoutSource workers.
 /// </summary>
-public class CleanupHandler(CleanupService cleanupService, NotificationsContext notificationsContext, SeriesContext seriesContext, KenkuSettings settings, IEnumerable<SeriesSource> connectors, JobsContext jobsContext, IClock clock) : IJobHandler
+public class CleanupHandler(CleanupService cleanupService, LibraryService libraryService, NotificationsContext notificationsContext, SeriesContext seriesContext, KenkuSettings settings, IEnumerable<SeriesSource> connectors, JobsContext jobsContext, IClock clock) : IJobHandler
 {
     public const string Type = "Cleanup";
 
@@ -41,7 +42,7 @@ public class CleanupHandler(CleanupService cleanupService, NotificationsContext 
                     connectors, settings, ct);
                 break;
             case CleanupKind.OrphanedFiles:
-                await cleanupService.CleanupOrphanedFilesAsync(seriesContext,
+                await libraryService.RemoveOrphanedFilesAsync(seriesContext,
                     payload.DryRun, payload.Force, ct);
                 break;
             case CleanupKind.CompletedJobs:
