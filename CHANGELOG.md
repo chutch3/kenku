@@ -2,6 +2,158 @@
 
 <!-- version list -->
 
+## v0.39.5 (2026-12-08)
+
+### Bug Fixes
+
+- Retry a stalled page load in the headless browser
+  ([#185](https://github.com/chutch3/kenku/pull/185),
+  [`ac07445`](https://github.com/chutch3/kenku/commit/ac074456778130b1dc4ef7cd0d7e9a931225f03c))
+
+### Documentation
+
+- Describe the History and Admin layout and where the cleanup routines live
+  ([#183](https://github.com/chutch3/kenku/pull/183),
+  [`eeea938`](https://github.com/chutch3/kenku/commit/eeea9382128ae56957af01070b4d77985c20812d))
+
+- Describe the provider classes ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Describe the torrent module registration and reconcilers
+  ([#184](https://github.com/chutch3/kenku/pull/184),
+  [`52e5cda`](https://github.com/chutch3/kenku/commit/52e5cdaf242a981eaefe86b851fd00e4a69cb797))
+
+- Describe the volume resolution layout after the matcher fold
+  ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Fix the unresolved XML references and missing param tags in the admin and history controllers
+  ([#183](https://github.com/chutch3/kenku/pull/183),
+  [`eeea938`](https://github.com/chutch3/kenku/commit/eeea9382128ae56957af01070b4d77985c20812d))
+
+### Refactoring
+
+- Dissolve Maintenance into History, Admin and each cleanup's owner
+  ([#183](https://github.com/chutch3/kenku/pull/183),
+  [`eeea938`](https://github.com/chutch3/kenku/commit/eeea9382128ae56957af01070b4d77985c20812d))
+
+- Dissolve the cleanup service; completed jobs go to the job store and the handler moves to Admin
+  ([#183](https://github.com/chutch3/kenku/pull/183),
+  [`eeea938`](https://github.com/chutch3/kenku/commit/eeea9382128ae56957af01070b4d77985c20812d))
+
+- Fold MangaDex's search and volume map into the MangaDex class
+  ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Fold the AniList search into the AniList client and rate-limit it
+  ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Fold the series rollup and metadata refresh into the series service
+  ([`0484426`](https://github.com/chutch3/kenku/commit/048442653ee0555ed8c249d690b74aaf1a2488c7))
+
+- Gather the volume operations into a volume service
+  ([`ad4fe7c`](https://github.com/chutch3/kenku/commit/ad4fe7c5250a2f9bce264d959e58d462427100a0))
+
+- Give torrents their own download reconciler and AddTorrents registration
+  ([#184](https://github.com/chutch3/kenku/pull/184),
+  [`52e5cda`](https://github.com/chutch3/kenku/commit/52e5cdaf242a981eaefe86b851fd00e4a69cb797))
+
+- Give torrents their own download reconciler and registration
+  ([#184](https://github.com/chutch3/kenku/pull/184),
+  [`52e5cda`](https://github.com/chutch3/kenku/commit/52e5cdaf242a981eaefe86b851fd00e4a69cb797))
+
+- Group the torrent pipeline, split sources by content type and drop Hosting
+  ([`a5cfe3f`](https://github.com/chutch3/kenku/commit/a5cfe3fb24955325d3da36f3e9616bf3134e824a))
+
+- Inline the exact volume sources into volume resolution
+  ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Inline the series auto-match into volume resolution and retire the series matcher
+  ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Look sources up through a registry instead of repeating the search
+  ([`43b1e54`](https://github.com/chutch3/kenku/commit/43b1e54d4b4cb5386f13090b3757a60a1cb4f911))
+
+- Make Wikipedia a client class and retire the volume resolver interface
+  ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Map entities to DTOs through tested mapper classes
+  ([`49fa9e8`](https://github.com/chutch3/kenku/commit/49fa9e8f07961db5732ff1a35a4c622701d80f12))
+
+- Mirror the capability layout in the test projects
+  ([`a1bcc01`](https://github.com/chutch3/kenku/commit/a1bcc01484383a187c09746ca286bd202662a250))
+
+- Move chapters and the acquisition path into a Chapters folder
+  ([`4a73449`](https://github.com/chutch3/kenku/commit/4a734490b9ad6578ac1e706376ba4227c913fd24))
+
+- Move layout and file-move logic into a library service
+  ([`0e45099`](https://github.com/chutch3/kenku/commit/0e45099dee3e1fcf56c12e023aaa1ff57083376d))
+
+- Move the action log to History and the manual triggers to Admin
+  ([#183](https://github.com/chutch3/kenku/pull/183),
+  [`eeea938`](https://github.com/chutch3/kenku/commit/eeea9382128ae56957af01070b4d77985c20812d))
+
+- Move the AniList client under Sources ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Move the cover-cache sweep into the cover image cache
+  ([#183](https://github.com/chutch3/kenku/pull/183),
+  [`eeea938`](https://github.com/chutch3/kenku/commit/eeea9382128ae56957af01070b4d77985c20812d))
+
+- Move the leftover-series cleanup into the series service
+  ([#183](https://github.com/chutch3/kenku/pull/183),
+  [`eeea938`](https://github.com/chutch3/kenku/commit/eeea9382128ae56957af01070b4d77985c20812d))
+
+- Move the orphan source id cleanup into the series service
+  ([#183](https://github.com/chutch3/kenku/pull/183),
+  [`eeea938`](https://github.com/chutch3/kenku/commit/eeea9382128ae56957af01070b4d77985c20812d))
+
+- Move the orphaned-file cleanup into the library service
+  ([#183](https://github.com/chutch3/kenku/pull/183),
+  [`eeea938`](https://github.com/chutch3/kenku/commit/eeea9382128ae56957af01070b4d77985c20812d))
+
+- One class per content provider ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Organize the API by capability instead of by technical layer
+  ([`feb72bc`](https://github.com/chutch3/kenku/commit/feb72bc099a94bf34f2b39c894cff59ff281a1ff))
+
+- Promote the job runtime to its own Jobs folder
+  ([`14e3ce1`](https://github.com/chutch3/kenku/commit/14e3ce16c7bed16bc49353453828ed25ebfc100a))
+
+- Register MangaDex once per interface ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Split candidate ranking out of the series matcher
+  ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Split Search from Downloads
+  ([`da41af3`](https://github.com/chutch3/kenku/commit/da41af3a5c8a209aa4df46175d3d83aa07696d89))
+
+### Testing
+
+- Give the cleanup handler test the services the handler now needs
+  ([#183](https://github.com/chutch3/kenku/pull/183),
+  [`eeea938`](https://github.com/chutch3/kenku/commit/eeea9382128ae56957af01070b4d77985c20812d))
+
+- Pin the auto-match and exact-source behaviour of volume resolution
+  ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Pin the auto-match score thresholds and id-match commit through volume resolution
+  ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+- Pin which MangaDex entry a series' volumes are read from
+  ([#182](https://github.com/chutch3/kenku/pull/182),
+  [`69d3276`](https://github.com/chutch3/kenku/commit/69d327664fa55e28713f24687089aa1e34da7559))
+
+
 ## v0.39.4 (2026-12-01)
 
 ### Bug Fixes
