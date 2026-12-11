@@ -25,11 +25,11 @@
         "@nuxtjs/mdc": "^0.23.2",
         "@tailwindcss/vite": "^4.3.5",
         "better-sqlite3": "^12.4.1",
-        "nuxt": "^4.7.0",
+        "nuxt": "^4.7.1",
         "tailwindcss": "^4.3.5"
     },
     "devDependencies": {
-        "@iconify-json/lucide": "^1.2.161",
+        "@iconify-json/lucide": "^1.2.163",
         "@nuxt/test-utils": "^4.4.0",
         "@playwright/test": "^1.65.1",
         "@vue/test-utils": "^2.6.0",
